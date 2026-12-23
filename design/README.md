@@ -1,6 +1,7 @@
 # Design-Entwürfe Kleiderschrank-App
 
-Klickbare Entwürfe für die vier Hauptscreens, in zwei Looks.
+Klickbare Entwürfe für die Hauptscreens. Aktueller Stand ist **Atelier 2**,
+„Matchday“ und „Atelier“ sind die beiden ersten Looks.
 Sie sind **Vorlage**, nicht der Code der App: Die App wird später neu und
 schlanker gebaut, diese Dateien zeigen nur, wie sie aussehen soll.
 
@@ -16,12 +17,36 @@ schlanker gebaut, diese Dateien zeigen nur, wie sie aussehen soll.
 | Ordner / Datei | Inhalt |
 | --- | --- |
 | `index.html` | Übersicht aller Screens |
+| `atelier-2/` | **Aktueller Stand:** Schrank, Detailseite, Anleitung, Einstellungen, App-Symbol |
 | `matchday/` | Look „Matchday Night“: dunkel, Blau als Akzent |
 | `atelier/` | Look „Atelier“: hell und dunkel umschaltbar, Rot als Akzent |
 | `screenshots/` | Alle Screens als Bild, zum Anhängen im Copilot-Chat |
 | `support.js` | Kleine Hilfsdatei, damit die Entwürfe im Browser laufen. Nicht für die App verwenden. |
 
-## Die vier Screens
+## Atelier 2
+
+Nur fürs Handyformat. Die App wird auf dem iPhone in Safari geöffnet und dann
+über „Zum Home-Bildschirm“ als Symbol abgelegt.
+
+1. **Schrank:** Suche, Kategorien mit Anzahl, Filter für Farbe, Saison und Status
+2. **Detailseite:** Bearbeiten, Verkaufen, Kombinieren, Löschen mit „Rückgängig“
+3. **Anleitung:** drei Karten (Home-Bildschirm, erstes Foto, Sicherung)
+4. **Einstellungen:** Sicherung, Hell/Dunkel, Wetter-Standort, Hilfe
+
+Farben und Schriften wie „Atelier“ (Tabelle unten), mit diesen Regeln:
+
+- Rot `--acc` nur für „Verkaufen“ und den Plus-Button, Hauptbuttons in `--ink`
+- Fotos im Format 4:5 auf ruhiger Fläche `--photo` (hell `#E9E6DF`, dunkel `#44444D`)
+- Navigation immer mit Beschriftung, jeder Unterscreen mit eigener Zurück-Taste
+- Abstand zu Kamera-Aussparung und Home-Balken über `env(safe-area-inset-…)`
+
+Outfits, Verkaufen und Erfassen führen noch in die alten Atelier-Screens, Bilanz
+ist noch nicht entworfen. Kleidung, Sicherung und Speicherangabe sind Beispiele.
+
+Zum Testen in der Adresse: `?theme=Dunkel`, `schrank.html?app=1` (Ansicht wie
+nach dem Start über das Symbol), `anleitung.html?karte=2`.
+
+## Die vier Screens der ersten Entwürfe
 
 1. **Mein Schrank:** Übersicht als Kachel-Raster, Filter nach Kategorie, Navigation unten, Kamera-/Plus-Button
 2. **Teil erfassen:** Foto, erkannte Farben, Kategorie, Größe, Preis, Status „Behalten / Verkaufen“

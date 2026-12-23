@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>So geht’s · Atelier 2</title>
+<meta name="theme-color" content="#F4F3EF">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Schrank">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="shared.js"></script>
+</head>
+<body>
+<main class="guide">
+  <div class="guide-head"><a class="text-button" href="schrank.html" id="skip">Überspringen</a></div>
+
+  <div class="slides" id="slides" tabindex="0" aria-label="Anleitung in drei Schritten">
+    <section class="slide" aria-label="Schritt 1 von 3">
+      <div class="art"><figure><img src="icon-180.png" alt=""><figcaption>Schrank</figcaption></figure></div>
+      <h2>Hol dir den Schrank aufs iPhone</h2>
+      <p>Mach das zuerst. Safari und das Symbol haben getrennte Speicher.</p>
+      <ol class="steps">
+        <li><i data-icon="share"></i>In Safari auf „Teilen“ tippen, je nach iOS erst auf „…“</li>
+        <li><i data-icon="addScreen"></i>„Zum Home-Bildschirm“ wählen</li>
+        <li><i data-icon="phone"></i>Ab jetzt immer über das Symbol öffnen</li>
+      </ol>
+    </section>
+
+    <section class="slide" aria-label="Schritt 2 von 3">
+      <div class="art" id="art-photo"></div>
+      <h2>Fotografier dein erstes Teil</h2>
+      <p>Die App speichert eine eigene Kopie auf deinem iPhone.</p>
+      <ol class="steps">
+        <li><i data-icon="light"></i>Bei Tageslicht glatt hinlegen</li>
+        <li><i data-icon="camera"></i>Von oben auf ruhigem Hintergrund knipsen</li>
+        <li><i data-icon="plus"></i>Oder vorhandene Fotos auswählen</li>
+      </ol>
+    </section>
+
+    <section class="slide" aria-label="Schritt 3 von 3">
+      <div class="art"><svg viewBox="0 0 200 200" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M24 62q0-12 12-12h38l16 18h74q12 0 12 12v78q0 12-12 12H36q-12 0-12-12z" style="fill:var(--ink)"/>
+        <path d="M100 90v46M80 118l20 20 20-20" style="stroke:var(--bg)" stroke-width="9"/></svg></div>
+      <h2>Mach ab und zu eine Sicherung</h2>
+      <p>Deine Daten liegen nur auf diesem iPhone. Löschst du das Symbol, sind sie weg.</p>
+      <ol class="steps">
+        <li><i data-icon="settings"></i>Einstellungen öffnen</li>
+        <li><i data-icon="save"></i>„Sicherung erstellen“ und in „Dateien“ ablegen</li>
+        <li><i data-icon="load"></i>Auf einem neuen Handy wieder laden</li>
+      </ol>
+    </section>
+  </div>
+
+  <div class="guide-foot">
+    <div class="dots" id="dots" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
+    <button class="pill primary" id="next">Weiter</button>
+  </div>
+</main>
+
+<script>
+drawIcons();
+const $ = id => document.getElementById(id);
+$('art-photo').innerHTML = garment(ITEMS[1]);
+
+const slides = $('slides');
+let current = 0;
+
+function update() {
+  current = Math.round(slides.scrollLeft / slides.clientWidth);
+  [...$('dots').children].forEach((dot, i) => dot.classList.toggle('on', i === current));
+  $('next').textContent = current === 2 ? 'Loslegen' : 'Weiter';
+  $('skip').style.visibility = current === 2 ? 'hidden' : '';
+}
+slides.addEventListener('scroll', update, { passive: true });
+$('next').onclick = () => {
+  if (current === 2) { location.href = 'schrank.html'; return; }
+  slides.scrollTo({ left: (current + 1) * slides.clientWidth, behavior: 'smooth' });
+};
+// ?karte=2 öffnet direkt eine Karte (für Screenshots)
+slides.scrollLeft = (Number(params.get('karte') || 1) - 1) * slides.clientWidth;
+update();
+</script>
+</body>
+</html>

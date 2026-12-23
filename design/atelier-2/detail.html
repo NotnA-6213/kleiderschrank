@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Teil · Atelier 2</title>
+<meta name="theme-color" content="#F4F3EF">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Schrank">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="shared.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="round" href="schrank.html" id="back" aria-label="Zurück zum Schrank"><i data-icon="back"></i></a>
+  <h1 id="category"></h1>
+  <a class="round" href="../atelier/erfassen.html" aria-label="Bearbeiten"><i data-icon="edit"></i></a>
+</header>
+
+<main class="detail">
+  <div class="photo" id="photo" style="view-transition-name: piece"></div>
+  <div class="title">
+    <div>
+      <h2 id="name"></h2>
+      <p id="worn"></p>
+    </div>
+    <span class="price" id="price"></span>
+  </div>
+  <dl class="facts" id="facts"></dl>
+  <button class="text-button" id="delete" style="margin-top: 14px; gap: 8px"><i data-icon="trash"></i>Teil löschen</button>
+</main>
+
+<div class="bottom-actions">
+  <a class="pill secondary sell" href="../atelier/anzeige.html"><i data-icon="tag"></i>Verkaufen</a>
+  <a class="pill primary" href="../atelier/outfit.html"><i data-icon="outfits"></i>Kombinieren</a>
+</div>
+
+<script>
+drawIcons();
+const $ = id => document.getElementById(id);
+const item = ITEMS.find(i => i.id === params.get('id')) || ITEMS[1];
+
+document.title = `${item.name} · Atelier 2`;
+$('category').textContent = item.category;
+$('photo').innerHTML = garment(item) + (item.sell ? '<span class="badge">Verkaufen</span>' : '');
+$('name').textContent = item.name;
+$('worn').textContent = `Zuletzt getragen: ${item.worn}`;
+$('price').innerHTML = `${item.price} €<small>Kaufpreis</small>`;
+
+const swatch = `<span class="dot" style="background:${COLORS[item.color]}"></span>`;
+const facts = [['Größe', item.size], ['Farbe', swatch + item.color], ['Saison', item.season], ['Status', item.sell ? 'Zu verkaufen' : 'Behalten']];
+$('facts').innerHTML = facts.map(([label, value]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`).join('');
+
+// Zurück behält im Schrank die Scroll-Position
+$('back').onclick = event => {
+  if (document.referrer.includes('schrank.html')) { event.preventDefault(); history.back(); }
+};
+// Löschen ohne Nachfrage, dafür im Schrank mit „Rückgängig“
+$('delete').onclick = () => {
+  remember(session, 'deleted', [...recall(session, 'deleted', []), item.id]);
+  remember(session, 'just-deleted', item.id);
+  location.replace('schrank.html');
+};
+</script>
+</body>
+</html>

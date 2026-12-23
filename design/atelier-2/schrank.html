@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Schrank · Atelier 2</title>
+<meta name="theme-color" content="#F4F3EF">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Schrank">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="shared.js"></script>
+</head>
+<body>
+<main class="closet">
+  <header class="closet-head">
+    <div>
+      <p id="today"></p>
+      <h1>Schrank<span class="sell">.</span></h1>
+    </div>
+    <a class="round" href="einstellungen.html" aria-label="Einstellungen"><i data-icon="settings"></i></a>
+  </header>
+
+  <!-- Nur sichtbar, solange die Seite noch in Safari statt über das Symbol läuft -->
+  <aside class="install" id="install" hidden>
+    <a href="anleitung.html"><i data-icon="addScreen"></i>
+      <span><strong>Erst zum Home-Bildschirm</strong>Dann Kleidung einlesen. So geht’s</span></a>
+    <button id="install-close" aria-label="Hinweis schließen"><i data-icon="close"></i></button>
+  </aside>
+
+  <div class="search">
+    <label><i data-icon="search"></i><span class="visually-hidden">Suchen</span>
+      <input type="search" id="query" placeholder="Name, Farbe, Größe" autocomplete="off" enterkeyhint="search"></label>
+    <button class="round filter-button" id="open-filter" aria-haspopup="dialog"><i data-icon="filter"></i><b id="filter-count" hidden></b></button>
+  </div>
+
+  <div class="chips" id="categories" role="group" aria-label="Kategorie"></div>
+  <div class="active-filters" id="active-filters" role="group" aria-label="Aktive Filter" hidden></div>
+
+  <p class="visually-hidden" id="result" aria-live="polite"></p>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" hidden>
+    <h2>Nichts gefunden</h2>
+    <p>Kein Teil passt zu Suche und Filtern.</p>
+    <button class="pill secondary" id="reset-all">Alles zurücksetzen</button>
+  </div>
+</main>
+
+<div class="dock">
+  <nav aria-label="Hauptnavigation">
+    <a href="schrank.html" aria-current="page"><i data-icon="hanger"></i>Schrank</a>
+    <a href="../atelier/outfit.html"><i data-icon="outfits"></i>Outfits</a>
+    <a href="../atelier/anzeige.html"><i data-icon="tag"></i>Verkaufen</a>
+    <!-- Bilanz ist noch nicht entworfen -->
+    <a href="#" id="balance"><i data-icon="chart"></i>Bilanz</a>
+  </nav>
+  <a class="add" href="../atelier/erfassen.html" aria-label="Neues Teil einlesen"><i data-icon="plus"></i></a>
+</div>
+
+<dialog class="sheet" id="sheet" aria-labelledby="sheet-title">
+  <div class="grip"></div>
+  <h2 id="sheet-title">Filter</h2>
+  <h3>Farbe</h3>
+  <div class="wrap" id="filter-color"></div>
+  <h3>Saison</h3>
+  <div class="wrap" id="filter-season"></div>
+  <h3>Status</h3>
+  <div class="wrap" id="filter-sell"></div>
+  <div class="actions">
+    <button class="pill secondary" id="reset-filter">Zurücksetzen</button>
+    <button class="pill primary" id="apply"></button>
+  </div>
+</dialog>
+
+<script>
+drawIcons();
+const $ = id => document.getElementById(id);
+const EMPTY = { category: 'Alle', query: '', color: [], season: [], sell: [] };
+let state = { ...EMPTY, ...recall(session, 'filter', {}) };
+
+$('today').textContent = new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
+
+// ---------- Filtern ----------
+
+const available = () => {
+  const deleted = recall(session, 'deleted', []);
+  return ITEMS.filter(item => !deleted.includes(item.id));
+};
+const sellLabel = item => (item.sell ? 'Zu verkaufen' : 'Behalten');
+
+function matches(item) {
+  const text = [item.name, item.category, item.color, item.size, item.season].join(' ').toLowerCase();
+  return (state.category === 'Alle' || item.category === state.category)
+    && state.query.toLowerCase().split(/\s+/).every(word => text.includes(word))
+    && (!state.color.length || state.color.includes(item.color))
+    && (!state.season.length || state.season.includes(item.season))
+    && (!state.sell.length || state.sell.includes(sellLabel(item)));
+}
+
+// ---------- Anzeigen ----------
+
+function chip(label, pressed, onClick, extra = '') {
+  const button = document.createElement('button');
+  button.className = 'chip';
+  button.setAttribute('aria-pressed', pressed);
+  button.innerHTML = extra;
+  button.append(label);
+  button.onclick = onClick;
+  return button;
+}
+
+// Chips neu zeichnen, ohne dass Tastatur-Nutzer die Stelle verlieren
+function fill(box, chips) {
+  const index = [...box.children].indexOf(document.activeElement);
+  const scroll = box.scrollLeft;
+  box.replaceChildren(...chips);
+  box.scrollLeft = scroll;
+  if (index >= 0) (box.children[index] || box.lastElementChild || $('open-filter')).focus({ preventScroll: true });
+}
+
+function toggle(key, value) {
+  const list = state[key];
+  state[key] = list.includes(value) ? list.filter(v => v !== value) : [...list, value];
+  render();
+}
+
+function render() {
+  remember(session, 'filter', state);
+  const items = available();
+  const shown = items.filter(matches);
+
+  const categories = ['Alle', ...new Set(items.map(i => i.category))];
+  fill($('categories'), categories.map(name => {
+    const count = name === 'Alle' ? items.length : items.filter(i => i.category === name).length;
+    const button = chip(name, name === state.category, () => { state.category = name; render(); });
+    button.insertAdjacentHTML('beforeend', `<small>${count}</small>`);
+    return button;
+  }));
+
+  const swatch = name => `<span class="dot" style="background:${COLORS[name]}"></span>`;
+  fill($('filter-color'), Object.keys(COLORS).map(v => chip(v, state.color.includes(v), () => toggle('color', v), swatch(v))));
+  fill($('filter-season'), SEASONS.map(v => chip(v, state.season.includes(v), () => toggle('season', v))));
+  fill($('filter-sell'), ['Behalten', 'Zu verkaufen'].map(v => chip(v, state.sell.includes(v), () => toggle('sell', v))));
+
+  const active = ['color', 'season', 'sell'].flatMap(key => state[key].map(value => ({ key, value })));
+  $('active-filters').hidden = !active.length;
+  fill($('active-filters'), active.map(({ key, value }) => {
+    const button = chip(value, false, () => toggle(key, value));
+    button.removeAttribute('aria-pressed');
+    button.setAttribute('aria-label', `Filter ${value} entfernen`);
+    button.insertAdjacentHTML('beforeend', icon('close'));
+    return button;
+  }));
+  $('filter-count').hidden = !active.length;
+  $('filter-count').textContent = active.length;
+  $('open-filter').setAttribute('aria-label', active.length ? `Filter, ${active.length} aktiv` : 'Filter');
+
+  const countText = shown.length === 1 ? '1 Teil' : `${shown.length} Teile`;
+  $('apply').textContent = shown.length ? `${countText} zeigen` : 'Keine Treffer';
+  $('result').textContent = `${countText} angezeigt`;
+  $('empty').hidden = shown.length > 0;
+
+  const lastId = recall(session, 'last', null);
+  $('grid').innerHTML = shown.map(item => `
+    <a class="tile" href="detail.html?id=${item.id}" data-id="${item.id}">
+      <div class="photo"${item.id === lastId ? ' style="view-transition-name:piece"' : ''}>${garment(item)}${item.sell ? '<span class="badge">Verkaufen</span>' : ''}</div>
+      <div class="caption"><span>${item.name}</span><span>${item.size}</span></div>
+    </a>`).join('');
+}
+
+// ---------- Bedienung ----------
+
+$('query').value = state.query;
+$('query').oninput = event => { state.query = event.target.value.trim(); render(); };
+$('open-filter').onclick = () => $('sheet').showModal();
+$('apply').onclick = () => $('sheet').close();
+$('sheet').onclick = event => { if (event.target === $('sheet')) $('sheet').close(); };
+$('reset-filter').onclick = () => { Object.assign(state, { color: [], season: [], sell: [] }); render(); };
+$('reset-all').onclick = () => { state = { ...EMPTY }; $('query').value = ''; render(); };
+$('balance').onclick = event => { event.preventDefault(); showToast('Bilanz ist noch nicht entworfen'); };
+
+// Angetipptes Foto merken, damit genau dieses in die Detailseite wächst
+$('grid').onclick = event => {
+  const tile = event.target.closest('.tile');
+  if (!tile) return;
+  remember(session, 'last', tile.dataset.id);
+  document.querySelectorAll('.tile .photo').forEach(photo => { photo.style.viewTransitionName = ''; });
+  tile.querySelector('.photo').style.viewTransitionName = 'piece';
+};
+
+// ?app=1 zeigt die Ansicht wie nach dem Start über das Symbol
+const installed = navigator.standalone || matchMedia('(display-mode: standalone)').matches || params.has('app');
+$('install').hidden = installed || recall(session, 'install-closed', false);
+$('install-close').onclick = () => { remember(session, 'install-closed', true); $('install').hidden = true; };
+
+render();
+
+// Nach dem Löschen auf der Detailseite: „Rückgängig“ anbieten
+const justDeleted = recall(session, 'just-deleted', null);
+if (justDeleted) {
+  remember(session, 'just-deleted', null);
+  showToast(`${ITEMS.find(i => i.id === justDeleted).name} gelöscht`, 'Rückgängig', () => {
+    remember(session, 'deleted', recall(session, 'deleted', []).filter(id => id !== justDeleted));
+    render();
+  });
+}
+// Zurück über die Browser-Geste: Seite kommt aus dem Zwischenspeicher
+window.addEventListener('pageshow', event => { if (event.persisted) { applyTheme(); render(); } });
+</script>
+</body>
+</html>

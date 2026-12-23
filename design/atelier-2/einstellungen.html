@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Einstellungen · Atelier 2</title>
+<meta name="theme-color" content="#F4F3EF">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Schrank">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="shared.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="round" href="schrank.html" aria-label="Zurück zum Schrank"><i data-icon="back"></i></a>
+  <h1>Einstellungen</h1>
+</header>
+
+<main class="settings">
+  <section class="panel backup">
+    <h2>Sicherung</h2>
+    <p>Alle Teile, Fotos und Outfits in einer Datei. Leg sie in „Dateien“ oder iCloud ab.</p>
+    <p class="status"><i data-icon="check"></i><span id="backup-status" aria-live="polite">Letzte Sicherung vor 12 Tagen</span></p>
+    <button class="pill primary" id="backup">Sicherung erstellen</button>
+    <button class="pill secondary" id="restore">Sicherung laden</button>
+  </section>
+
+  <h2 id="theme-title">Darstellung</h2>
+  <div class="segmented" id="theme" role="radiogroup" aria-labelledby="theme-title">
+    <label><input type="radio" name="theme" value="system"><span>Automatisch</span></label>
+    <label><input type="radio" name="theme" value="light"><span>Hell</span></label>
+    <label><input type="radio" name="theme" value="dark"><span>Dunkel</span></label>
+  </div>
+
+  <h2>Wetter für Outfits</h2>
+  <div class="panel">
+    <label class="row"><i data-icon="cloud"></i>
+      <span>Standort verwenden<small>Wird nur ungefähr an den Wetterdienst geschickt</small></span>
+      <input type="checkbox" role="switch" class="switch" id="location" checked></label>
+    <label class="row" id="city-row" hidden><span>Ort</span><input type="text" id="city" placeholder="z. B. Köln" autocomplete="off"></label>
+  </div>
+
+  <h2>Über die App</h2>
+  <div class="panel">
+    <a class="row" href="anleitung.html"><i data-icon="help"></i><span>So geht’s</span><i data-icon="next"></i></a>
+    <div class="row"><i data-icon="phone"></i><span>Speicher auf diesem iPhone</span><span class="value">8 Teile · 2,1 MB</span></div>
+  </div>
+</main>
+
+<dialog class="sheet" id="restore-sheet" aria-labelledby="restore-title">
+  <div class="grip"></div>
+  <h2 id="restore-title">Sicherung laden?</h2>
+  <p style="margin-top: 10px; color: var(--mute)">Der Inhalt der Datei ersetzt alles, was jetzt im Schrank liegt.</p>
+  <div class="actions">
+    <button class="pill secondary" id="restore-cancel">Abbrechen</button>
+    <button class="pill primary" id="restore-ok">Datei auswählen</button>
+  </div>
+</dialog>
+
+<script>
+drawIcons();
+const $ = id => document.getElementById(id);
+
+const themeInputs = [...document.querySelectorAll('[name="theme"]')];
+themeInputs.forEach(input => {
+  input.checked = input.value === recall(local, 'theme', 'system');
+  input.onchange = () => { remember(local, 'theme', input.value); applyTheme(); };
+});
+
+// Im Entwurf wird nichts gespeichert oder geladen, nur der Ablauf gezeigt
+$('backup').onclick = () => {
+  $('backup-status').textContent = 'Letzte Sicherung gerade eben';
+  showToast('Beispiel: hier öffnet sich „In Dateien sichern“');
+};
+$('restore').onclick = () => $('restore-sheet').showModal();
+$('restore-cancel').onclick = () => $('restore-sheet').close();
+$('restore-ok').onclick = () => { $('restore-sheet').close(); showToast('Beispiel: hier wählst du die Datei aus'); };
+$('restore-sheet').onclick = event => { if (event.target === $('restore-sheet')) $('restore-sheet').close(); };
+
+$('location').onchange = event => { $('city-row').hidden = event.target.checked; };
+</script>
+</body>
+</html>
