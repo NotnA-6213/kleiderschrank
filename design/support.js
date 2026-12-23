@@ -78,6 +78,23 @@
     if (!host || !script) return;
     host.style.display = 'block';
 
+    // Die Entwürfe sind fest 390 x 844 px groß. Hier füllen sie das Handy ganz aus
+    // und stehen auf breiten Bildschirmen als Spalte in der Mitte.
+    const fit = document.createElement('style');
+    fit.textContent = `x-dc > div {
+      width: 100% !important; max-width: 430px; margin: 0 auto;
+      height: 100vh !important; height: 100dvh !important; min-height: 700px;
+    }`;
+    document.head.appendChild(fit);
+
+    // Aus „Atelier 2“ geöffnet: Links zum Schrank führen auch dorthin zurück
+    if (new URLSearchParams(location.search).has('atelier2')) {
+      document.addEventListener('click', event => {
+        const link = event.target.closest('a[href="schrank.html"]');
+        if (link) { event.preventDefault(); location.href = '../atelier-2/schrank.html'; }
+      });
+    }
+
     const tpl = document.createElement('template');
     tpl.innerHTML = host.innerHTML;
     host.innerHTML = '';
@@ -98,6 +115,12 @@
       const frag = document.createDocumentFragment();
       renderNodes(tpl.content.childNodes, inst.renderVals() || {}, frag);
       host.replaceChildren(frag);
+      // Rand neben und unter dem Screen in derselben Farbe
+      const screen = host.querySelector(':scope > div');
+      if (screen) {
+        const background = screen.style.getPropertyValue('--bg') || screen.style.background;
+        document.documentElement.style.background = document.body.style.background = background;
+      }
     };
     inst.__render();
     if (inst.componentDidMount) inst.componentDidMount();

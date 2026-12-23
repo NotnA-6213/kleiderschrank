@@ -31,7 +31,7 @@ systemDark.addEventListener('change', applyTheme);
 // Die alten Atelier-Screens kennen die Einstellung nicht, daher Hell/Dunkel mitgeben
 document.addEventListener('click', event => {
   const link = event.target.closest('a[href^="../atelier/"]');
-  if (link) link.search = '?theme=' + (document.documentElement.dataset.theme === 'dark' ? 'Dunkel' : 'Hell');
+  if (link) link.search = '?theme=' + (document.documentElement.dataset.theme === 'dark' ? 'Dunkel' : 'Hell') + '&atelier2=1';
 });
 
 // ---------- Beispieldaten ----------
