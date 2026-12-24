@@ -7,13 +7,14 @@ import { detail } from './screens/detail.js';
 import { edit } from './screens/edit.js';
 import { outfits } from './screens/outfits.js';
 import { balance, listing, sell } from './screens/sell.js';
+import { bundleListing, chooseParts } from './screens/bundle.js';
 import { settings } from './screens/settings.js';
 import { guide } from './screens/guide.js';
 import { startUpdates } from './update.js';
 
 register({
   schrank: closet, teil: detail, neu: root => edit(root), bearbeiten: edit, outfits,
-  verkaufen: sell, anzeige: listing, bilanz: balance, einstellungen: settings, anleitung: guide
+  verkaufen: sell, anzeige: listing, bundle: bundleListing, 'bundle-teile': chooseParts, bilanz: balance, einstellungen: settings, anleitung: guide
 });
 
 applyTheme();

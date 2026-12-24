@@ -15,6 +15,7 @@ export const COLORS = {
 
 let items = [];
 let outfits = [];
+let bundles = [];      // Teile, die zusammen verkauft werden: { id, itemIds, asking, condition, createdAt }
 let vinted = null;   // von Hand eingetragenes Guthaben: { amount, date }
 
 export const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -89,6 +90,11 @@ export const getSold = () => items.filter(item => item.sold).sort((a, b) => b.so
 export const getItem = id => items.find(item => item.id === id && !item.sold);
 export const getOutfits = () => outfits;
 export const getVinted = () => vinted;
+// Was gelöscht, verkauft oder behalten wird, fällt von selbst aus dem Bundle, nach „Rückgängig“ ist es wieder drin.
+export const bundleParts = bundle => bundle.itemIds.map(getItem).filter(item => item?.sell);
+export const getBundles = () => bundles.filter(bundle => bundleParts(bundle).length > 1);
+export const getBundle = id => getBundles().find(bundle => bundle.id === id);
+export const bundleOf = itemId => getBundles().find(bundle => bundle.itemIds.includes(itemId));
 export const partsOf = outfit => outfit.itemIds.map(getItem).filter(Boolean);
 export const hasExamples = () => [...items, ...outfits].some(entry => entry.example);
 export const photoBytes = () => items.reduce((sum, item) => sum + (item.photo?.size || 0), 0);
@@ -97,20 +103,24 @@ const byNewest = (a, b) => b.createdAt - a.createdAt;
 const outfitOrder = (a, b) => b.favorite - a.favorite || byNewest(a, b);
 
 async function load() {
-  const [itemRequest, outfitRequest, vintedRequest] = await transact('readonly', tx =>
-    [tx.objectStore('items').getAll(), tx.objectStore('outfits').getAll(), tx.objectStore('meta').get('vinted')]);
+  const [itemRequest, outfitRequest, vintedRequest, bundleRequest] = await transact('readonly', tx =>
+    [tx.objectStore('items').getAll(), tx.objectStore('outfits').getAll(), tx.objectStore('meta').get('vinted'), tx.objectStore('meta').get('bundles')]);
   items = itemRequest.result.map(unpackItem).sort(byNewest);
   outfits = outfitRequest.result.sort(outfitOrder);
   vinted = vintedRequest.result ?? null;
+  bundles = bundleRequest.result ?? [];
 }
 
 // ---------- Schreiben (Arbeitsspeicher ändert sich erst nach Erfolg) ----------
 
+function replaceItems(changed) {
+  const ids = changed.map(item => item.id);
+  items = [...changed, ...items.filter(item => !ids.includes(item.id))].sort(byNewest);
+}
 export async function saveItems(changed) {
   const rows = await packItems(changed);
   await write(tx => { rows.forEach(item => tx.objectStore('items').put(item)); });
-  const ids = changed.map(item => item.id);
-  items = [...changed, ...items.filter(item => !ids.includes(item.id))].sort(byNewest);
+  replaceItems(changed);
 }
 export const updateItem = (item, patch) => saveItems([{ ...item, ...patch }]);
 
@@ -125,6 +135,27 @@ export async function saveOutfit(outfit) {
 export async function removeOutfit(id) {
   await write(tx => { tx.objectStore('outfits').delete(id); });
   outfits = outfits.filter(o => o.id !== id);
+}
+
+// Speichert das Bundle zusammen mit geänderten Teilen in einem Schritt
+export async function saveBundle(bundle, changedItems = []) {
+  const rows = await packItems(changedItems);
+  // Ein Teil steckt immer nur in einem Bundle. Andere verlieren es, zu kleine fallen dabei weg.
+  const others = getBundles().filter(b => b.id !== bundle.id)
+    .map(b => (b.itemIds.some(id => bundle.itemIds.includes(id)) ? { ...b, asking: null, itemIds: b.itemIds.filter(id => !bundle.itemIds.includes(id)) } : b))
+    .filter(b => b.itemIds.length > 1);
+  const next = [bundle, ...others].sort(byNewest);
+  await write(tx => {
+    rows.forEach(item => tx.objectStore('items').put(item));
+    tx.objectStore('meta').put(next, 'bundles');
+  });
+  replaceItems(changedItems);
+  bundles = next;
+}
+export async function removeBundle(id) {
+  const next = bundles.filter(bundle => bundle.id !== id);
+  await write(tx => { tx.objectStore('meta').put(next, 'bundles'); });
+  bundles = next;
 }
 
 // Guthaben bei Vinted merken, null löscht den Eintrag
@@ -198,6 +229,13 @@ async function cleanItem(raw) {
   };
 }
 const cleanVinted = raw => (amount(raw?.amount) !== null && date(raw.date) ? { amount: raw.amount, date: raw.date } : null);
+const cleanBundle = raw => ({
+  id: text(raw.id, 60) || newId(),
+  itemIds: Array.isArray(raw.itemIds) ? [...new Set(raw.itemIds.map(String))] : [],
+  asking: amount(raw.asking),
+  condition: oneOf(CONDITIONS, raw.condition, null),
+  createdAt: amount(raw.createdAt) ?? Date.now()
+});
 const cleanOutfit = raw => ({
   id: text(raw.id, 60) || newId(),
   name: text(raw.name, 30) || 'Outfit',
@@ -257,7 +295,7 @@ const blobToDataUrl = blob => new Promise((resolve, reject) => {
 export async function createBackup() {
   const rows = [];
   for (const item of items) rows.push(JSON.stringify({ ...item, photo: item.photo && await blobToDataUrl(item.photo) }));
-  const json = `{"app":"kleiderschrank","version":1,"createdAt":"${today()}","vinted":${JSON.stringify(vinted)},"outfits":${JSON.stringify(outfits)},"items":[${rows.join(',\n')}]}`;
+  const json = `{"app":"kleiderschrank","version":1,"createdAt":"${today()}","vinted":${JSON.stringify(vinted)},"bundles":${JSON.stringify(bundles)},"outfits":${JSON.stringify(outfits)},"items":[${rows.join(',\n')}]}`;
   return new File([json], `kleiderschrank-${today()}.json`, { type: 'application/json' });
 }
 
@@ -267,7 +305,13 @@ export async function readBackup(file) {
   if (data?.app !== 'kleiderschrank' || data.version !== 1 || !Array.isArray(data.items) || !Array.isArray(data.outfits)) {
     throw new Error('Keine Kleiderschrank-Sicherung');
   }
-  return { createdAt: date(data.createdAt), vinted: cleanVinted(data.vinted), items: await Promise.all(data.items.map(cleanItem)), outfits: data.outfits.map(cleanOutfit) };
+  return {
+    createdAt: date(data.createdAt),
+    vinted: cleanVinted(data.vinted),
+    bundles: Array.isArray(data.bundles) ? data.bundles.map(cleanBundle) : [],   // fehlen in älteren Sicherungen
+    items: await Promise.all(data.items.map(cleanItem)),
+    outfits: data.outfits.map(cleanOutfit)
+  };
 }
 
 // Ersetzt alles in einem Schritt: klappt etwas nicht, bleibt der alte Stand
@@ -277,6 +321,7 @@ export async function restoreBackup(backup) {
     tx.objectStore('items').clear();
     tx.objectStore('outfits').clear();
     putAll(tx, rows);
+    tx.objectStore('meta').put(backup.bundles, 'bundles');
     // Ältere Sicherungen kennen das Guthaben nicht, dann bleibt das jetzige
     if (backup.vinted) tx.objectStore('meta').put(backup.vinted, 'vinted');
   });

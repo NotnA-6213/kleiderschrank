@@ -15,6 +15,8 @@ Hintergrund entfernen (iPhone ab iOS 16): Teil mit der Kamera-App fotografieren,
 
 Das Vinted-Guthaben auf der Bilanz-Seite trägt man von Hand ein. „Vinted öffnen“ ist ein normaler Link, die App überträgt dabei keine Daten an Vinted.
 
+Bundles: Unter Verkaufen → „Bundle erstellen“ mehrere Teile auswählen, zum Beispiel drei T-Shirts, und mit einem Gesamtpreis als eine Anzeige kopieren. Nach dem Verkauf trägt man die Teile bisher noch einzeln ein.
+
 ## Entwickeln
 Ohne Bibliotheken und ohne Build. `index.html` mit Live Server öffnen (per Doppelklick geht es nicht, weil die App JavaScript-Module nutzt).
 
@@ -26,9 +28,10 @@ Ohne Bibliotheken und ohne Build. `index.html` mit Live Server öffnen (per Dopp
 | `js/examples.js` | Beispielteile und -outfits für den ersten Start |
 | `js/photo.js` | Fotos verkleinern, Ausschnitte erkennen und einfügen |
 | `js/reminder.js` | Erinnerung an die Sicherung |
+| `js/offer.js` | Bausteine für Anzeigen: Preisregler, Zustand, Texte zum Kopieren |
 | `js/ui.js` | Bausteine: Symbole, Chips, Meldungen, Zahlen |
 | `js/weather.js`, `js/share.js` | Wetter, Outfit als Bild |
-| `js/screens/` | ein Screen je Datei, `sell.js` enthält Verkaufen, Anzeige und Bilanz |
+| `js/screens/` | ein Screen je Datei, `sell.js` enthält Verkaufen, Anzeige und Bilanz, `bundle.js` die Bundles |
 | `css/style.css` | Aussehen |
 | `fonts/` | Schriften Inter und Bricolage Grotesque samt Lizenzen (SIL Open Font License) |
 | `sw.js` | legt die App für den Offline-Start auf dem Handy ab |

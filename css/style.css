@@ -479,3 +479,14 @@ button.list-row { width: 100%; text-align: left; }
 .vinted .icon { width: 18px; height: 18px; color: var(--mute); }
 /* Schmale iPhones: nur die Gradzahl, damit das Datum in eine Zeile passt */
 @media (max-width: 350px) { .weather-chip .icon { display: none; } }
+
+/* ---------- Bundles ---------- */
+
+.new-bundle { margin-top: 14px; }
+.list-row .collage { width: 56px; flex: none; gap: 2px; border-radius: 14px; }
+.list-row .collage .photo { width: auto; border-radius: 0; }
+.offer .collage { width: 88px; flex: none; border-radius: 18px; }
+.offer .collage .photo { width: auto; border-radius: 0; }
+.list-row small.names { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lead { font-size: 14px; color: var(--mute); }
+.check { width: 24px; height: 24px; flex: none; margin: 0 6px; accent-color: var(--ink); }

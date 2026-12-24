@@ -1,0 +1,83 @@
+// Bausteine für Anzeigen: Preisregler, Zustand, Titel und Text zum Kopieren. Für einzelne Teile und Bundles.
+import { CONDITIONS } from './store.js';
+import { $, chip, euro, fill, icon, resultBadge, showToast } from './ui.js';
+
+export const sum = (list, value) => list.reduce((total, entry) => total + value(entry), 0);
+// Wunschpreis, sonst Vorschlag: 80 % vom Kaufpreis. null, wenn beides fehlt.
+export const asking = item => item.asking ?? (item.price === null ? null : Math.max(1, Math.round(item.price * 0.8)));
+
+// Ist die Vinted-App installiert, kann das iPhone sie über diesen Link direkt öffnen, sonst kommt die Webseite.
+// Ob sie installiert ist, darf eine Web-App nicht wissen, deshalb gibt es den App Store als eigenen Link.
+export const vintedLinks = `<div class="vinted-links">
+  <a class="pill secondary" href="https://www.vinted.de/" target="_blank" rel="noopener">${icon('tag')}Vinted öffnen</a>
+  <a class="text-button" href="https://apps.apple.com/de/app/id632064380" target="_blank" rel="noopener">Noch keine App? Im App Store laden</a>
+</div>`;
+
+// start: Preis am Anfang, cost: Kaufpreis oder null, lastStep: letzter Punkt der Anleitung
+export function offerForm({ start, cost, lastStep }) {
+  const max = Math.max(20, Math.ceil((cost ?? 60) * 1.5), Math.ceil(start));
+  return `<div class="hero">
+      <div class="hero-line">
+        <div><small>Dein Preis</small><output class="big" id="price" for="range"></output></div>
+        <span id="result"></span>
+      </div>
+      <input type="range" id="range" aria-label="Preis" min="1" max="${max}" value="${Math.round(start)}">
+      <div class="scale"><span>${euro(1)}</span><span>${cost === null ? 'Kaufpreis fehlt' : `Gekauft für ${euro(cost)}`}</span><span>${euro(max)}</span></div>
+    </div>
+    <section><h3>Zustand</h3><div class="wrap" id="conditions"></div></section>
+    <div class="copy-field">
+      <label class="field">Titel<input id="title" autocomplete="off"></label>
+      <button data-copy="title" aria-label="Titel kopieren">${icon('copy')}</button>
+    </div>
+    <div class="copy-field">
+      <label class="field">Beschreibung<textarea id="text" rows="5"></textarea></label>
+      <button data-copy="text" aria-label="Beschreibung kopieren">${icon('copy')}</button>
+    </div>
+    <section>
+      <h3>So geht’s weiter</h3>
+      <ol class="steps numbered" style="margin-top: 0">
+        <li>„Alles kopieren“ und Vinted öffnen</li>
+        <li>Fotos auswählen, Titel und Text einfügen</li>
+        <li>${lastStep}</li>
+      </ol>
+      ${vintedLinks}
+    </section>`;
+}
+export const copyAllButton = `<button class="pill primary" id="copy-all">${icon('copy')}Alles kopieren</button>`;
+
+// Verbindet das Formular. title und text bekommen den Zustand, change speichert Preis und Zustand.
+export function connectOffer({ cost, condition, title, text, change }) {
+  const range = $('range');
+  function showPrice() {
+    const price = Number(range.value);
+    $('price').textContent = euro(price);
+    range.setAttribute('aria-valuetext', euro(price));
+    $('result').innerHTML = cost === null ? '' : resultBadge(price - cost);
+  }
+  range.oninput = showPrice;
+  range.onchange = () => change({ asking: Number(range.value) });
+  showPrice();
+
+  const edited = { title: false, text: false };
+  function renderCondition() {
+    fill($('conditions'), CONDITIONS.map(name => chip(name, name === condition, () => {
+      condition = name;
+      change({ condition });
+      renderCondition();
+    })));
+    // Selbst geänderte Texte nicht überschreiben
+    if (!edited.title) $('title').value = title(condition.toLowerCase());
+    if (!edited.text) $('text').value = text(condition.toLowerCase());
+  }
+  ['title', 'text'].forEach(field => { $(field).oninput = () => { edited[field] = true; }; });
+  renderCondition();
+
+  async function copy(content, message) {
+    try { await navigator.clipboard.writeText(content); showToast(message); }
+    catch (e) { showToast('Kopieren nicht erlaubt. Text gedrückt halten und kopieren.'); }
+  }
+  document.querySelectorAll('[data-copy]').forEach(button => {
+    button.onclick = () => copy($(button.dataset.copy).value, button.dataset.copy === 'title' ? 'Titel kopiert' : 'Beschreibung kopiert');
+  });
+  $('copy-all').onclick = () => copy(`${$('title').value}\n\n${$('text').value}\n\nPreis: ${euro(Number(range.value))}`, 'Titel, Text und Preis kopiert');
+}

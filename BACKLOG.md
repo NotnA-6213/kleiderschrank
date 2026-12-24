@@ -6,7 +6,7 @@
 - [x] Speicher auf IndexedDB umgestellt, Daten der alten App werden einmalig übernommen
 - [x] Sicherung erstellen und laden
 - [x] Startet als App mit Symbol und ohne Internet
-- [ ] Auf einem echten iPhone testen (Kamera, Sicherung in „Dateien“, Abstände, Standort)
+- [x] Auf einem echten iPhone getestet (Kamera, Sicherung in „Dateien“, Abstände, Standort)
 - [x] Schriften lokal ins Projekt gelegt, statt sie von Google zu laden
 - [x] Fotos freistellen, Stufe 1: Ausschnitt aus der Fotos-App einfügen, einheitliche Fläche für hell und dunkel
 - [ ] Fotos freistellen, Stufe 2 (nur falls Stufe 1 zu umständlich ist): automatisch in der App per KI-Modell, braucht eine Bibliothek und etwa 40 MB Download, vorher Lizenz und Speicher auf dem iPhone prüfen
@@ -15,6 +15,8 @@
 - [x] Wetter auch auf der Startseite (Schrank), Tipp darauf öffnet Outfits
 - [x] „Vinted öffnen“ und App-Store-Link auf der Anzeige-Seite und bei Verkaufen
 - [x] Auf dem iPhone getestet: „Vinted öffnen“ funktioniert aus der App mit Symbol
+- [x] Bundles, Teil 1: mehrere Teile (z. B. drei T-Shirts) zusammenstellen, gemeinsame Vinted-Anzeige mit Gesamtpreis, auch in der Sicherung
+- [ ] Bundles, Teil 2: einmal den Gesamtpreis eintragen, alle Teile gelten als verkauft, die Bilanz zeigt einen Eintrag (Gesamtpreis minus alle Kaufpreise)
 
 # Backlog der alten Oberfläche (durch die neue App ersetzt)
 

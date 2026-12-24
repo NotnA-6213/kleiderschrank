@@ -1,29 +1,29 @@
 // Verkaufen: Übersicht, Anzeige für ein Teil und Bilanz
-import { CONDITIONS, getItem, getItems, getSold, getVinted, removeItem, saveItems, saveVinted, today, updateItem } from '../store.js';
-import { $, ago, attempt, chip, countText, daysSince, escapeHtml, euro, fill, icon, openSheet, parseEuro, picture, resultBadge, showToast, signedEuro } from '../ui.js';
+import { bundleOf, bundleParts, getBundles, getItem, getItems, getSold, getVinted, removeItem, saveItems, saveVinted, today, updateItem } from '../store.js';
+import { $, ago, attempt, countText, daysSince, escapeHtml, euro, icon, openSheet, parseEuro, picture, resultBadge, showToast, signedEuro } from '../ui.js';
+import { asking, connectOffer, copyAllButton, offerForm, sum, vintedLinks } from '../offer.js';
+import { bundleAsking, bundleName, collage } from './bundle.js';
 import { back, go, refresh } from '../router.js';
 
 const IDLE_DAYS = 60;   // ab dann gilt ein Teil als lange nicht getragen
-const asking = item => item.asking ?? (item.price === null ? null : Math.max(1, Math.round(item.price * 0.8)));
-const sum = (list, value) => list.reduce((total, item) => total + value(item), 0);
 const head = title => `<header class="closet-head"><h1>${title}<span class="sell">.</span></h1>
   <a class="round" href="#/einstellungen" aria-label="Einstellungen">${icon('settings')}</a></header>`;
-
-// Ist die Vinted-App installiert, kann das iPhone sie über diesen Link direkt öffnen, sonst kommt die Webseite.
-// Ob sie installiert ist, darf eine Web-App nicht wissen, deshalb gibt es den App Store als eigenen Link.
-const vintedLinks = `<div class="vinted-links">
-  <a class="pill secondary" href="https://www.vinted.de/" target="_blank" rel="noopener">${icon('tag')}Vinted öffnen</a>
-  <a class="text-button" href="https://apps.apple.com/de/app/id632064380" target="_blank" rel="noopener">Noch keine App? Im App Store laden</a>
-</div>`;
 
 // ---------- Übersicht ----------
 
 export function sell(root) {
   const items = getItems();
   const forSale = items.filter(item => item.sell);
-  const priced = forSale.filter(item => asking(item) !== null);
+  const bundles = getBundles();
+  const singles = forSale.filter(item => !bundleOf(item.id));
+  // Jeder Eintrag: wie viele Teile, welcher Preis
+  const priced = [...singles.map(item => [1, asking(item)]), ...bundles.map(bundle => [bundleParts(bundle).length, bundleAsking(bundle)])].filter(([, price]) => price !== null);
+  const pieces = sum(priced, ([count]) => count);
+  const priceTag = price => (price === null ? '<small>Preis offen</small>' : `<b>${euro(price)}</b>`);
   const added = item => new Date(item.createdAt).toLocaleDateString('sv');
   const idle = items.filter(item => !item.sell && daysSince(item.lastWorn || added(item)) >= IDLE_DAYS);
+  const newBundle = items.filter(item => !bundleOf(item.id)).length > 1
+    ? `<a class="pill secondary new-bundle" href="#/bundle-teile">${icon('plus')}Bundle erstellen</a>` : '';
   const row = (item, text, end) => `<a class="list-row" href="#/${item.sell ? 'anzeige' : 'teil'}/${encodeURIComponent(item.id)}">
     <span class="photo">${picture(item)}</span>
     <span><strong>${escapeHtml(item.name)}</strong><small>${text}</small></span>${end}</a>`;
@@ -31,20 +31,26 @@ export function sell(root) {
   root.innerHTML = `<div class="closet">${head('Verkaufen')}
     ${priced.length ? `
     <div class="hero balance">
-      <small>${priced.length === 1 ? 'Ein Teil könnte bringen' : `${priced.length} Teile könnten bringen`}</small>
-      <span class="big">${euro(sum(priced, asking))}</span>
+      <small>${pieces === 1 ? 'Ein Teil könnte bringen' : `${pieces} Teile könnten bringen`}</small>
+      <span class="big">${euro(sum(priced, ([, price]) => price))}</span>
     </div>` : ''}
     ${forSale.length ? `
     <h2 class="section-title">Zum Verkauf</h2>
-    <div class="panel">${forSale.map(item => row(item,
+    <div class="panel">${bundles.map(bundle => {
+      const parts = bundleParts(bundle);
+      return `<a class="list-row" href="#/bundle/${encodeURIComponent(bundle.id)}">${collage(parts)}
+        <span><strong>Bundle: ${bundleName(parts)}</strong><small class="names">${parts.map(item => escapeHtml(item.name)).join(', ')}</small></span>${priceTag(bundleAsking(bundle))}</a>`;
+    }).join('')}${singles.map(item => row(item,
       item.price === null ? 'Ohne Kaufpreis' : `Gekauft für ${euro(item.price)}`,
-      asking(item) === null ? '<small>Preis offen</small>' : `<b>${euro(asking(item))}</b>`)).join('')}</div>
+      priceTag(asking(item)))).join('')}</div>
+    ${newBundle}
     ${vintedLinks}` : `
     <div class="empty">
       <h2>Nichts zu verkaufen</h2>
       <p>Öffne ein Teil im Schrank und tippe auf „Verkaufen“.</p>
       <a class="pill secondary" href="#/schrank">Zum Schrank</a>
-    </div>`}
+    </div>
+    ${newBundle}`}
     ${idle.length ? `<h2 class="section-title">Lange nicht getragen</h2>
     <div class="panel">${idle.map(item => row(item, item.lastWorn ? `Getragen: ${ago(item.lastWorn)}` : 'Noch nicht getragen', icon('next'))).join('')}</div>` : ''}
   </div>`;
@@ -56,7 +62,6 @@ export function listing(root, id) {
   let item = getItem(id);
   if (!item) { go('verkaufen', { replace: true }); return; }
   const start = asking(item) ?? 10;
-  const max = Math.max(20, Math.ceil((item.price ?? 60) * 1.5), Math.ceil(start));
 
   root.innerHTML = `
   <header class="topbar">
@@ -66,39 +71,14 @@ export function listing(root, id) {
   <div class="form">
     <div class="offer">
       <div class="photo">${picture(item)}</div>
-      <div><h2>${escapeHtml(item.name)}</h2><p>${[item.size && `Größe ${escapeHtml(item.size)}`, item.lastWorn ? `getragen ${ago(item.lastWorn)}` : ''].filter(Boolean).join(' · ')}</p></div>
+      <div><h2>${escapeHtml(item.name)}</h2><p>${[item.size && `Größe ${escapeHtml(item.size)}`, item.lastWorn ? `getragen ${ago(item.lastWorn)}` : '', bundleOf(id) ? 'steckt in einem Bundle' : ''].filter(Boolean).join(' · ')}</p></div>
     </div>
-    <div class="hero">
-      <div class="hero-line">
-        <div><small>Dein Preis</small><output class="big" id="price" for="range"></output></div>
-        <span id="result"></span>
-      </div>
-      <input type="range" id="range" aria-label="Preis" min="1" max="${max}" value="${Math.round(start)}">
-      <div class="scale"><span>${euro(1)}</span><span>${item.price === null ? 'Kaufpreis fehlt' : `Gekauft für ${euro(item.price)}`}</span><span>${euro(max)}</span></div>
-    </div>
-    <section><h3>Zustand</h3><div class="wrap" id="conditions"></div></section>
-    <div class="copy-field">
-      <label class="field">Titel<input id="title" autocomplete="off"></label>
-      <button data-copy="title" aria-label="Titel kopieren">${icon('copy')}</button>
-    </div>
-    <div class="copy-field">
-      <label class="field">Beschreibung<textarea id="text" rows="5"></textarea></label>
-      <button data-copy="text" aria-label="Beschreibung kopieren">${icon('copy')}</button>
-    </div>
-    <section>
-      <h3>So geht’s weiter</h3>
-      <ol class="steps numbered" style="margin-top: 0">
-        <li>„Alles kopieren“ und Vinted öffnen</li>
-        <li>Fotos auswählen, Titel und Text einfügen</li>
-        <li>Nach dem Verkauf hier den Preis eintragen</li>
-      </ol>
-      ${vintedLinks}
-    </section>
+    ${offerForm({ start, cost: item.price, lastStep: 'Nach dem Verkauf hier den Preis eintragen' })}
     <button class="text-button" id="keep">Doch behalten</button>
   </div>
   <div class="bottom-actions">
     <button class="pill secondary" id="sold">${icon('check')}Verkauft</button>
-    <button class="pill primary" id="copy-all">${icon('copy')}Alles kopieren</button>
+    ${copyAllButton}
   </div>
   <dialog class="sheet" id="sheet" aria-labelledby="sheet-title">
     <form id="sold-form">
@@ -118,43 +98,16 @@ export function listing(root, id) {
     item = { ...item, ...patch };
     attempt(saveItems([item]));
   }
-  const range = $('range');
-  function showPrice() {
-    const price = Number(range.value);
-    $('price').textContent = euro(price);
-    range.setAttribute('aria-valuetext', euro(price));
-    $('result').innerHTML = item.price === null ? '' : resultBadge(price - item.price);
-  }
-  range.oninput = showPrice;
-  range.onchange = () => change({ asking: Number(range.value) });
-  showPrice();
-
-  let condition = item.condition || 'Sehr gut';
-  const edited = { title: false, text: false };
-  function renderCondition() {
-    fill($('conditions'), CONDITIONS.map(name => chip(name, name === condition, () => {
-      condition = name;
-      change({ condition });
-      renderCondition();
-    })));
-    // Selbst geänderte Texte nicht überschreiben
-    if (!edited.title) $('title').value = [item.name, item.size && `Größe ${item.size}`, condition.toLowerCase()].filter(Boolean).join(' · ');
-    if (!edited.text) $('text').value = `${item.name}${item.size ? ` in Größe ${item.size}` : ''}, Farbe ${item.color}.\nZustand: ${condition.toLowerCase()}.\nBei Fragen einfach schreiben. Kombiversand gern möglich.`;
-  }
-  ['title', 'text'].forEach(field => { $(field).oninput = () => { edited[field] = true; }; });
-  renderCondition();
-
-  async function copy(text, message) {
-    try { await navigator.clipboard.writeText(text); showToast(message); }
-    catch (e) { showToast('Kopieren nicht erlaubt. Text gedrückt halten und kopieren.'); }
-  }
-  document.querySelectorAll('[data-copy]').forEach(button => {
-    button.onclick = () => copy($(button.dataset.copy).value, button.dataset.copy === 'title' ? 'Titel kopiert' : 'Beschreibung kopiert');
+  connectOffer({
+    cost: item.price,
+    condition: item.condition || 'Sehr gut',
+    title: condition => [item.name, item.size && `Größe ${item.size}`, condition].filter(Boolean).join(' · '),
+    text: condition => `${item.name}${item.size ? ` in Größe ${item.size}` : ''}, Farbe ${item.color}.\nZustand: ${condition}.\nBei Fragen einfach schreiben. Kombiversand gern möglich.`,
+    change
   });
-  $('copy-all').onclick = () => copy(`${$('title').value}\n\n${$('text').value}\n\nPreis: ${euro(Number(range.value))}`, 'Titel, Text und Preis kopiert');
 
   $('back').onclick = () => back('verkaufen');
-  $('sold').onclick = () => { $('sold-price').value = range.value; $('sold-error').textContent = ''; openSheet($('sheet')); };
+  $('sold').onclick = () => { $('sold-price').value = $('range').value; $('sold-error').textContent = ''; openSheet($('sheet')); };
   $('cancel').onclick = () => $('sheet').close();
   $('sold-form').onsubmit = async event => {
     event.preventDefault();
