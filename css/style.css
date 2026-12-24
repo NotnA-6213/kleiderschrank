@@ -516,5 +516,25 @@ button.list-row { width: 100%; text-align: left; }
 .slot { position: relative; margin: 10px -20px 0; padding: 3px calc(50% - 42px); display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .slot .photo { flex: 0 0 84px; height: 100px; aspect-ratio: auto; border-radius: 18px; scroll-snap-align: center; opacity: 0.5; transition: opacity 0.2s; }
 .slot .photo.on { opacity: 1; box-shadow: 0 0 0 2px var(--ink); }
+#picker .name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* Darstellung als Reihen: pro Platz eine breite Reihe, rechts das Schloss */
+.outfit-top { display: flex; align-items: center; gap: 8px; }
+.outfit-top .weather { flex: 1; min-width: 0; }
+.outfit-top .chip { flex: none; }
+.outfit-top .chip .icon { width: 16px; height: 16px; }
+.lane { position: relative; }
+.lane .slot { padding: 3px 18%; }
+.lane .slot .photo { flex: 0 0 100%; height: 120px; }
+#lanes:has(> :nth-child(4)) .photo { height: 104px; }
+.lane .name {
+  position: absolute; left: 8px; bottom: 8px; max-width: calc(100% - 16px); padding: 4px 10px; border-radius: 999px;
+  background: var(--card); color: var(--ink); font-size: 12px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.lane > .round { position: absolute; right: -10px; top: 50%; width: 44px; height: 44px; transform: translateY(-50%); }
+.lane > .round .icon { width: 18px; height: 18px; }
+.lane > .round[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.outfit-actions.with-dice { display: grid; grid-template-columns: 56px 1fr; gap: 10px; }
+.outfit-actions.with-dice .round { width: 56px; height: 56px; }
 /* Schmale iPhones: nur Symbole, damit der Name Platz hat */
 @media (max-width: 350px) { .picker-head .chip span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }

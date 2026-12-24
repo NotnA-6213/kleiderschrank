@@ -1,6 +1,6 @@
 // Outfits: Teile per Wischen kombinieren, merken, teilen
 import { OCCASIONS, getItems, getOutfits, newId, partsOf, removeOutfit, saveItems, saveOutfit, today } from '../store.js';
-import { $, attempt, chip, escapeHtml, fill, handOver, icon, openSheet, picture, showToast } from '../ui.js';
+import { $, attempt, chip, escapeHtml, fill, handOver, icon, openSheet, picture, recall, remember, showToast } from '../ui.js';
 import { refresh } from '../router.js';
 import { SLOTS, canLayer, figure, optionsFor, place, roll, slotOf } from '../outfit.js';
 import { outfitImage } from '../share.js';
@@ -14,6 +14,7 @@ let added = {};              // dazugenommene Plätze: jacket, under, extra
 let locked = new Set();      // festgehaltene Plätze, der Würfel lässt sie in Ruhe
 let active = 'top';          // Platz, dessen Alternativen unten stehen
 let view = 'combine';
+let style = recall('outfit-style', 'picture') === 'rows' ? 'rows' : 'picture';   // Darstellung beim Kombinieren
 
 // Teile für die Kombination vorwählen. onlyThese: ganzes Outfit, sonst ein Teil von der Detailseite
 export function combineWith(parts, onlyThese = false) {
@@ -50,8 +51,12 @@ export function outfits(root) {
     </div>
     <section id="combine">
       ${slots.length > 1 ? `
+      <div class="outfit-top">
       <a class="weather" id="weather" href="#/einstellungen">${icon('cloud')}<span id="weather-text">Wetter in den Einstellungen einschalten</span></a>
-      <div class="stage">
+      <button class="chip" id="style"></button>
+      </div>
+      <div id="as-picture">
+      <div class="stage" id="stage-box">
         <div id="stage" role="group" aria-label="Dein Outfit"></div>
         <button class="round" id="dice" aria-label="Überrasch mich">${icon('dice')}</button>
       </div>
@@ -62,7 +67,12 @@ export function outfits(root) {
         <button class="chip" id="lock"></button>
       </div>
       <div id="picker"></div>
-      <div class="outfit-actions">
+      </div>
+      <div id="as-rows">
+        <div class="slot-tabs" id="extras" role="group" aria-label="Dazunehmen"></div>
+        <div id="lanes"></div>
+      </div>
+      <div class="outfit-actions" id="actions">
         <button class="pill primary wide" id="save">${icon('heart')}Outfit merken</button>
       </div>` : `
       <div class="empty">
@@ -111,7 +121,6 @@ export function outfits(root) {
     $('lock').innerHTML = `${icon(isLocked ? 'lock' : 'unlock')}<span>Festhalten</span>`;
     $('lock').setAttribute('aria-pressed', isLocked);
     $('remove').hidden = !SLOTS.find(slot => slot.key === active).optional;
-    $('save').disabled = visibleSlots().length < 2;
   }
 
   function renderTabs() {
@@ -126,28 +135,28 @@ export function outfits(root) {
     box.scrollLeft += chosenTab.left + chosenTab.width / 2 - box.getBoundingClientRect().left - box.clientWidth / 2;
   }
 
-  // Reihe zum Wischen für den gewählten Platz. Das Teil in der Mitte zählt.
-  function renderPicker(behavior = 'auto') {
+  // Reihe zum Wischen durch alle Teile eines Platzes. Das Teil in der Mitte zählt.
+  function swipeRow(key, changed) {
     const row = document.createElement('div');
     row.className = 'slot';
     row.setAttribute('role', 'group');
-    row.setAttribute('aria-label', 'Alternativen');
-    row.innerHTML = options(active).map(item => `<button class="photo" data-id="${escapeHtml(item.id)}" aria-label="${escapeHtml(item.name)}">${picture(item)}</button>`).join('');
+    row.setAttribute('aria-label', SLOTS.find(slot => slot.key === key).label);
+    row.innerHTML = options(key).map(item => `<button class="photo" data-id="${escapeHtml(item.id)}">${picture(item)}<span class="name">${escapeHtml(item.name)}</span></button>`).join('');
     const mark = () => [...row.children].forEach(cell => {
-      const on = cell.dataset.id === selected[active];
+      const on = cell.dataset.id === selected[key];
       cell.classList.toggle('on', on);
       cell.setAttribute('aria-pressed', on);
     });
     const center = how => {
-      const cell = [...row.children].find(c => c.dataset.id === selected[active]);
+      const cell = [...row.children].find(c => c.dataset.id === selected[key]);
       if (cell) row.scrollTo({ left: cell.offsetLeft - (row.clientWidth - cell.offsetWidth) / 2, behavior: how });
     };
     const choose = id => {
-      if (id === selected[active]) return;
-      selected[active] = id;
+      if (id === selected[key]) return;
+      selected[key] = id;
       tidy();   // dasselbe Shirt kann nicht zugleich drunter und drüber liegen
       mark();
-      renderStage();
+      changed();
     };
     row.onclick = event => {
       const cell = event.target.closest('.photo');
@@ -163,12 +172,62 @@ export function outfits(root) {
         choose([...row.children].reduce((a, b) => (distance(b) < distance(a) ? b : a)).dataset.id);
       }, 120);
     }, { passive: true });
-    $('picker').replaceChildren(row);
     mark();
-    center(behavior);
+    return { row, center };
+  }
+  // Erst einhängen, dann ausrichten: vorher hat die Reihe keine Breite
+  function renderPicker() {
+    const { row, center } = swipeRow(active, renderStage);
+    $('picker').replaceChildren(row);
+    center('auto');
   }
 
-  function renderCombine() { tidy(); renderStage(); renderTabs(); renderPicker(); }
+  // ---------- Darstellung als Reihen: alle Plätze untereinander ----------
+
+  function lane(key) {
+    const { row, center } = swipeRow(key, () => {
+      const under = $('lanes').querySelector('[data-key="under"]');
+      if (key !== 'top' || !under) return;
+      const fresh = lane('under');   // das Shirt von oben steht drunter nicht zur Wahl
+      under.replaceWith(fresh.box);
+      fresh.center('auto');
+    });
+    const box = document.createElement('div');
+    box.className = 'lane';
+    box.dataset.key = key;
+    const lock = document.createElement('button');
+    lock.className = 'round';
+    const showLock = () => {
+      lock.innerHTML = icon(locked.has(key) ? 'lock' : 'unlock');
+      lock.setAttribute('aria-pressed', locked.has(key));
+    };
+    lock.setAttribute('aria-label', `${SLOTS.find(slot => slot.key === key).label} festhalten`);
+    lock.onclick = () => { if (!locked.delete(key)) locked.add(key); showLock(); };
+    showLock();
+    box.append(row, lock);
+    return { box, center };
+  }
+  function renderLanes() {
+    fill($('extras'), slots.filter(slot => slot.optional).map(({ key, label }) =>
+      chip(label, Boolean(added[key]), () => { if (added[key]) { added[key] = false; renderCombine(); } else add(key); }, added[key] ? '' : icon('plus'))));
+    const lanes = visibleSlots().map(slot => lane(slot.key));
+    $('lanes').replaceChildren(...lanes.map(entry => entry.box));
+    lanes.forEach(entry => entry.center('auto'));
+  }
+
+  function renderCombine() {
+    tidy();
+    const rows = style === 'rows';
+    $('as-picture').hidden = rows;
+    $('as-rows').hidden = !rows;
+    $('style').innerHTML = rows ? `${icon('image')}Als Bild` : `${icon('rows')}Als Reihen`;
+    // Den Würfel gibt es nur einmal: im Bild unten links, bei den Reihen neben „Outfit merken“
+    (rows ? $('actions') : $('stage-box')).prepend($('dice'));
+    $('actions').classList.toggle('with-dice', rows);
+    $('save').disabled = visibleSlots().length < 2;
+    if (rows) renderLanes();
+    else { renderStage(); renderTabs(); renderPicker(); }
+  }
   function activate(key) { active = key; renderCombine(); }
   function add(key) {
     const top = items.find(item => item.id === selected.top);
@@ -280,6 +339,11 @@ export function outfits(root) {
     $('stage').onclick = event => {
       const piece = event.target.closest('.piece');
       if (piece) activate(piece.dataset.key);
+    };
+    $('style').onclick = () => {
+      style = style === 'rows' ? 'picture' : 'rows';
+      remember('outfit-style', style);
+      renderCombine();
     };
     $('lock').onclick = () => {
       if (!locked.delete(active)) locked.add(active);

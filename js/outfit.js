@@ -57,7 +57,7 @@ export function layout(parts) {
   const side = placed.jacket || placed.extra;
   const body = side ? 73 : 50;      // Mitte von Oberteil, Hose und Schuhen
   const wide = side ? 50 : 70;      // Platz für ausgebreitete Ärmel
-  // Die Höhe folgt der echten Länge: 1 % sind etwa 2 cm. Breite Teile wie kurze Hosen stoßen zuerst an die Breite.
+  // Die Höhe folgt der echten Länge: 1 % sind etwa 2 cm. Nur Schuhe sind größer, sonst gehen sie unter. Breite Teile wie kurze Hosen stoßen zuerst an die Breite.
   const isPlain = key => placed[key].photo && !isCutout(placed[key].photo);
   const long = placed.under || placed.top?.layer === 'over';
   const spots = {
@@ -66,10 +66,10 @@ export function layout(parts) {
     pants: { center: body, y: 37, w: 29, h: 50, at: 'top' },              // der Bund steckt unter dem Oberteil
     under: { center: body, y: 9.5, w: wide, h: 36, at: 'bottom', hem: true },   // schaut unten heraus
     top: { center: body, y: long ? 2 : 6, w: wide, h: long ? 40 : 36, at: 'bottom' },
-    shoes: { center: body, y: 85, w: 24, h: 13, at: 'bottom' }
+    shoes: { center: body, y: 81, w: 29, h: 17.5, at: 'bottom' }
   };
   // Fotos mit Hintergrund brauchen mehr Platz, sonst ist das Teil darauf kaum zu erkennen
-  if (placed.shoes && isPlain('shoes')) Object.assign(spots.shoes, { y: 79, w: 26, h: 19 });
+  if (placed.shoes && isPlain('shoes')) Object.assign(spots.shoes, { y: 74.5, h: 24 });
   if (placed.extra && isPlain('extra')) Object.assign(spots.extra, { y: 54, w: 34, h: 32 });
   // Reihenfolge = was hinten liegt, kommt zuerst
   return Object.entries(spots).filter(([key]) => placed[key]).map(([key, { center, w, ...spot }]) => ({ key, item: placed[key], x: center - w / 2, w, ...spot }));
