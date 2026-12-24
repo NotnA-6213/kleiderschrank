@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Outfits · Atelier 2</title>
+<meta name="theme-color" content="#F4F3EF">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Schrank">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=2">
+<script src="shared.js?v=2"></script>
+</head>
+<body>
+<main class="closet">
+  <header class="closet-head">
+    <h1>Outfits<span class="sell">.</span></h1>
+    <a class="round" href="einstellungen.html" aria-label="Einstellungen"><i data-icon="settings"></i></a>
+  </header>
+
+  <div class="segmented outfit-tabs" id="tabs" role="radiogroup" aria-label="Ansicht">
+    <label><input type="radio" name="view" value="combine" checked><span>Kombinieren</span></label>
+    <label><input type="radio" name="view" value="saved"><span id="saved-label"></span></label>
+  </div>
+
+  <section id="combine">
+    <div class="weather">
+      <i data-icon="cloud"></i>
+      <p><strong>8 °C · Regen</strong>Heute lieber mit Jacke</p>
+      <span id="jacket"></span>
+    </div>
+    <!-- Reihen zum Wischen, werden unten befüllt -->
+    <div id="slots"></div>
+    <div class="outfit-actions">
+      <button class="round" id="dice" aria-label="Überrasch mich"><i data-icon="dice"></i></button>
+      <button class="pill primary" id="save"><i data-icon="heart"></i>Outfit merken</button>
+    </div>
+  </section>
+
+  <section id="saved" hidden>
+    <div class="grid" id="saved-grid"></div>
+    <div class="empty" id="saved-empty" hidden>
+      <h2>Noch nichts gemerkt</h2>
+      <p>Stell ein Outfit zusammen und merk es dir.</p>
+    </div>
+  </section>
+</main>
+
+<div class="dock" data-active="outfits"></div>
+
+<dialog class="sheet" id="sheet" aria-labelledby="sheet-title">
+  <form id="save-form">
+    <div class="grip"></div>
+    <h2 id="sheet-title">Outfit merken</h2>
+    <label class="field" style="margin-top: 18px">Name<input id="outfit-name" required maxlength="30" autocomplete="off" placeholder="z. B. Schultag"></label>
+    <h3>Anlass</h3>
+    <div class="wrap" id="occasions"></div>
+    <div class="actions">
+      <button type="button" class="pill secondary" id="cancel">Abbrechen</button>
+      <button class="pill primary">Merken</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+drawIcons();
+drawDock();
+const $ = id => document.getElementById(id);
+const smooth = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
+
+const SLOTS = [
+  { key: 'jacket', label: 'Jacke', categories: ['Jacken'] },
+  { key: 'top', label: 'Oberteil', categories: ['Oberteile', 'Trikots'] },
+  { key: 'pants', label: 'Hose', categories: ['Hosen'] },
+  { key: 'shoes', label: 'Schuhe', categories: ['Schuhe'] }
+];
+const items = getItems();
+const optionsOf = slot => items.filter(item => slot.categories.includes(item.category));
+
+// Gewähltes Teil je Reihe; ?id=… kommt von der Detailseite
+let withJacket = recall(session, 'with-jacket', false);
+let selected = recall(session, 'combination', {});
+const start = getItem(params.get('id'));
+if (start) {
+  const slot = SLOTS.find(s => s.categories.includes(start.category));
+  if (slot) selected[slot.key] = start.id;
+  if (slot?.key === 'jacket') withJacket = true;
+}
+
+// ---------- Kombinieren ----------
+
+const visibleSlots = () => SLOTS.filter(slot => (slot.key !== 'jacket' || withJacket) && optionsOf(slot).length);
+
+function mark(row, slot) {
+  [...row.children].forEach(cell => {
+    const on = cell.dataset.id === selected[slot.key];
+    cell.classList.toggle('on', on);
+    cell.setAttribute('aria-pressed', on);
+  });
+}
+function scrollToSelected(row, slot, behavior) {
+  const cell = [...row.children].find(c => c.dataset.id === selected[slot.key]);
+  if (cell) row.scrollTo({ left: cell.offsetLeft - (row.clientWidth - cell.offsetWidth) / 2, behavior });
+}
+
+function renderSlots() {
+  $('jacket').replaceChildren(chip('Jacke dazu', withJacket, () => { withJacket = !withJacket; renderSlots(); $('jacket').firstChild.focus(); }));
+  $('slots').replaceChildren(...visibleSlots().map(slot => {
+    const options = optionsOf(slot);
+    if (!options.some(o => o.id === selected[slot.key])) selected[slot.key] = options[0].id;
+    const row = document.createElement('div');
+    row.className = 'slot';
+    row.dataset.key = slot.key;
+    row.setAttribute('role', 'group');
+    row.setAttribute('aria-label', slot.label);
+    row.innerHTML = options.map(item => `<button class="photo" data-id="${item.id}">${garment(item)}<span class="name">${escapeHtml(item.name)}</span></button>`).join('');
+    row.onclick = event => {
+      const cell = event.target.closest('.photo');
+      if (cell) { selected[slot.key] = cell.dataset.id; mark(row, slot); keep(); scrollToSelected(row, slot, smooth()); }
+    };
+    // Nach dem Wischen zählt das Teil in der Mitte
+    let settle;
+    row.addEventListener('scroll', () => {
+      clearTimeout(settle);
+      settle = setTimeout(() => {
+        const middle = row.scrollLeft + row.clientWidth / 2;
+        const distance = cell => Math.abs(cell.offsetLeft + cell.offsetWidth / 2 - middle);
+        const nearest = [...row.children].reduce((a, b) => (distance(b) < distance(a) ? b : a));
+        selected[slot.key] = nearest.dataset.id;
+        mark(row, slot);
+        keep();
+      }, 120);
+    }, { passive: true });
+    mark(row, slot);
+    return row;
+  }));
+  document.querySelectorAll('.slot').forEach(row => scrollToSelected(row, SLOTS.find(s => s.key === row.dataset.key), 'auto'));
+  keep();
+}
+function keep() {
+  remember(session, 'combination', selected);
+  remember(session, 'with-jacket', withJacket);
+}
+$('dice').onclick = () => {
+  document.querySelectorAll('.slot').forEach(row => {
+    const slot = SLOTS.find(s => s.key === row.dataset.key);
+    const all = optionsOf(slot);
+    const others = all.filter(o => o.id !== selected[slot.key]);
+    const pool = others.length ? others : all;
+    selected[slot.key] = pool[Math.floor(Math.random() * pool.length)].id;
+    mark(row, slot);
+    scrollToSelected(row, slot, smooth());
+  });
+  keep();
+};
+
+// ---------- Merken ----------
+
+let occasion = 'Alltag';
+function renderOccasions() {
+  fill($('occasions'), ['Alltag', 'Sport', 'Feiern', 'Schick'].map(name => chip(name, name === occasion, () => { occasion = name; renderOccasions(); })));
+}
+$('save').onclick = () => { $('outfit-name').value = ''; renderOccasions(); openSheet($('sheet')); };
+$('cancel').onclick = () => $('sheet').close();
+$('save-form').onsubmit = event => {
+  event.preventDefault();
+  const name = $('outfit-name').value.trim();
+  if (!name) return;
+  const outfit = { id: 'o' + Date.now(), name, occasion, items: visibleSlots().map(slot => selected[slot.key]) };
+  remember(session, 'outfits', [outfit, ...savedOutfits()]);
+  $('sheet').close();
+  renderSaved();
+  showToast(`„${name}“ gemerkt`, 'Ansehen', () => show('saved'));
+};
+
+// ---------- Gemerkte Outfits ----------
+
+const savedOutfits = () => recall(session, 'outfits', OUTFITS);
+
+function renderSaved() {
+  const outfits = savedOutfits();
+  $('saved-label').textContent = `Gemerkt ${outfits.length}`;
+  $('saved-empty').hidden = outfits.length > 0;
+  $('saved-grid').innerHTML = outfits.map(outfit => {
+    const parts = outfit.items.map(getItem).filter(Boolean);
+    const cells = [0, 1, 2, 3].map(i => `<span class="photo">${parts[i] ? garment(parts[i]) : ''}</span>`).join('');
+    const name = escapeHtml(outfit.name);
+    return `<div class="saved">
+      <button class="collage tile" data-wear="${outfit.id}" aria-label="${name} anziehen">${cells}</button>
+      <div class="caption"><span>${name}<small>${outfit.occasion}</small></span>
+        <button data-remove="${outfit.id}" aria-label="${name} löschen">${icon('trash')}</button></div>
+    </div>`;
+  }).join('');
+}
+$('saved-grid').onclick = event => {
+  const { wear, remove } = event.target.closest('button')?.dataset || {};
+  const outfits = savedOutfits();
+  if (wear) {
+    const parts = outfits.find(o => o.id === wear).items.map(getItem).filter(Boolean);
+    withJacket = parts.some(item => item.category === 'Jacken');
+    parts.forEach(item => { const slot = SLOTS.find(s => s.categories.includes(item.category)); if (slot) selected[slot.key] = item.id; });
+    show('combine');
+  }
+  if (remove) {
+    remember(session, 'outfits', outfits.filter(o => o.id !== remove));
+    renderSaved();
+    showToast('Outfit gelöscht', 'Rückgängig', () => { remember(session, 'outfits', outfits); renderSaved(); });
+  }
+};
+
+function show(view) {
+  document.querySelector(`[name="view"][value="${view}"]`).checked = true;
+  $('combine').hidden = view !== 'combine';
+  $('saved').hidden = view !== 'saved';
+  if (view === 'combine') renderSlots();
+  scrollTo(0, 0);
+}
+document.querySelectorAll('[name="view"]').forEach(input => { input.onchange = () => show(input.value); });
+
+renderSaved();
+// ?ansicht=gemerkt öffnet direkt die gemerkten Outfits
+show(params.get('ansicht') === 'gemerkt' ? 'saved' : 'combine');
+</script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Verkaufen · Atelier 2</title>
+<meta name="theme-color" content="#F4F3EF">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Schrank">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=2">
+<script src="shared.js?v=2"></script>
+</head>
+<body>
+<main class="closet">
+  <header class="closet-head">
+    <h1>Verkaufen<span class="sell">.</span></h1>
+    <a class="round" href="einstellungen.html" aria-label="Einstellungen"><i data-icon="settings"></i></a>
+  </header>
+
+  <div class="hero balance" id="hero">
+    <small id="hero-label"></small>
+    <span class="big" id="hero-sum"></span>
+  </div>
+  <h2 class="section-title" id="list-title">Zum Verkauf</h2>
+  <div class="panel" id="list"></div>
+  <div class="empty" id="empty" hidden>
+    <h2>Nichts zu verkaufen</h2>
+    <p>Öffne ein Teil im Schrank und tippe auf „Verkaufen“.</p>
+    <a class="pill secondary" href="schrank.html">Zum Schrank</a>
+  </div>
+  <h2 class="section-title" id="idle-title">Lange nicht getragen</h2>
+  <div class="panel" id="idle"></div>
+</main>
+
+<div class="dock" data-active="verkaufen"></div>
+
+<script>
+drawIcons();
+drawDock();
+const $ = id => document.getElementById(id);
+const items = getItems();
+const forSale = items.filter(item => item.sell);
+const asking = item => item.asking ?? Math.round(item.price * 0.8);
+
+const row = (item, text, end) => `<a class="list-row" href="${item.sell ? 'anzeige' : 'detail'}.html?id=${item.id}">
+  <span class="photo">${garment(item)}</span>
+  <span><strong>${escapeHtml(item.name)}</strong><small>${text}</small></span>${end}</a>`;
+
+$('hero').hidden = $('list-title').hidden = $('list').hidden = !forSale.length;
+$('empty').hidden = forSale.length > 0;
+$('hero-label').textContent = forSale.length === 1 ? 'Ein Teil könnte bringen' : `${forSale.length} Teile könnten bringen`;
+$('hero-sum').textContent = euro(forSale.reduce((sum, item) => sum + asking(item), 0));
+$('list').innerHTML = forSale.map(item => row(item, `Gekauft für ${euro(item.price)}`, `<b>${euro(asking(item))}</b>`)).join('');
+
+// Vorschläge: seit über einer Woche nicht getragen und noch nicht zum Verkauf
+const idle = items.filter(item => !item.sell && /Wochen|Monat|Jahr/.test(item.worn));
+$('idle-title').hidden = $('idle').hidden = !idle.length;
+$('idle').innerHTML = idle.map(item => row(item, `Getragen: ${item.worn}`, icon('next'))).join('');
+showFlash();
+</script>
+</body>
+</html>

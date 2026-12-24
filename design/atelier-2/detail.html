@@ -10,14 +10,14 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
-<script src="shared.js"></script>
+<link rel="stylesheet" href="style.css?v=2">
+<script src="shared.js?v=2"></script>
 </head>
 <body>
 <header class="topbar">
   <a class="round" href="schrank.html" id="back" aria-label="Zurück zum Schrank"><i data-icon="back"></i></a>
   <h1 id="category"></h1>
-  <a class="round" href="../atelier/erfassen.html" aria-label="Bearbeiten"><i data-icon="edit"></i></a>
+  <a class="round" id="edit" href="erfassen.html" aria-label="Bearbeiten"><i data-icon="edit"></i></a>
 </header>
 
 <main class="detail">
@@ -34,25 +34,27 @@
 </main>
 
 <div class="bottom-actions">
-  <a class="pill secondary sell" href="../atelier/anzeige.html"><i data-icon="tag"></i>Verkaufen</a>
-  <a class="pill primary" href="../atelier/outfit.html"><i data-icon="outfits"></i>Kombinieren</a>
+  <a class="pill secondary sell" id="sell" href="anzeige.html"><i data-icon="tag"></i>Verkaufen</a>
+  <a class="pill primary" id="combine" href="outfits.html"><i data-icon="outfits"></i>Kombinieren</a>
 </div>
 
 <script>
 drawIcons();
 const $ = id => document.getElementById(id);
-const item = ITEMS.find(i => i.id === params.get('id')) || ITEMS[1];
+const item = getItem(params.get('id')) || getItems()[0];
 
 document.title = `${item.name} · Atelier 2`;
 $('category').textContent = item.category;
 $('photo').innerHTML = garment(item) + (item.sell ? '<span class="badge">Verkaufen</span>' : '');
 $('name').textContent = item.name;
 $('worn').textContent = `Zuletzt getragen: ${item.worn}`;
-$('price').innerHTML = `${item.price} €<small>Kaufpreis</small>`;
+$('price').innerHTML = `${euro(item.price)}<small>Kaufpreis</small>`;
 
-const swatch = `<span class="dot" style="background:${COLORS[item.color]}"></span>`;
-const facts = [['Größe', item.size], ['Farbe', swatch + item.color], ['Saison', item.season], ['Status', item.sell ? 'Zu verkaufen' : 'Behalten']];
+const facts = [['Größe', escapeHtml(item.size) || '–'], ['Farbe', swatch(item.color) + item.color], ['Saison', item.season], ['Status', item.sell ? 'Zu verkaufen' : 'Behalten']];
 $('facts').innerHTML = facts.map(([label, value]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`).join('');
+
+['edit', 'sell', 'combine'].forEach(id => { $(id).search = `?id=${item.id}`; });
+showFlash();
 
 // Zurück behält im Schrank die Scroll-Position
 $('back').onclick = event => {

@@ -4,7 +4,8 @@
 // ---------- Merken (überlebt den Wechsel zwischen den Screens) ----------
 
 function remember(area, key, value) {
-  try { area().setItem('atelier2-' + key, JSON.stringify(value)); } catch (e) { /* Speicher gesperrt: Entwurf läuft trotzdem */ }
+  // false, wenn der Speicher voll oder gesperrt ist
+  try { area().setItem('atelier2-' + key, JSON.stringify(value)); return true; } catch (e) { return false; }
 }
 function recall(area, key, fallback) {
   try { return JSON.parse(area().getItem('atelier2-' + key)) ?? fallback; } catch (e) { return fallback; }
@@ -28,12 +29,6 @@ function applyTheme() {
 applyTheme();
 systemDark.addEventListener('change', applyTheme);
 
-// Die alten Atelier-Screens kennen die Einstellung nicht, daher Hell/Dunkel mitgeben
-document.addEventListener('click', event => {
-  const link = event.target.closest('a[href^="../atelier/"]');
-  if (link) link.search = '?theme=' + (document.documentElement.dataset.theme === 'dark' ? 'Dunkel' : 'Hell') + '&atelier2=1';
-});
-
 // ---------- Beispieldaten ----------
 
 const ITEMS = [
@@ -47,20 +42,63 @@ const ITEMS = [
   { id: 'auswaerts', name: 'Auswärtstrikot', category: 'Trikots', kind: 'tee', color: 'Gelb', fill: '#E3B52B', shade: '#22366F', size: 'M', season: 'Sommer', price: 40, worn: 'vor 1 Jahr', sell: true }
 ];
 
-const COLORS = { Schwarz: '#2E2E34', 'Weiß': '#FBFAF6', Blau: '#2A47A8', 'Grün': '#6B7A45', Gelb: '#D9A928' };
+const SOLD = [
+  { id: 'parka', name: 'Winterparka', kind: 'jacket', fill: '#4A5A4C', shade: '#364438', price: 90, soldFor: 55, soldAt: 'November' },
+  { id: 'hallenschuh', name: 'Hallenschuhe', kind: 'shoe', fill: '#C9D3E6', shade: '#5A6E96', price: 60, soldFor: 38, soldAt: 'Oktober' },
+  { id: 'bandshirt', name: 'Vintage Shirt', kind: 'tee', fill: '#7A3B46', shade: '#5A2832', price: 12, soldFor: 20, soldAt: 'Oktober' }
+];
+const OUTFITS = [
+  { id: 'schule', name: 'Schultag', occasion: 'Alltag', items: ['hoodie', 'cargo', 'sneaker'] },
+  { id: 'stadion', name: 'Stadion', occasion: 'Sport', items: ['trikot', 'jeans', 'sneaker', 'jacke'] }
+];
+
+const COLORS = {
+  Schwarz: '#2E2E34', Grau: '#8C8C94', 'Weiß': '#FBFAF6', Beige: '#CDB891', Braun: '#74523A',
+  Rot: '#B93038', Gelb: '#D9A928', 'Grün': '#6B7A45', Blau: '#2A47A8'
+};
+const CATEGORIES = ['Oberteile', 'Trikots', 'Hosen', 'Schuhe', 'Jacken', 'Extras'];
 const SEASONS = ['Frühling', 'Sommer', 'Herbst', 'Winter', 'Ganzjährig'];
+
+// ---------- Änderungen im Entwurf (gelten, bis der Tab geschlossen wird) ----------
+
+function allItems() {
+  const changes = recall(session, 'changes', {});
+  return [...recall(session, 'added', []), ...ITEMS].map(item => ({ ...item, ...changes[item.id] }));
+}
+// Alles, was gerade im Schrank liegt
+function getItems() {
+  const gone = [...recall(session, 'deleted', []), ...recall(session, 'sold', []).map(i => i.id)];
+  return allItems().filter(item => !gone.includes(item.id));
+}
+const getItem = id => getItems().find(item => item.id === id);
+
+function updateItem(id, patch) {
+  const changes = recall(session, 'changes', {});
+  return remember(session, 'changes', { ...changes, [id]: { ...changes[id], ...patch } });
+}
+
+// ---------- Text und Zahlen ----------
+
+const escapeHtml = text => String(text).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const parseEuro = text => Math.max(0, Number(String(text).replace(/[^\d,.]/g, '').replace(',', '.')) || 0);
+const euro = value => value.toLocaleString('de-DE', { minimumFractionDigits: Number.isInteger(value) ? 0 : 2, maximumFractionDigits: 2 }) + ' €';
+const signedEuro = value => (value > 0 ? '+' : value < 0 ? '−' : '±') + euro(Math.abs(value));
+const resultBadge = value => `<span class="result ${value < 0 ? 'minus' : 'plus'}">${signedEuro(value)}</span>`;
 
 // ---------- Platzhalter-Bilder, stehen für freigestellte Fotos ----------
 
-function garment({ id, kind, fill, shade }) {
+let garmentCount = 0;
+function garment({ photo, kind = 'tee', fill = '#8C8C94', shade = '#6A6A72' }) {
+  if (photo) return `<img src="${photo}" alt="">`;
+  const clip = `clip-${garmentCount++}`;
   const tee = 'M72 60 L44 72 L16 118 L46 136 L57 120 L56 204 Q100 210 144 204 L143 120 L154 136 L184 118 L156 72 L128 60 Q100 82 72 60Z';
   const long = 'M70 64 L46 76 L18 182 L46 190 L59 134 L58 208 L142 208 L141 134 L154 190 L182 182 L154 76 L130 64 Q100 84 70 64Z';
   const collar = `<path d="M72 60 Q100 82 128 60 L121 57 Q100 72 79 57Z" fill="${shade}"/>`;
   const line = `fill="none" stroke="${shade}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"`;
   const shapes = {
     tee: `<path class="cut" d="${tee}" fill="${fill}"/>${collar}<path d="M57 120 L59 98 M143 120 L141 98" ${line}/>`,
-    jersey: `<clipPath id="clip-${id}"><path d="${tee}"/></clipPath><path class="cut" d="${tee}" fill="${fill}"/>
-      <g clip-path="url(#clip-${id})" fill="${shade}"><path d="M60 50h14v170H60zM93 50h14v170H93zM126 50h14v170h-14z"/></g>${collar}`,
+    jersey: `<clipPath id="${clip}"><path d="${tee}"/></clipPath><path class="cut" d="${tee}" fill="${fill}"/>
+      <g clip-path="url(#${clip})" fill="${shade}"><path d="M60 50h14v170H60zM93 50h14v170H93zM126 50h14v170h-14z"/></g>${collar}`,
     hoodie: `<path class="cut" d="${long}" fill="${fill}"/>
       <path class="cut" d="M66 70 Q62 30 100 28 Q138 30 134 70 Q100 100 66 70Z" fill="${fill}"/>
       <path d="M78 64 Q80 42 100 42 Q120 42 122 64 Q100 82 78 64Z" fill="${shade}"/>
@@ -103,6 +141,10 @@ const ICONS = {
   save: '<path d="M12 3v11M8 10.5l4 3.5 4-3.5M4 15v5h16v-5"/>',
   load: '<path d="M12 14V3M8 6.5L12 3l4 3.5M4 15v5h16v-5"/>',
   cloud: '<path d="M7 18a4 4 0 0 1-.5-8A6 6 0 0 1 18 9.5a4.3 4.3 0 0 1-.5 8.5z"/>',
+  dice: '<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8.5 8.5v.01M15.5 15.5v.01M12 12v.01M15.5 8.5v.01M8.5 15.5v.01" stroke-width="2.6"/>',
+  heart: '<path d="M12 20C5 15.5 3 12 3 8.8A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 9 1.8C21 12 19 15.5 12 20z"/>',
+  copy: '<rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+  image: '<rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4 3.5 2.5L16 12l4.5 4"/>',
   help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .8-1 1.7M12 16.8v.1"/>'
 };
 const icon = name => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`;
@@ -110,6 +152,51 @@ const icon = name => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">$
 // <i data-icon="plus"></i> im HTML durch das Symbol ersetzen
 function drawIcons() {
   document.querySelectorAll('[data-icon]').forEach(el => { el.outerHTML = icon(el.dataset.icon); });
+}
+
+// ---------- Navigation unten: <div class="dock" data-active="schrank"></div> ----------
+
+function drawDock() {
+  const dock = document.querySelector('.dock');
+  const tabs = [['schrank', 'hanger', 'Schrank'], ['outfits', 'outfits', 'Outfits'], ['verkaufen', 'tag', 'Verkaufen'], ['bilanz', 'chart', 'Bilanz']];
+  dock.innerHTML = `<nav aria-label="Hauptnavigation">${tabs.map(([page, symbol, label]) =>
+    `<a href="${page}.html"${dock.dataset.active === page ? ' aria-current="page"' : ''}>${icon(symbol)}${label}</a>`).join('')}</nav>
+    <a class="add" href="erfassen.html" aria-label="Neues Teil einlesen">${icon('plus')}</a>`;
+}
+
+// ---------- Auswahl-Chips ----------
+
+function chip(label, pressed, onClick, extra = '') {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'chip';
+  button.setAttribute('aria-pressed', pressed);
+  button.innerHTML = extra;
+  button.append(label);
+  button.onclick = onClick;
+  return button;
+}
+// Chips neu zeichnen, ohne dass Tastatur-Nutzer die Stelle verlieren
+function fill(box, chips, fallback) {
+  const index = [...box.children].indexOf(document.activeElement);
+  const scroll = box.scrollLeft;
+  box.replaceChildren(...chips);
+  box.scrollLeft = scroll;
+  if (index >= 0) (box.children[index] || box.lastElementChild || fallback)?.focus({ preventScroll: true });
+}
+const swatch = name => `<span class="dot" style="background:${COLORS[name]}"></span>`;
+
+// Panel schließt auch beim Tippen auf den dunklen Bereich daneben
+function openSheet(sheet) {
+  sheet.onclick = event => { if (event.target === sheet) sheet.close(); };
+  sheet.showModal();
+}
+
+// Meldung für den nächsten Screen vormerken
+const flash = text => remember(session, 'flash', text);
+function showFlash() {
+  const text = recall(session, 'flash', null);
+  if (text) { remember(session, 'flash', null); showToast(text); }
 }
 
 // ---------- Kurze Meldung unten, optional mit Aktion ----------

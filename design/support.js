@@ -87,14 +87,6 @@
     }`;
     document.head.appendChild(fit);
 
-    // Aus „Atelier 2“ geöffnet: Links zum Schrank führen auch dorthin zurück
-    if (new URLSearchParams(location.search).has('atelier2')) {
-      document.addEventListener('click', event => {
-        const link = event.target.closest('a[href="schrank.html"]');
-        if (link) { event.preventDefault(); location.href = '../atelier-2/schrank.html'; }
-      });
-    }
-
     const tpl = document.createElement('template');
     tpl.innerHTML = host.innerHTML;
     host.innerHTML = '';

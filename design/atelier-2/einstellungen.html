@@ -10,8 +10,8 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
-<script src="shared.js"></script>
+<link rel="stylesheet" href="style.css?v=2">
+<script src="shared.js?v=2"></script>
 </head>
 <body>
 <header class="topbar">
@@ -75,10 +75,9 @@ $('backup').onclick = () => {
   $('backup-status').textContent = 'Letzte Sicherung gerade eben';
   showToast('Beispiel: hier öffnet sich „In Dateien sichern“');
 };
-$('restore').onclick = () => $('restore-sheet').showModal();
+$('restore').onclick = () => openSheet($('restore-sheet'));
 $('restore-cancel').onclick = () => $('restore-sheet').close();
 $('restore-ok').onclick = () => { $('restore-sheet').close(); showToast('Beispiel: hier wählst du die Datei aus'); };
-$('restore-sheet').onclick = event => { if (event.target === $('restore-sheet')) $('restore-sheet').close(); };
 
 $('location').onchange = event => { $('city-row').hidden = event.target.checked; };
 </script>

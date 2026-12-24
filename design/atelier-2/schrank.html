@@ -10,8 +10,8 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
-<script src="shared.js"></script>
+<link rel="stylesheet" href="style.css?v=2">
+<script src="shared.js?v=2"></script>
 </head>
 <body>
 <main class="closet">
@@ -48,16 +48,7 @@
   </div>
 </main>
 
-<div class="dock">
-  <nav aria-label="Hauptnavigation">
-    <a href="schrank.html" aria-current="page"><i data-icon="hanger"></i>Schrank</a>
-    <a href="../atelier/outfit.html"><i data-icon="outfits"></i>Outfits</a>
-    <a href="../atelier/anzeige.html"><i data-icon="tag"></i>Verkaufen</a>
-    <!-- Bilanz ist noch nicht entworfen -->
-    <a href="#" id="balance"><i data-icon="chart"></i>Bilanz</a>
-  </nav>
-  <a class="add" href="../atelier/erfassen.html" aria-label="Neues Teil einlesen"><i data-icon="plus"></i></a>
-</div>
+<div class="dock" data-active="schrank"></div>
 
 <dialog class="sheet" id="sheet" aria-labelledby="sheet-title">
   <div class="grip"></div>
@@ -76,6 +67,7 @@
 
 <script>
 drawIcons();
+drawDock();
 const $ = id => document.getElementById(id);
 const EMPTY = { category: 'Alle', query: '', color: [], season: [], sell: [] };
 let state = { ...EMPTY, ...recall(session, 'filter', {}) };
@@ -84,10 +76,6 @@ $('today').textContent = new Date().toLocaleDateString('de-DE', { weekday: 'long
 
 // ---------- Filtern ----------
 
-const available = () => {
-  const deleted = recall(session, 'deleted', []);
-  return ITEMS.filter(item => !deleted.includes(item.id));
-};
 const sellLabel = item => (item.sell ? 'Zu verkaufen' : 'Behalten');
 
 function matches(item) {
@@ -101,25 +89,6 @@ function matches(item) {
 
 // ---------- Anzeigen ----------
 
-function chip(label, pressed, onClick, extra = '') {
-  const button = document.createElement('button');
-  button.className = 'chip';
-  button.setAttribute('aria-pressed', pressed);
-  button.innerHTML = extra;
-  button.append(label);
-  button.onclick = onClick;
-  return button;
-}
-
-// Chips neu zeichnen, ohne dass Tastatur-Nutzer die Stelle verlieren
-function fill(box, chips) {
-  const index = [...box.children].indexOf(document.activeElement);
-  const scroll = box.scrollLeft;
-  box.replaceChildren(...chips);
-  box.scrollLeft = scroll;
-  if (index >= 0) (box.children[index] || box.lastElementChild || $('open-filter')).focus({ preventScroll: true });
-}
-
 function toggle(key, value) {
   const list = state[key];
   state[key] = list.includes(value) ? list.filter(v => v !== value) : [...list, value];
@@ -128,7 +97,7 @@ function toggle(key, value) {
 
 function render() {
   remember(session, 'filter', state);
-  const items = available();
+  const items = getItems();
   const shown = items.filter(matches);
 
   const categories = ['Alle', ...new Set(items.map(i => i.category))];
@@ -139,8 +108,8 @@ function render() {
     return button;
   }));
 
-  const swatch = name => `<span class="dot" style="background:${COLORS[name]}"></span>`;
-  fill($('filter-color'), Object.keys(COLORS).map(v => chip(v, state.color.includes(v), () => toggle('color', v), swatch(v))));
+  const colors = Object.keys(COLORS).filter(name => items.some(i => i.color === name) || state.color.includes(name));
+  fill($('filter-color'), colors.map(v => chip(v, state.color.includes(v), () => toggle('color', v), swatch(v))));
   fill($('filter-season'), SEASONS.map(v => chip(v, state.season.includes(v), () => toggle('season', v))));
   fill($('filter-sell'), ['Behalten', 'Zu verkaufen'].map(v => chip(v, state.sell.includes(v), () => toggle('sell', v))));
 
@@ -152,7 +121,7 @@ function render() {
     button.setAttribute('aria-label', `Filter ${value} entfernen`);
     button.insertAdjacentHTML('beforeend', icon('close'));
     return button;
-  }));
+  }), $('open-filter'));
   $('filter-count').hidden = !active.length;
   $('filter-count').textContent = active.length;
   $('open-filter').setAttribute('aria-label', active.length ? `Filter, ${active.length} aktiv` : 'Filter');
@@ -166,7 +135,7 @@ function render() {
   $('grid').innerHTML = shown.map(item => `
     <a class="tile" href="detail.html?id=${item.id}" data-id="${item.id}">
       <div class="photo"${item.id === lastId ? ' style="view-transition-name:piece"' : ''}>${garment(item)}${item.sell ? '<span class="badge">Verkaufen</span>' : ''}</div>
-      <div class="caption"><span>${item.name}</span><span>${item.size}</span></div>
+      <div class="caption"><span>${escapeHtml(item.name)}</span><span>${escapeHtml(item.size)}</span></div>
     </a>`).join('');
 }
 
@@ -174,12 +143,10 @@ function render() {
 
 $('query').value = state.query;
 $('query').oninput = event => { state.query = event.target.value.trim(); render(); };
-$('open-filter').onclick = () => $('sheet').showModal();
+$('open-filter').onclick = () => openSheet($('sheet'));
 $('apply').onclick = () => $('sheet').close();
-$('sheet').onclick = event => { if (event.target === $('sheet')) $('sheet').close(); };
 $('reset-filter').onclick = () => { Object.assign(state, { color: [], season: [], sell: [] }); render(); };
 $('reset-all').onclick = () => { state = { ...EMPTY }; $('query').value = ''; render(); };
-$('balance').onclick = event => { event.preventDefault(); showToast('Bilanz ist noch nicht entworfen'); };
 
 // Angetipptes Foto merken, damit genau dieses in die Detailseite wächst
 $('grid').onclick = event => {
@@ -196,12 +163,13 @@ $('install').hidden = installed || recall(session, 'install-closed', false);
 $('install-close').onclick = () => { remember(session, 'install-closed', true); $('install').hidden = true; };
 
 render();
+showFlash();
 
 // Nach dem Löschen auf der Detailseite: „Rückgängig“ anbieten
 const justDeleted = recall(session, 'just-deleted', null);
 if (justDeleted) {
   remember(session, 'just-deleted', null);
-  showToast(`${ITEMS.find(i => i.id === justDeleted).name} gelöscht`, 'Rückgängig', () => {
+  showToast(`${allItems().find(i => i.id === justDeleted).name} gelöscht`, 'Rückgängig', () => {
     remember(session, 'deleted', recall(session, 'deleted', []).filter(id => id !== justDeleted));
     render();
   });

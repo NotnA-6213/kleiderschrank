@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Neues Teil · Atelier 2</title>
+<meta name="theme-color" content="#F4F3EF">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Schrank">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=2">
+<script src="shared.js?v=2"></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="round" href="schrank.html" id="back" aria-label="Zurück"><i data-icon="back"></i></a>
+  <h1 id="heading">Neues Teil</h1>
+</header>
+
+<form class="form" id="form" novalidate>
+  <div class="pick" id="pick">
+    <p>Glatt hinlegen, bei Tageslicht von oben</p>
+    <label class="pill primary"><i data-icon="camera"></i>Foto aufnehmen
+      <input class="visually-hidden" type="file" accept="image/*" capture="environment"></label>
+    <label class="pill secondary"><i data-icon="image"></i>Aus Fotos wählen
+      <input class="visually-hidden" type="file" accept="image/*"></label>
+  </div>
+  <div class="photo" id="preview" hidden>
+    <span id="picture" style="display: contents"></span>
+    <label class="change"><i data-icon="image"></i>Ändern<input class="visually-hidden" type="file" accept="image/*"></label>
+  </div>
+
+  <label class="field">Name<input id="name" maxlength="40" autocomplete="off" placeholder="z. B. Oversize Hoodie"></label>
+  <section><h3>Kategorie</h3><div class="wrap" id="categories"></div></section>
+  <div class="pair">
+    <label class="field">Größe<input id="size" maxlength="8" autocomplete="off" placeholder="z. B. M"></label>
+    <label class="field">Kaufpreis in Euro<input id="price" inputmode="decimal" autocomplete="off" placeholder="z. B. 35"></label>
+  </div>
+  <section><h3>Farbe</h3><div class="wrap" id="colors"></div></section>
+  <section><h3>Saison</h3><div class="wrap" id="seasons"></div></section>
+  <section>
+    <h3 id="status-title">Was passiert damit?</h3>
+    <div class="segmented two" role="radiogroup" aria-labelledby="status-title">
+      <label><input type="radio" name="status" value="keep" checked><span>Behalten</span></label>
+      <label><input type="radio" name="status" value="sell"><span>Verkaufen</span></label>
+    </div>
+  </section>
+  <p class="error" id="error" role="alert"></p>
+
+  <div class="bottom-actions single"><button class="pill primary" id="submit">In den Schrank legen</button></div>
+</form>
+
+<script>
+drawIcons();
+const $ = id => document.getElementById(id);
+// ?id=… bearbeitet ein vorhandenes Teil
+const existing = getItem(params.get('id'));
+const draft = existing ? { ...existing } : { category: 'Oberteile', color: 'Schwarz', season: 'Ganzjährig' };
+
+function showPicture() {
+  const visible = Boolean(existing || draft.photo);
+  $('pick').hidden = visible;
+  $('preview').hidden = !visible;
+  if (visible) $('picture').innerHTML = garment(draft);
+}
+
+if (existing) {
+  $('heading').textContent = 'Bearbeiten';
+  $('submit').textContent = 'Speichern';
+  $('back').href = `detail.html?id=${existing.id}`;
+  $('name').value = existing.name;
+  $('size').value = existing.size;
+  $('price').value = String(existing.price).replace('.', ',');
+  document.querySelector(`[name="status"][value="${existing.sell ? 'sell' : 'keep'}"]`).checked = true;
+}
+$('back').onclick = event => {
+  if (document.referrer.startsWith(location.origin) && history.length > 1) { event.preventDefault(); history.back(); }
+};
+
+function renderChoices() {
+  const choices = (key, names, extra = () => '') => names.map(name =>
+    chip(name, name === draft[key], () => { draft[key] = name; renderChoices(); }, extra(name)));
+  fill($('categories'), choices('category', CATEGORIES));
+  fill($('colors'), choices('color', Object.keys(COLORS), swatch));
+  fill($('seasons'), choices('season', SEASONS));
+}
+
+// Foto verkleinern, es bleibt auf dem Gerät
+document.querySelectorAll('input[type="file"]').forEach(input => {
+  input.onchange = () => {
+    const file = input.files[0];
+    input.value = '';
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    const image = new Image();
+    image.onload = () => {
+      const scale = Math.min(1, 800 / Math.max(image.width, image.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(image.width * scale);
+      canvas.height = Math.round(image.height * scale);
+      const context = canvas.getContext('2d');
+      context.fillStyle = '#FFFFFF';
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      draft.photo = canvas.toDataURL('image/jpeg', 0.78);
+      URL.revokeObjectURL(url);
+      $('error').textContent = '';
+      showPicture();
+    };
+    image.onerror = () => { URL.revokeObjectURL(url); $('error').textContent = 'Dieses Bild lässt sich nicht öffnen.'; };
+    image.src = url;
+  };
+});
+
+$('form').onsubmit = event => {
+  event.preventDefault();
+  const name = $('name').value.trim();
+  if (!existing && !draft.photo) { $('error').textContent = 'Es fehlt noch ein Foto.'; scrollTo({ top: 0 }); showToast('Es fehlt noch ein Foto'); return; }
+  if (!name) { $('error').textContent = 'Es fehlt noch ein Name.'; $('name').focus(); return; }
+  Object.assign(draft, {
+    name, size: $('size').value.trim(), price: parseEuro($('price').value),
+    sell: document.querySelector('[name="status"]:checked').value === 'sell'
+  });
+  if (existing) {
+    if (!updateItem(existing.id, draft)) { showToast('Speicher voll, nicht gesichert'); return; }
+    flash('Änderungen gespeichert');
+    location.replace(`detail.html?id=${existing.id}`);
+  } else {
+    const item = { ...draft, id: 'n' + Date.now(), worn: 'noch nie' };
+    if (!remember(session, 'added', [item, ...recall(session, 'added', [])])) { showToast('Speicher voll, nicht gesichert'); return; }
+    remember(session, 'filter', {});
+    flash(`${name} liegt im Schrank`);
+    location.replace('schrank.html');
+  }
+};
+
+renderChoices();
+showPicture();
+</script>
+</body>
+</html>

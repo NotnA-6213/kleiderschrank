@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Anzeige · Atelier 2</title>
+<meta name="theme-color" content="#F4F3EF">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Schrank">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=2">
+<script src="shared.js?v=2"></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="round" href="verkaufen.html" aria-label="Zurück zu Verkaufen"><i data-icon="back"></i></a>
+  <h1>Anzeige</h1>
+</header>
+
+<main class="form">
+  <div class="offer">
+    <div class="photo" id="photo"></div>
+    <div><h2 id="name"></h2><p id="meta"></p></div>
+  </div>
+
+  <div class="hero">
+    <div class="hero-line">
+      <div><small>Dein Preis</small><output class="big" id="price" for="range"></output></div>
+      <span id="result"></span>
+    </div>
+    <input type="range" id="range" aria-label="Preis">
+    <div class="scale"><span id="min"></span><span id="paid"></span><span id="max"></span></div>
+  </div>
+
+  <section>
+    <h3>Zustand</h3>
+    <div class="wrap" id="conditions"></div>
+  </section>
+
+  <div class="copy-field">
+    <label class="field">Titel<input id="title" autocomplete="off"></label>
+    <button data-copy="title" aria-label="Titel kopieren"><i data-icon="copy"></i></button>
+  </div>
+  <div class="copy-field">
+    <label class="field">Beschreibung<textarea id="text" rows="5"></textarea></label>
+    <button data-copy="text" aria-label="Beschreibung kopieren"><i data-icon="copy"></i></button>
+  </div>
+
+  <section>
+    <h3>So geht’s weiter</h3>
+    <ol class="steps numbered" style="margin-top: 0">
+      <li>„Alles kopieren“ und Verkaufs-App öffnen</li>
+      <li>Fotos auswählen, Titel und Text einfügen</li>
+      <li>Nach dem Verkauf hier den Preis eintragen</li>
+    </ol>
+  </section>
+  <button class="text-button" id="keep">Doch behalten</button>
+</main>
+
+<div class="bottom-actions">
+  <button class="pill secondary" id="sold"><i data-icon="check"></i>Verkauft</button>
+  <button class="pill primary" id="copy-all"><i data-icon="copy"></i>Alles kopieren</button>
+</div>
+
+<dialog class="sheet" id="sheet" aria-labelledby="sheet-title">
+  <form id="sold-form">
+    <div class="grip"></div>
+    <h2 id="sheet-title">Glückwunsch! Für wie viel?</h2>
+    <label class="field" style="margin-top: 18px">Verkaufspreis in Euro<input id="sold-price" inputmode="decimal" required autocomplete="off"></label>
+    <div class="actions">
+      <button type="button" class="pill secondary" id="cancel">Abbrechen</button>
+      <button class="pill primary">In die Bilanz</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+drawIcons();
+const $ = id => document.getElementById(id);
+const item = getItem(params.get('id')) || getItems().find(i => i.sell) || getItems()[0];
+// Wer hier landet, will verkaufen: Teil entsprechend markieren
+if (!item.sell) { item.sell = true; updateItem(item.id, { sell: true }); }
+
+$('photo').innerHTML = garment(item);
+$('name').textContent = item.name;
+$('meta').textContent = [item.size && `Größe ${item.size}`, item.worn && (item.worn === 'noch nie' ? 'noch nie getragen' : `getragen ${item.worn}`)].filter(Boolean).join(' · ');
+
+// ---------- Preis ----------
+
+const range = $('range');
+range.min = 1;
+range.max = Math.max(20, Math.ceil(item.price * 1.5));
+range.value = item.asking ?? Math.round(item.price * 0.8);
+$('min').textContent = euro(1);
+$('max').textContent = euro(Number(range.max));
+$('paid').textContent = `Gekauft für ${euro(item.price)}`;
+function showPrice() {
+  const price = Number(range.value);
+  $('price').textContent = euro(price);
+  range.setAttribute('aria-valuetext', euro(price));
+  $('result').innerHTML = resultBadge(price - item.price);
+}
+range.oninput = showPrice;
+range.onchange = () => updateItem(item.id, { asking: Number(range.value) });
+showPrice();
+
+// ---------- Texte ----------
+
+let condition = item.condition || 'Sehr gut';
+const edited = { title: false, text: false };
+const suggestions = () => ({
+  title: [item.name, item.size && `Größe ${item.size}`, condition.toLowerCase()].filter(Boolean).join(' · '),
+  text: `${item.name}${item.size ? ` in Größe ${item.size}` : ''}, Farbe ${item.color}.\nZustand: ${condition.toLowerCase()}.\nBei Fragen einfach schreiben. Kombiversand gern möglich.`
+});
+function renderCondition() {
+  fill($('conditions'), ['Neu', 'Sehr gut', 'Gut', 'Getragen'].map(name => chip(name, name === condition, () => {
+    condition = name;
+    updateItem(item.id, { condition });
+    renderCondition();
+  })));
+  // Selbst geänderte Texte nicht überschreiben
+  const suggested = suggestions();
+  for (const id of ['title', 'text']) if (!edited[id]) $(id).value = suggested[id];
+}
+['title', 'text'].forEach(id => { $(id).oninput = () => { edited[id] = true; }; });
+renderCondition();
+
+async function copy(text, message) {
+  try { await navigator.clipboard.writeText(text); showToast(message); }
+  catch (e) { showToast('Kopieren nicht erlaubt. Text gedrückt halten und kopieren.'); }
+}
+document.querySelectorAll('[data-copy]').forEach(button => {
+  button.onclick = () => copy($(button.dataset.copy).value, button.dataset.copy === 'title' ? 'Titel kopiert' : 'Beschreibung kopiert');
+});
+$('copy-all').onclick = () => copy(`${$('title').value}\n\n${$('text').value}\n\nPreis: ${euro(Number(range.value))}`, 'Titel, Text und Preis kopiert');
+
+// ---------- Verkauft oder doch behalten ----------
+
+$('sold').onclick = () => { $('sold-price').value = range.value; openSheet($('sheet')); };
+$('cancel').onclick = () => $('sheet').close();
+$('sold-form').onsubmit = event => {
+  event.preventDefault();
+  const soldFor = parseEuro($('sold-price').value);
+  const soldAt = new Date().toLocaleDateString('de-DE', { month: 'long' });
+  remember(session, 'sold', [{ ...item, soldFor, soldAt }, ...recall(session, 'sold', [])]);
+  flash(`${item.name} für ${euro(soldFor)} verkauft`);
+  location.replace('bilanz.html');
+};
+$('keep').onclick = () => {
+  updateItem(item.id, { sell: false });
+  flash(`${item.name} bleibt im Schrank`);
+  location.replace('verkaufen.html');
+};
+</script>
+</body>
+</html>

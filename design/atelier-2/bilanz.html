@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bilanz · Atelier 2</title>
+<meta name="theme-color" content="#F4F3EF">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Schrank">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=2">
+<script src="shared.js?v=2"></script>
+</head>
+<body>
+<main class="closet">
+  <header class="closet-head">
+    <h1>Bilanz<span class="sell">.</span></h1>
+    <a class="round" href="einstellungen.html" aria-label="Einstellungen"><i data-icon="settings"></i></a>
+  </header>
+
+  <div class="hero balance">
+    <small id="hero-label"></small>
+    <span class="big" id="total"></span>
+    <dl>
+      <div><dt>Eingenommen</dt><dd id="earned"></dd></div>
+      <div><dt>Dafür mal bezahlt</dt><dd id="spent"></dd></div>
+    </dl>
+  </div>
+
+  <dl class="facts">
+    <div><dt>Im Schrank</dt><dd id="count"></dd></div>
+    <div><dt>Kaufwert</dt><dd id="value"></dd></div>
+  </dl>
+
+  <h2 class="section-title">Verkauft</h2>
+  <div class="panel" id="sold"></div>
+</main>
+
+<div class="dock" data-active="bilanz"></div>
+
+<script>
+drawIcons();
+drawDock();
+const $ = id => document.getElementById(id);
+const items = getItems();
+const sold = [...recall(session, 'sold', []), ...SOLD];
+const sum = (list, key) => list.reduce((total, item) => total + item[key], 0);
+const earned = sum(sold, 'soldFor');
+const spent = sum(sold, 'price');
+
+$('hero-label').textContent = earned < spent ? 'Verlust beim Verkaufen' : 'Gewinn beim Verkaufen';
+$('total').textContent = signedEuro(earned - spent);
+$('earned').textContent = euro(earned);
+$('spent').textContent = euro(spent);
+$('count').textContent = items.length === 1 ? '1 Teil' : `${items.length} Teile`;
+$('value').textContent = euro(sum(items, 'price'));
+$('sold').innerHTML = sold.map(item => `<div class="list-row">
+  <span class="photo">${garment(item)}</span>
+  <span><strong>${escapeHtml(item.name)}</strong><small>${item.soldAt} · für ${euro(item.soldFor)}</small></span>
+  ${resultBadge(item.soldFor - item.price)}</div>`).join('');
+showFlash();
+</script>
+</body>
+</html>

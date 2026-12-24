@@ -17,7 +17,7 @@ schlanker gebaut, diese Dateien zeigen nur, wie sie aussehen soll.
 | Ordner / Datei | Inhalt |
 | --- | --- |
 | `index.html` | Übersicht aller Screens |
-| `atelier-2/` | **Aktueller Stand:** Schrank, Detailseite, Anleitung, Einstellungen, App-Symbol |
+| `atelier-2/` | **Aktueller Stand:** alle neun Screens und das App-Symbol |
 | `matchday/` | Look „Matchday Night“: dunkel, Blau als Akzent |
 | `atelier/` | Look „Atelier“: hell und dunkel umschaltbar, Rot als Akzent |
 | `screenshots/` | Alle Screens als Bild, zum Anhängen im Copilot-Chat |
@@ -32,6 +32,11 @@ Nur fürs Handyformat. Die App wird auf dem iPhone in Safari geöffnet und dann
 2. **Detailseite:** Bearbeiten, Verkaufen, Kombinieren, Löschen mit „Rückgängig“
 3. **Anleitung:** drei Karten (Home-Bildschirm, erstes Foto, Sicherung)
 4. **Einstellungen:** Sicherung, Hell/Dunkel, Wetter-Standort, Hilfe
+5. **Outfits:** Reihen zum Wischen, „Jacke dazu“, Würfel, gemerkte Outfits
+6. **Verkaufen:** Teile zum Verkauf, dazu Vorschläge, was lange nicht getragen wurde
+7. **Anzeige:** Preisregler, Zustand, Titel und Text zum Kopieren, als verkauft eintragen
+8. **Neues Teil / Bearbeiten:** Foto aufnehmen oder auswählen und Angaben ergänzen
+9. **Bilanz:** Gewinn oder Verlust, Wert des Schranks, verkaufte Teile
 
 Farben und Schriften wie „Atelier“ (Tabelle unten), mit diesen Regeln:
 
@@ -40,11 +45,16 @@ Farben und Schriften wie „Atelier“ (Tabelle unten), mit diesen Regeln:
 - Navigation immer mit Beschriftung, jeder Unterscreen mit eigener Zurück-Taste
 - Abstand zu Kamera-Aussparung und Home-Balken über `env(safe-area-inset-…)`
 
-Outfits, Verkaufen und Erfassen führen noch in die alten Atelier-Screens, Bilanz
-ist noch nicht entworfen. Kleidung, Sicherung und Speicherangabe sind Beispiele.
+Eigene Fotos und Änderungen lassen sich ausprobieren, sie gelten aber nur, bis der
+Tab oder die App geschlossen wird. Beispielkleidung, Wetter, Sicherung und
+Speicherangabe sind Attrappen, der Preisvorschlag ist einfach 80 % vom Kaufpreis.
+
+Nach Änderungen an `style.css` oder `shared.js` die Nummer `?v=…` in allen
+HTML-Dateien erhöhen, sonst zeigt das iPhone noch einige Minuten den alten Stand.
 
 Zum Testen in der Adresse: `?theme=Dunkel`, `schrank.html?app=1` (Ansicht wie
-nach dem Start über das Symbol), `anleitung.html?karte=2`.
+nach dem Start über das Symbol), `anleitung.html?karte=2`,
+`outfits.html?ansicht=gemerkt`.
 
 ## Die vier Screens der ersten Entwürfe
 
