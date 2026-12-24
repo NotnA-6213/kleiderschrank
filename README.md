@@ -9,6 +9,12 @@ Eine Ausnahme geht ins Internet: Wer das Wetter einschaltet, schickt einen auf e
 2. Ab dann nur noch über das Symbol öffnen. Safari und das Symbol haben getrennte Speicher.
 3. Ab und zu unter Einstellungen „Sicherung erstellen“ und die Datei in „Dateien“ ablegen, am besten in iCloud Drive. Der Schrank erinnert daran, wenn 5 neue Teile ungesichert sind oder eines seit 14 Tagen. Wer das Symbol löscht, löscht auch die Daten.
 
+## Benutzen (Android, noch nicht auf einem echten Handy getestet)
+1. Seite in Chrome öffnen, dann „⋮“ → „Zum Startbildschirm hinzufügen“ oder „App installieren“. Browser und Symbol teilen sich den Speicher.
+2. „Sicherung erstellen“ legt die Datei in „Downloads“ ab. Von dort am besten in Google Drive kopieren. Wer in Chrome die Websitedaten löscht, löscht auch den Schrank.
+3. Hintergrund entfernen klappt nur, wenn die Galerie-App Motive ausschneiden und kopieren kann.
+
+## Gut zu wissen
 Beim ersten Start liegen ein paar Beispiele im Schrank. Unter Einstellungen → „Alle Beispiele löschen“ verschwinden sie auf einmal, eigene Teile bleiben. Dort lassen sie sich auch wieder laden.
 
 Hintergrund entfernen (iPhone ab iOS 16): Teil mit der Kamera-App fotografieren, in der Fotos-App den Finger darauf halten und „Kopieren“ wählen, dann in der App beim Einlesen auf „Ausschnitt einfügen“ tippen. Mit „Foto aufnehmen“ in der App geht das nicht, weil das Foto nicht in der Fotos-App landet. Ein durchsichtiges Bild lässt sich auch über „Aus Fotos wählen“ nehmen.
@@ -29,6 +35,7 @@ Ohne Bibliotheken und ohne Build. `index.html` mit Live Server öffnen (per Dopp
 | `js/store.js` | Speichern, Laden, Sicherung, Übernahme aus der alten App |
 | `js/examples.js` | Beispielteile und -outfits für den ersten Start |
 | `js/photo.js` | Fotos verkleinern, Ausschnitte erkennen und einfügen |
+| `js/device.js` | erkennt iPhone oder Android, für passende Texte und Links |
 | `js/reminder.js` | Erinnerung an die Sicherung |
 | `js/offer.js` | Bausteine für Anzeigen: Preisregler, Zustand, Texte zum Kopieren |
 | `js/ui.js` | Bausteine: Symbole, Chips, Meldungen, Zahlen |

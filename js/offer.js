@@ -1,5 +1,6 @@
 // Bausteine für Anzeigen: Preisregler, Zustand, Titel und Text zum Kopieren. Für einzelne Teile und Bundles.
 import { CONDITIONS } from './store.js';
+import { isAndroid } from './device.js';
 import { $, chip, escapeHtml, euro, fill, icon, openSheet, parseEuro, resultBadge, showToast } from './ui.js';
 
 export const sum = (list, value) => list.reduce((total, entry) => total + value(entry), 0);
@@ -7,11 +8,12 @@ export const sum = (list, value) => list.reduce((total, entry) => total + value(
 // oder der Kaufpreis nur mit 0 € gerechnet wird.
 export const asking = item => item.asking ?? (!item.price ? null : Math.max(1, Math.round(item.price * 0.8)));
 
-// Ist die Vinted-App installiert, kann das iPhone sie über diesen Link direkt öffnen, sonst kommt die Webseite.
-// Ob sie installiert ist, darf eine Web-App nicht wissen, deshalb gibt es den App Store als eigenen Link.
+// Ist die Vinted-App installiert, kann das Handy sie über diesen Link direkt öffnen, sonst kommt die Webseite.
+// Ob sie installiert ist, darf eine Web-App nicht wissen, deshalb gibt es den Store als eigenen Link.
+const STORE = isAndroid ? ['Play Store', 'https://play.google.com/store/apps/details?id=fr.vinted'] : ['App Store', 'https://apps.apple.com/de/app/id632064380'];
 export const vintedLinks = `<div class="vinted-links">
   <a class="pill secondary" href="https://www.vinted.de/" target="_blank" rel="noopener">${icon('tag')}Vinted öffnen</a>
-  <a class="text-button" href="https://apps.apple.com/de/app/id632064380" target="_blank" rel="noopener">Noch keine App? Im App Store laden</a>
+  <a class="text-button" href="${STORE[1]}" target="_blank" rel="noopener">Noch keine App? Im ${STORE[0]} laden</a>
 </div>`;
 
 // start: Preis am Anfang, cost: Kaufpreis oder null, lastStep: letzter Punkt der Anleitung

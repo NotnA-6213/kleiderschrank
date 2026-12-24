@@ -1,6 +1,7 @@
 // Gemeinsame Bausteine für alle Screens
 import { COLORS } from './store.js';
 import { isCutout } from './photo.js';
+import { isAndroid } from './device.js';
 
 export const $ = id => document.getElementById(id);
 
@@ -70,6 +71,7 @@ const ICONS = {
   back: '<path d="M15 5l-7 7 7 7"/>',
   next: '<path d="M9 5l7 7-7 7"/>',
   close: '<path d="M6 6l12 12M18 6L6 18"/>',
+  more: '<path d="M12 5v.01M12 12v.01M12 19v.01" stroke-width="3.2"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
   filter: '<path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.6"/><circle cx="8" cy="16" r="2.6"/>',
@@ -166,13 +168,16 @@ export async function attempt(promise) {
 // ---------- Datei teilen oder herunterladen ----------
 
 // Auf dem iPhone öffnet sich das Teilen-Menü ("In Dateien sichern"), sonst lädt der Browser die Datei.
+// Chrome teilt nur bestimmte Dateien, Sicherungen (JSON) gehören nicht dazu. Android lädt sie deshalb immer herunter.
 // onDone läuft nur, wenn die Datei wirklich weitergegeben wurde.
-export async function handOver(file, onDone = () => {}) {
-  if (navigator.canShare?.({ files: [file] })) {
+export async function handOver(file, onDone = () => {}, retry = false) {
+  const downloadOnly = isAndroid && file.type === 'application/json';
+  if (!downloadOnly && navigator.canShare?.({ files: [file] })) {
     try { await navigator.share({ files: [file] }); onDone(); return; } catch (error) {
       if (error.name === 'AbortError') return;
       // Vorbereitung hat zu lange gedauert: iOS will dann noch einen Tipp
-      if (error.name === 'NotAllowedError') { showToast('Datei ist fertig', 'Sichern', () => handOver(file, onDone)); return; }
+      // Klappt auch der nicht, wird die Datei heruntergeladen
+      if (error.name === 'NotAllowedError' && !retry) { showToast('Datei ist fertig', 'Sichern', () => handOver(file, onDone, true)); return; }
     }
   }
   const link = document.createElement('a');

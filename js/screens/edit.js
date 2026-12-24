@@ -2,6 +2,7 @@
 import { CATEGORIES, COLORS, SEASONS, getItem, newId, saveItems } from '../store.js';
 import { $, attempt, chip, escapeHtml, fill, icon, parseEuro, picture, showToast, swatch } from '../ui.js';
 import { isCutout, pasteImage, preparePhoto } from '../photo.js';
+import { isAndroid } from '../device.js';
 import { back, go } from '../router.js';
 import { resetFilters } from './closet.js';
 
@@ -32,7 +33,7 @@ export function edit(root, id) {
     </div>
     <section id="cut">
       <h3>Hintergrund entfernen</h3>
-      <p class="muted">Mit der Kamera-App knipsen. In der Fotos-App den Finger auf das Teil halten und „Kopieren“ wählen. Dann hier tippen.</p>
+      <p class="muted">${isAndroid ? 'Geht nicht auf jedem Handy: In der Galerie-App den Finger auf das Teil halten und „Kopieren“ wählen, dann hier tippen. Gespeicherte Ausschnitte gehen auch über „Aus Fotos wählen“.' : 'Mit der Kamera-App knipsen. In der Fotos-App den Finger auf das Teil halten und „Kopieren“ wählen. Dann hier tippen.'}</p>
       <button type="button" class="pill secondary wide" id="paste">${icon('copy')}Ausschnitt einfügen</button>
     </section>
     <label class="field">Name<input id="name" maxlength="40" autocomplete="off" placeholder="z. B. Oversize Hoodie" value="${escapeHtml(draft.name ?? '')}"></label>
@@ -92,10 +93,10 @@ export function edit(root, id) {
     let image;
     try { image = await pasteImage(); } catch (e) {
       console.error(e);
-      showToast('Nichts eingefügt. Tippe noch einmal und bestätige mit „Einsetzen“.');
+      showToast(`Nichts eingefügt. Tippe noch einmal und bestätige mit ${isAndroid ? '„Zulassen“' : '„Einsetzen“'}.`);
       return;
     }
-    if (!image) { showToast('Kein Bild kopiert. Kopiere das Teil erst in der Fotos-App.'); return; }
+    if (!image) { showToast(`Kein Bild kopiert. Kopiere das Teil erst in der ${isAndroid ? 'Galerie' : 'Fotos-App'}.`); return; }
     if (!form.isConnected || !await usePhoto(image)) return;
     const text = isCutout(draft.photo) ? 'Ausschnitt eingefügt' : 'Bild eingefügt, es hat noch einen Hintergrund';
     const undo = () => { if (form.isConnected) { Object.assign(draft, { photo, example }); showPicture(); } };

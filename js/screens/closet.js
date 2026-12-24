@@ -1,8 +1,9 @@
 // Schrank: alle Teile mit Suche, Kategorien und Filtern
 import { COLORS, SEASONS, getItems, hasExamples } from '../store.js';
 import { backupDue, snoozeBackup, unsavedItems } from '../reminder.js';
+import { inBrowser, isAndroid } from '../device.js';
 import { getWeather } from '../weather.js';
-import { $, chip, countText, escapeHtml, fill, icon, openSheet, picture, showToast, swatch } from '../ui.js';
+import { $, chip, countText, escapeHtml, fill, icon, openSheet, picture, recall, remember, showToast, swatch } from '../ui.js';
 
 const EMPTY = () => ({ category: 'Alle', query: '', color: [], season: [], sell: [] });
 let state = EMPTY();
@@ -22,17 +23,14 @@ function matches(item) {
     && (!state.sell.length || state.sell.includes(sellLabel(item)));
 }
 
-// iPhone/iPad in Safari: Speicher ist dort ein anderer als in der App mit Symbol
-function needsInstall() {
-  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  return ios && !navigator.standalone && !matchMedia('(display-mode: standalone)').matches;
-}
-
 export function closet(root) {
   const items = getItems();
   // Höchstens ein Hinweis auf einmal, der wichtigste zuerst
-  const showInstall = needsInstall() && !installClosed;
-  const showBackup = !showInstall && backupDue();
+  // iPhone: Safari und Symbol haben getrennte Speicher, deshalb zuerst und bei jedem Start.
+  // Android: gemeinsamer Speicher, da ist das Symbol nur bequemer. Einmal geschlossen, bleibt der Hinweis weg.
+  const installFirst = !isAndroid && inBrowser() && !installClosed;
+  const showBackup = !installFirst && backupDue();
+  const showInstall = installFirst || (isAndroid && !showBackup && inBrowser() && !recall('install-closed', false));
   const unsaved = unsavedItems().length;
   root.innerHTML = `<div class="closet">
     <header class="closet-head">
@@ -46,7 +44,7 @@ export function closet(root) {
       </div>
     </header>
     <aside class="install" id="install" ${showInstall ? '' : 'hidden'}>
-      <a href="#/anleitung">${icon('addScreen')}<span><strong>Erst zum Home-Bildschirm</strong>Dann Kleidung einlesen. So geht’s</span></a>
+      <a href="#/anleitung">${icon('addScreen')}<span>${isAndroid ? '<strong>Als App installieren</strong>Startet dann über ein Symbol. So geht’s' : '<strong>Erst zum Home-Bildschirm</strong>Dann Kleidung einlesen. So geht’s'}</span></a>
       <button id="install-close" aria-label="Hinweis schließen">${icon('close')}</button>
     </aside>
     <aside class="install" id="backup-hint" ${showBackup ? '' : 'hidden'}>
@@ -99,7 +97,7 @@ export function closet(root) {
     weatherChip.hidden = false;
   });
 
-  $('install-close').onclick = () => { installClosed = true; $('install').hidden = true; };
+  $('install-close').onclick = () => { installClosed = true; if (isAndroid) remember('install-closed', true); $('install').hidden = true; };
   $('backup-later').onclick = () => { snoozeBackup(); $('backup-hint').hidden = true; showToast('Erinnerung kommt in einer Woche wieder'); };
   $('examples-close').onclick = () => { examplesClosed = true; $('examples').hidden = true; };
   if (!items.length) return;

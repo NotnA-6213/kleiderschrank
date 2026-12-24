@@ -18,6 +18,9 @@
 - [x] Bundles, Teil 1: mehrere Teile (z. B. drei T-Shirts) zusammenstellen, gemeinsame Vinted-Anzeige mit Gesamtpreis, auch in der Sicherung
 - [x] Bundles, Teil 2: einmal den Gesamtpreis eintragen, alle Teile gelten als verkauft, die Bilanz zeigt einen Eintrag (Gesamtpreis minus alle Kaufpreise)
 - [x] Fehlender Kaufpreis: beim Verkauf und in der Bilanz nachfragen (ungefähr, „Schon lange her“ mit 0 € oder offen lassen)
+- [x] Für Android vorbereitet: Anleitung, Hinweise, Sicherung, Play-Store-Link und App-Symbol
+- [ ] Auf einem echten Android-Handy testen (Installieren, Kamera, Galerie, Sicherung erstellen und laden, Offline, Zurück-Geste, „Vinted öffnen“, Update)
+- [ ] Später vielleicht: Google Play Store und Apple App Store. Nötig wären Entwicklerkonten (volljährig), Datenschutzerklärung, eigener Name, feste Webadresse; Google verlangt 12 Tester für 14 Tage, Apple mehr als eine verpackte Webseite
 
 # Backlog der alten Oberfläche (durch die neue App ersetzt)
 

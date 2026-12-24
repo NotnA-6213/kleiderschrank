@@ -2,6 +2,7 @@
 import { addExamples, createBackup, getItems, getOutfits, getSold, hasExamples, photoBytes, readBackup, removeExamples, restoreBackup } from '../store.js';
 import { $, ago, applyTheme, attempt, countText, escapeHtml, handOver, icon, openSheet, recall, remember, showToast } from '../ui.js';
 import { markBackup } from '../reminder.js';
+import { isAndroid } from '../device.js';
 import { back, refresh } from '../router.js';
 import { readyUpdate, runningVersion, searchUpdate } from '../update.js';
 import { getPlace, useCity, useLocation, weatherOff } from '../weather.js';
@@ -23,10 +24,10 @@ export function settings(root) {
   <div class="settings">
     <section class="panel backup">
       <h2>Sicherung</h2>
-      <p>Alle Teile, Fotos und Outfits in einer Datei. Leg sie in „Dateien“ ab, am besten in iCloud Drive. Nur auf dem iPhone wäre sie mit weg, wenn es verloren geht.</p>
+      <p>Alle Teile, Fotos und Outfits in einer Datei. ${isAndroid ? 'Sie landet in „Downloads“. Kopier sie am besten in Google Drive. Nur auf dem Handy' : 'Leg sie in „Dateien“ ab, am besten in iCloud Drive. Nur auf dem iPhone'} wäre sie mit weg, wenn es verloren geht.</p>
       <p class="status">${icon(lastBackup ? 'check' : 'save')}<span>${lastBackup ? `Letzte Sicherung ${ago(lastBackup)}` : 'Noch keine Sicherung'}</span></p>
       <button class="pill primary" id="backup" ${count ? '' : 'disabled'}>Sicherung erstellen</button>
-      <label class="pill secondary">Sicherung laden<input class="visually-hidden" type="file" id="restore-file" accept=".json,application/json"></label>
+      <label class="pill secondary">Sicherung laden<input class="visually-hidden" type="file" id="restore-file" ${isAndroid ? '' : 'accept=".json,application/json"'}></label>
     </section>
 
     <h2>Beispiele</h2>
@@ -78,7 +79,7 @@ export function settings(root) {
     $('backup').disabled = true;
     try {
       const time = Date.now();
-      await handOver(await createBackup(), () => { markBackup(time); showToast('Sicherung erstellt'); });
+      await handOver(await createBackup(), () => { markBackup(time); showToast(isAndroid ? 'Sicherung liegt in „Downloads“' : 'Sicherung erstellt'); });
     } catch (e) { console.error(e); showToast('Sicherung hat nicht geklappt'); }
     if (location.hash === '#/einstellungen') refresh();
   };

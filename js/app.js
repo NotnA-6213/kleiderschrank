@@ -26,7 +26,7 @@ try {
 } catch (error) {
   console.error(error);
   $('app').innerHTML = `<div class="failure"><h1>Speicher nicht erreichbar</h1>
-    <p>Schließ die App und öffne sie neu. Im privaten Modus von Safari funktioniert sie nicht zuverlässig.</p>
+    <p>Schließ die App und öffne sie neu. Im privaten Modus des Browsers funktioniert sie nicht zuverlässig.</p>
     <button class="pill primary" onclick="location.reload()">Neu laden</button></div>`;
 }
 
