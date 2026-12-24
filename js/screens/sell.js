@@ -131,24 +131,28 @@ function soldEntries() {
 export function balance(root) {
   const items = getItems();
   const sold = soldEntries();
-  // Ohne Kaufpreis lässt sich kein Gewinn ausrechnen
+  // Eingenommen zählt immer alles. Ohne Kaufpreis lässt sich nur kein Gewinn ausrechnen.
   const known = sold.filter(entry => entry.cost !== null);
-  const earned = cents(sum(known, entry => entry.price));
+  const earned = cents(sum(sold, entry => entry.price));
   const spent = cents(sum(known, entry => entry.cost));
   const vinted = getVinted();
-  const skipped = sum(sold.filter(entry => entry.cost === null), entry => entry.parts.length);
+  const open = cents(earned - sum(known, entry => entry.price));   // Einnahmen, bei denen ein Kaufpreis fehlt
+  const profit = cents(earned - open - spent);
+  const hasOpen = known.length < sold.length;
   const month = day => new Date(day + 'T12:00').toLocaleDateString('de-DE', { month: 'long', year: 'numeric' });
 
   root.innerHTML = `<div class="closet">${head('Bilanz')}
     ${sold.length ? `
     <div class="hero balance">
-      <small>${earned < spent ? 'Verlust beim Verkaufen' : 'Gewinn beim Verkaufen'}</small>
-      <span class="big">${signedEuro(cents(earned - spent))}</span>
+      ${known.length ? `<small>${profit < 0 ? 'Verlust beim Verkaufen' : 'Gewinn beim Verkaufen'}</small>
+      <span class="big">${signedEuro(profit)}</span>
       <dl>
         <div><dt>Eingenommen</dt><dd>${euro(earned)}</dd></div>
+        ${hasOpen ? `<div><dt>Davon ohne Kaufpreis</dt><dd>${euro(open)}</dd></div>` : ''}
         <div><dt>Dafür mal bezahlt</dt><dd>${euro(spent)}</dd></div>
-      </dl>
-      ${skipped ? `<small class="hint">${countText(skipped, 'Teil', 'Teile')} nicht mitgerechnet, weil ein Kaufpreis fehlt</small>` : ''}
+      </dl>` : `<small>Eingenommen</small>
+      <span class="big">${euro(earned)}</span>`}
+      ${hasOpen ? `<small class="hint">${known.length ? 'Verkäufe ohne Kaufpreis zählen nicht zum Gewinn.' : 'Für den Gewinn fehlt noch ein Kaufpreis.'} Tippe unten auf „Gewinn offen“.</small>` : ''}
     </div>` : ''}
     <dl class="facts">
       <div><dt>Im Schrank</dt><dd>${countText(items.length, 'Teil', 'Teile')}</dd></div>
@@ -161,7 +165,7 @@ export function balance(root) {
     <div class="panel" id="sold-list">${sold.map(entry => `<button class="list-row" data-id="${escapeHtml(entry.id)}">
       ${entry.parts.length > 1 ? collage(entry.parts) : `<span class="photo">${picture(entry.parts[0])}</span>`}
       <span><strong>${escapeHtml(entry.name)}</strong><small>${month(entry.date)} · für ${euro(entry.price)}</small></span>
-      ${entry.cost === null ? '' : resultBadge(cents(entry.price - entry.cost))}</button>`).join('')}</div>` : `
+      ${entry.cost === null ? '<small>Gewinn offen</small>' : resultBadge(cents(entry.price - entry.cost))}</button>`).join('')}</div>` : `
     <div class="empty"><h2>Noch nichts verkauft</h2><p>Verkaufte Teile und dein Gewinn erscheinen hier.</p></div>`}
   </div>
   <dialog class="sheet" id="sheet" aria-labelledby="sheet-title"></dialog>
