@@ -19,6 +19,8 @@ Beim ersten Start liegen ein paar Beispiele im Schrank. Unter Einstellungen → 
 
 Hintergrund entfernen (iPhone ab iOS 16): Teil mit der Kamera-App fotografieren, in der Fotos-App den Finger darauf halten und „Kopieren“ wählen, dann in der App beim Einlesen auf „Ausschnitt einfügen“ tippen. Mit „Foto aufnehmen“ in der App geht das nicht, weil das Foto nicht in der Fotos-App landet. Ein durchsichtiges Bild lässt sich auch über „Aus Fotos wählen“ nehmen.
 
+Outfits: Oben liegt das ganze Outfit als Bild, unten wischt man durch die Alternativen für das angetippte Teil. „Shirt drunter“ legt ein T-Shirt unter Hoodie oder Pullover, es schaut unten heraus. Was wohin passt, stellt man beim Einlesen ein (Drunter, Drüber, Beides). „Festhalten“ schützt ein Teil vor dem Würfel. Der Würfel bevorzugt lange nicht Getragenes und höchstens eine kräftige Farbe. Ist das Wetter eingeschaltet, nimmt er bei Kälte oder Regen eine Jacke dazu und lässt bei Wärme den Hoodie weg.
+
 Das Vinted-Guthaben auf der Bilanz-Seite trägt man von Hand ein. „Vinted öffnen“ ist ein normaler Link, die App überträgt dabei keine Daten an Vinted.
 
 Bundles: Unter Verkaufen → „Bundle erstellen“ mehrere Teile auswählen, zum Beispiel drei T-Shirts, und mit einem Gesamtpreis als eine Anzeige kopieren. Nach dem Verkauf trägt man einmal den Gesamtpreis ein. In der Bilanz steht das Bundle als ein Eintrag.
@@ -37,6 +39,7 @@ Ohne Bibliotheken und ohne Build. `index.html` mit Live Server öffnen (per Dopp
 | `js/photo.js` | Fotos verkleinern, Ausschnitte erkennen und einfügen |
 | `js/device.js` | erkennt iPhone oder Android, für passende Texte und Links |
 | `js/reminder.js` | Erinnerung an die Sicherung |
+| `js/outfit.js` | Regeln für Outfits: Lagen, Anordnung im Bild, Würfel |
 | `js/offer.js` | Bausteine für Anzeigen: Preisregler, Zustand, Texte zum Kopieren |
 | `js/ui.js` | Bausteine: Symbole, Chips, Meldungen, Zahlen |
 | `js/weather.js`, `js/share.js` | Wetter, Outfit als Bild |

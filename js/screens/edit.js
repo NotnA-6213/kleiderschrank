@@ -2,6 +2,7 @@
 import { CATEGORIES, COLORS, SEASONS, getItem, newId, saveItems } from '../store.js';
 import { $, attempt, chip, escapeHtml, fill, icon, parseEuro, picture, showToast, swatch } from '../ui.js';
 import { isCutout, pasteImage, preparePhoto } from '../photo.js';
+import { isTop } from '../outfit.js';
 import { isAndroid } from '../device.js';
 import { back, go } from '../router.js';
 import { resetFilters } from './closet.js';
@@ -10,7 +11,7 @@ export function edit(root, id) {
   const existing = id && getItem(id);
   if (id && !existing) { go('schrank', { replace: true }); return; }
   const draft = existing ? { ...existing } : {
-    id: newId(), category: 'Oberteile', color: 'Schwarz', season: 'Ganzjährig', photo: null,
+    id: newId(), category: 'Oberteile', color: 'Schwarz', season: 'Ganzjährig', layer: null, photo: null,
     condition: null, asking: null, lastWorn: null, sold: null, example: false
   };
 
@@ -38,6 +39,14 @@ export function edit(root, id) {
     </section>
     <label class="field">Name<input id="name" maxlength="40" autocomplete="off" placeholder="z. B. Oversize Hoodie" value="${escapeHtml(draft.name ?? '')}"></label>
     <section><h3>Kategorie</h3><div class="wrap" id="categories"></div></section>
+    <section id="layers">
+      <h3 id="layer-title">Wie trägst du es?</h3>
+      <div class="segmented three" role="radiogroup" aria-labelledby="layer-title">
+        ${[['under', 'Drunter'], ['over', 'Drüber'], ['', 'Beides']].map(([value, label]) =>
+          `<label><input type="radio" name="layer" value="${value}" ${value === (draft.layer ?? '') ? 'checked' : ''}><span>${label}</span></label>`).join('')}
+      </div>
+      <p class="lead">Drunter: T-Shirt oder Top. Drüber: Hoodie, Pullover oder Zipper.</p>
+    </section>
     <div class="pair">
       <label class="field">Größe<input id="size" maxlength="8" autocomplete="off" placeholder="z. B. M" value="${escapeHtml(draft.size ?? '')}"></label>
       <label class="field">Kaufpreis in Euro<input id="price" inputmode="decimal" autocomplete="off" placeholder="z. B. 35" value="${String(draft.price ?? '').replace('.', ',')}"></label>
@@ -67,6 +76,7 @@ export function edit(root, id) {
     const choices = (key, names, extra = () => '') => names.map(name =>
       chip(name, name === draft[key], () => { draft[key] = name; renderChoices(); }, extra(name)));
     fill($('categories'), choices('category', CATEGORIES));
+    $('layers').hidden = !isTop(draft.category);
     fill($('colors'), choices('color', Object.keys(COLORS), swatch));
     fill($('seasons'), choices('season', SEASONS));
   }
@@ -118,6 +128,7 @@ export function edit(root, id) {
     $('submit').disabled = true;   // gegen doppeltes Tippen
     const saved = await attempt(saveItems([{
       ...draft, name, size: $('size').value.trim(), price: parseEuro($('price').value),
+      layer: (isTop(draft.category) && form.elements.layer.value) || null,
       sell: form.elements.status.value === 'sell', createdAt: draft.createdAt ?? Date.now()
     }]));
     if (!form.isConnected) return;

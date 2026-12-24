@@ -363,23 +363,7 @@ dialog.sheet::backdrop { background: rgba(0, 0, 0, 0.5); }
 .weather { margin-top: 12px; display: flex; align-items: center; gap: 12px; }
 .weather p { flex: 1; font-size: 13px; color: var(--mute); }
 .weather strong { display: block; font-size: 15px; color: var(--ink); }
-#slots { margin-inline: -20px; }   /* Reihen laufen bis zum Displayrand */
-.slot { position: relative; margin-top: 10px; display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 0 16%; }
-.slot::-webkit-scrollbar { display: none; }
-.slot .photo { flex: 0 0 100%; height: 138px; padding: 0 30px; justify-items: end; aspect-ratio: auto; scroll-snap-align: center; opacity: 0.45; transition: opacity 0.2s; }
-.slot .photo.on { opacity: 1; }
-.slot .photo:has(> img) { padding: 0; }
-.slot .photo > svg { width: auto; height: 128px; }
-/* mit Jacke sind es vier Reihen, dann etwas flacher */
-#slots:has(> :nth-child(4)) .photo { height: 104px; }
-#slots:has(> :nth-child(4)) .photo > svg { height: 100px; }
-.slot .photo:focus-visible { outline-offset: -3px; }
-.slot .name {
-  position: absolute; left: 8px; bottom: 8px; max-width: calc(100% - 16px); padding: 4px 10px; border-radius: 999px;
-  background: var(--card); font-size: 12px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-}
-.outfit-actions { margin-top: 14px; display: grid; grid-template-columns: 56px 1fr; gap: 10px; }
-.outfit-actions .round { width: 56px; height: 56px; }
+.outfit-actions { margin-top: 14px; }
 .collage { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 3px; border-radius: 22px; overflow: hidden; }
 .collage .photo { border-radius: 0; aspect-ratio: 1; }
 .collage .photo > svg { width: 82%; }
@@ -420,6 +404,8 @@ label:has(input[type="file"]:focus-visible) { outline: 3px solid var(--ink); out
 .form > .photo > img { object-fit: contain; }
 .change { position: absolute; right: 12px; bottom: 12px; min-height: 44px; padding: 0 16px; border-radius: 999px; background: var(--card); display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }
 .segmented.two { grid-template-columns: 1fr 1fr; }
+.segmented.three { grid-template-columns: repeat(3, 1fr); }
+.segmented + .lead { margin-top: 8px; }
 .segmented [value="sell"]:checked + span { background: var(--acc); color: var(--onacc); }
 .bottom-actions.single { grid-template-columns: 1fr; }
 .error { color: var(--acc); font-size: 14px; font-weight: 600; }
@@ -442,10 +428,6 @@ label:has(input[type="file"]:focus-visible) { outline: 3px solid var(--ink); out
 #picture > img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
 #cut .muted { margin-bottom: 12px; font-size: 14px; color: var(--mute); }
 
-/* etwas flacher, weil über den Reihen noch die Chips stehen */
-.slot .photo { height: 120px; }
-.slot .photo > svg { height: 110px; }
-
 .no-photo { display: grid; place-items: center; width: 100%; height: 100%; color: var(--mute); }
 .no-photo .icon { width: 40%; height: 40%; stroke-width: 1; }
 .wide { width: 100%; }
@@ -455,7 +437,6 @@ label:has(input[type="file"]:focus-visible) { outline: 3px solid var(--ink); out
 .price.none { color: var(--mute); }
 .weather { width: 100%; text-align: left; min-height: 44px; }
 .weather span { flex: 1; font-size: 13px; color: var(--mute); }
-.extras { display: flex; gap: 8px; margin-top: 10px; }
 .saved { width: 100%; text-align: left; }
 .saved .caption > .favorite { flex: none; margin-right: 6px; }
 .favorite .icon { width: 18px; height: 18px; fill: currentColor; }
@@ -499,3 +480,32 @@ button.list-row { width: 100%; text-align: left; }
 #s-costs .error { margin-top: 10px; }
 #s-costs .pill { margin-top: 12px; }
 .list-row .note { display: block; }
+
+/* ---------- Outfit als ganzes Bild ---------- */
+
+.figure { position: relative; display: block; width: 100%; aspect-ratio: 1; border-radius: 22px; background: var(--photo); overflow: hidden; }
+.piece { position: absolute; display: grid; place-items: center; grid-template: 100% / 100%; border-radius: 16px; }
+.piece > img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 0 1px var(--outline)) drop-shadow(0 4px 6px rgba(0, 0, 0, 0.2)); }
+/* Fotos mit Hintergrund behalten ihre Form und bekommen runde Ecken */
+.piece.plain > img { width: auto; height: auto; max-width: 100%; max-height: 100%; border-radius: 12px; }
+.piece .no-photo { border-radius: 12px; background: var(--card); }
+.stage { position: relative; margin-top: 12px; }
+.stage > .round { position: absolute; left: 12px; bottom: 12px; }
+.stage .figure { border-radius: 28px; }
+.stage .piece { transition: transform 0.15s ease; }
+.stage .piece:active { transform: scale(0.97); }
+.stage .piece[aria-pressed="true"] { outline: 2px dashed var(--mute); outline-offset: -1px; }
+.stage .piece:focus-visible { outline: 3px solid var(--ink); }
+
+/* Reihen laufen bis zum Displayrand */
+.slot-tabs { margin: 12px -20px 0; padding: 2px 20px; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+.slot-tabs::-webkit-scrollbar, .slot::-webkit-scrollbar { display: none; }
+.slot-tabs .icon, .picker-head .icon { width: 16px; height: 16px; }
+.picker-head { margin-top: 12px; min-height: 44px; display: flex; align-items: center; gap: 8px; }
+.picker-head p { flex: 1; min-width: 0; font-size: 13px; color: var(--mute); }
+.picker-head strong { display: block; font-size: 15px; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.slot { position: relative; margin: 10px -20px 0; padding: 3px calc(50% - 42px); display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.slot .photo { flex: 0 0 84px; height: 100px; aspect-ratio: auto; border-radius: 18px; scroll-snap-align: center; opacity: 0.5; transition: opacity 0.2s; }
+.slot .photo.on { opacity: 1; box-shadow: 0 0 0 2px var(--ink); }
+/* Schmale iPhones: nur Symbole, damit der Name Platz hat */
+@media (max-width: 350px) { .picker-head .chip span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }

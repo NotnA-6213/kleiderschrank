@@ -6,6 +6,7 @@ import { createExamples } from './examples.js';
 export const CATEGORIES = ['Oberteile', 'Trikots', 'Hosen', 'Schuhe', 'Jacken', 'Extras'];
 export const SEASONS = ['Frühling', 'Sommer', 'Herbst', 'Winter', 'Ganzjährig'];
 export const CONDITIONS = ['Neu', 'Sehr gut', 'Gut', 'Getragen'];
+export const LAYERS = ['under', 'over'];   // drunter oder drüber, null = beides
 export const OCCASIONS = ['Alltag', 'Sport', 'Feiern', 'Schick'];
 export const COLORS = {
   Schwarz: '#2E2E34', Grau: '#8C8C94', 'Weiß': '#FBFAF6', Beige: '#CDB891', Braun: '#74523A',
@@ -217,6 +218,7 @@ async function cleanItem(raw) {
     category: oneOf(CATEGORIES, raw.category, 'Extras'),
     color: oneOf(Object.keys(COLORS), raw.color, 'Bunt'),
     season: oneOf(SEASONS, raw.season, 'Ganzjährig'),
+    layer: oneOf(LAYERS, raw.layer, null),
     size: text(raw.size, 8),
     price: amount(raw.price),
     photo: await dataUrlToBlob(raw.photo),

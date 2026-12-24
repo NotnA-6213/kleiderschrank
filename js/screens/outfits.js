@@ -2,40 +2,42 @@
 import { OCCASIONS, getItems, getOutfits, newId, partsOf, removeOutfit, saveItems, saveOutfit, today } from '../store.js';
 import { $, attempt, chip, escapeHtml, fill, handOver, icon, openSheet, picture, showToast } from '../ui.js';
 import { refresh } from '../router.js';
+import { SLOTS, canLayer, figure, optionsFor, place, roll, slotOf } from '../outfit.js';
 import { outfitImage } from '../share.js';
 import { getWeather, weatherOn } from '../weather.js';
 
-const SLOTS = [
-  { key: 'jacket', label: 'Jacke', categories: ['Jacken'], toggle: 'Jacke dazu' },
-  { key: 'top', label: 'Oberteil', categories: ['Oberteile', 'Trikots'] },
-  { key: 'pants', label: 'Hose', categories: ['Hosen'] },
-  { key: 'shoes', label: 'Schuhe', categories: ['Schuhe'] },
-  { key: 'extra', label: 'Extra', categories: ['Extras'], toggle: 'Extra dazu' }
-];
-const slotOf = item => SLOTS.find(slot => slot.categories.includes(item.category));
 const smooth = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
 
 // Bleibt beim Wechseln der Screens erhalten
 let selected = {};
-let added = { jacket: false, extra: false };
+let added = {};              // dazugenommene Plätze: jacket, under, extra
+let locked = new Set();      // festgehaltene Plätze, der Würfel lässt sie in Ruhe
+let active = 'top';          // Platz, dessen Alternativen unten stehen
 let view = 'combine';
 
-// Teile für die Kombination vorwählen, z. B. von der Detailseite
+// Teile für die Kombination vorwählen. onlyThese: ganzes Outfit, sonst ein Teil von der Detailseite
 export function combineWith(parts, onlyThese = false) {
-  if (onlyThese) added = { jacket: false, extra: false };
-  parts.forEach(item => {
-    const slot = slotOf(item);
-    selected[slot.key] = item.id;
-    if (slot.toggle) added[slot.key] = true;
+  locked = new Set();
+  if (onlyThese) added = {};
+  const placed = (onlyThese && place(parts)) || Object.fromEntries(parts.map(item => [slotOf(item).key, item]));
+  Object.entries(placed).forEach(([key, item]) => {
+    selected[key] = item.id;
+    if (SLOTS.find(slot => slot.key === key).optional) added[key] = true;
   });
+  if (!onlyThese) {
+    [active] = Object.keys(placed);
+    if (placed.top?.layer === 'under') added.under = false;   // ein T-Shirt liegt dann selbst oben
+    locked.add(active);                                        // der Würfel sucht passende Teile dazu
+  }
   view = 'combine';
 }
 
 export function outfits(root) {
   const items = getItems();
-  const optionsOf = slot => items.filter(item => slot.categories.includes(item.category));
-  const slots = SLOTS.filter(slot => optionsOf(slot).length);
-  const visibleSlots = () => slots.filter(slot => !slot.toggle || added[slot.key]);
+  const options = key => optionsFor(key, items, added, selected);
+  const slots = SLOTS.filter(({ key }) => (key === 'under' ? canLayer(items) : optionsFor(key, items, {}, {}).length));
+  const visibleSlots = () => slots.filter(slot => !slot.optional || added[slot.key]);
+  const chosen = () => visibleSlots().map(slot => items.find(item => item.id === selected[slot.key]));
 
   root.innerHTML = `<div class="closet">
     <header class="closet-head">
@@ -49,11 +51,19 @@ export function outfits(root) {
     <section id="combine">
       ${slots.length > 1 ? `
       <a class="weather" id="weather" href="#/einstellungen">${icon('cloud')}<span id="weather-text">Wetter in den Einstellungen einschalten</span></a>
-      <div class="extras" id="extras"></div>
-      <div id="slots"></div>
-      <div class="outfit-actions">
+      <div class="stage">
+        <div id="stage" role="group" aria-label="Dein Outfit"></div>
         <button class="round" id="dice" aria-label="Überrasch mich">${icon('dice')}</button>
-        <button class="pill primary" id="save">${icon('heart')}Outfit merken</button>
+      </div>
+      <div class="slot-tabs" id="slot-tabs" role="group" aria-label="Platz auswählen"></div>
+      <div class="picker-head">
+        <p id="picked" aria-live="polite"></p>
+        <button class="chip" id="remove">${icon('close')}<span>Weg</span></button>
+        <button class="chip" id="lock"></button>
+      </div>
+      <div id="picker"></div>
+      <div class="outfit-actions">
+        <button class="pill primary wide" id="save">${icon('heart')}Outfit merken</button>
       </div>` : `
       <div class="empty">
         <h2>Noch zu wenig zum Kombinieren</h2>
@@ -80,61 +90,106 @@ export function outfits(root) {
 
   // ---------- Kombinieren ----------
 
-  function mark(row, slot) {
-    [...row.children].forEach(cell => {
-      const on = cell.dataset.id === selected[slot.key];
-      cell.classList.toggle('on', on);
-      cell.setAttribute('aria-pressed', on);
+  // Sorgt dafür, dass auf jedem Platz ein Teil liegt, das es noch gibt und das dort passt
+  function tidy() {
+    if (added.under && !canLayer(items)) added.under = false;
+    if (!visibleSlots().length) added[slots[0].key] = true;   // z. B. nur Jacken und Extras im Schrank
+    visibleSlots().forEach(({ key }) => {
+      const possible = options(key);
+      if (!possible.some(item => item.id === selected[key])) { selected[key] = possible[0].id; locked.delete(key); }
     });
+    locked.forEach(key => { if (!visibleSlots().some(slot => slot.key === key)) locked.delete(key); });
+    if (!visibleSlots().some(slot => slot.key === active)) active = visibleSlots()[0].key;
   }
-  function scrollToSelected(row, slot, behavior) {
-    const cell = [...row.children].find(c => c.dataset.id === selected[slot.key]);
-    if (cell) row.scrollTo({ left: cell.offsetLeft - (row.clientWidth - cell.offsetWidth) / 2, behavior });
-  }
-  const eachRow = work => document.querySelectorAll('.slot').forEach(row => work(row, SLOTS.find(s => s.key === row.dataset.key)));
 
-  function renderSlots() {
-    fill($('extras'), slots.filter(slot => slot.toggle).map(slot =>
-      chip(slot.toggle, added[slot.key], () => { added[slot.key] = !added[slot.key]; renderSlots(); })));
-    $('slots').replaceChildren(...visibleSlots().map(slot => {
-      const options = optionsOf(slot);
-      if (!options.some(o => o.id === selected[slot.key])) selected[slot.key] = options[0].id;
-      const row = document.createElement('div');
-      row.className = 'slot';
-      row.dataset.key = slot.key;
-      row.setAttribute('role', 'group');
-      row.setAttribute('aria-label', slot.label);
-      row.innerHTML = options.map(item => `<button class="photo" data-id="${escapeHtml(item.id)}">${picture(item)}<span class="name">${escapeHtml(item.name)}</span></button>`).join('');
-      row.onclick = event => {
-        const cell = event.target.closest('.photo');
-        if (cell) { selected[slot.key] = cell.dataset.id; mark(row, slot); scrollToSelected(row, slot, smooth()); }
-      };
-      // Nach dem Wischen zählt das Teil in der Mitte
-      let settle;
-      row.addEventListener('scroll', () => {
-        clearTimeout(settle);
-        settle = setTimeout(() => {
-          if (!row.clientWidth) return;   // Screen inzwischen verlassen
-          const middle = row.scrollLeft + row.clientWidth / 2;
-          const distance = cell => Math.abs(cell.offsetLeft + cell.offsetWidth / 2 - middle);
-          selected[slot.key] = [...row.children].reduce((a, b) => (distance(b) < distance(a) ? b : a)).dataset.id;
-          mark(row, slot);
-        }, 120);
-      }, { passive: true });
-      mark(row, slot);
-      return row;
-    }));
-    eachRow((row, slot) => scrollToSelected(row, slot, 'auto'));
+  function renderStage() {
+    $('stage').innerHTML = figure(chosen(), 'button', key => `data-key="${key}" aria-pressed="${key === active}"`);
+    $('stage').querySelectorAll('img').forEach(image => { image.decoding = 'sync'; });   // sonst flackert es beim Wischen
+    const item = items.find(entry => entry.id === selected[active]);
+    $('picked').innerHTML = `<strong>${escapeHtml(item.name)}</strong>${SLOTS.find(slot => slot.key === active).label}`;
+    const isLocked = locked.has(active);
+    $('lock').innerHTML = `${icon(isLocked ? 'lock' : 'unlock')}<span>Festhalten</span>`;
+    $('lock').setAttribute('aria-pressed', isLocked);
+    $('remove').hidden = !SLOTS.find(slot => slot.key === active).optional;
     $('save').disabled = visibleSlots().length < 2;
   }
 
+  function renderTabs() {
+    fill($('slot-tabs'), slots.map(slot => {
+      const on = !slot.optional || added[slot.key];
+      const button = chip(slot.label, on && slot.key === active, () => (on ? activate(slot.key) : add(slot.key)), on ? '' : icon('plus'));
+      if (locked.has(slot.key)) button.insertAdjacentHTML('beforeend', `${icon('lock')}<span class="visually-hidden">festgehalten</span>`);
+      return button;
+    }));
+    // Gewählten Platz in die Mitte holen
+    const box = $('slot-tabs'), chosenTab = box.querySelector('[aria-pressed="true"]').getBoundingClientRect();
+    box.scrollLeft += chosenTab.left + chosenTab.width / 2 - box.getBoundingClientRect().left - box.clientWidth / 2;
+  }
+
+  // Reihe zum Wischen für den gewählten Platz. Das Teil in der Mitte zählt.
+  function renderPicker(behavior = 'auto') {
+    const row = document.createElement('div');
+    row.className = 'slot';
+    row.setAttribute('role', 'group');
+    row.setAttribute('aria-label', 'Alternativen');
+    row.innerHTML = options(active).map(item => `<button class="photo" data-id="${escapeHtml(item.id)}" aria-label="${escapeHtml(item.name)}">${picture(item)}</button>`).join('');
+    const mark = () => [...row.children].forEach(cell => {
+      const on = cell.dataset.id === selected[active];
+      cell.classList.toggle('on', on);
+      cell.setAttribute('aria-pressed', on);
+    });
+    const center = how => {
+      const cell = [...row.children].find(c => c.dataset.id === selected[active]);
+      if (cell) row.scrollTo({ left: cell.offsetLeft - (row.clientWidth - cell.offsetWidth) / 2, behavior: how });
+    };
+    const choose = id => {
+      if (id === selected[active]) return;
+      selected[active] = id;
+      tidy();   // dasselbe Shirt kann nicht zugleich drunter und drüber liegen
+      mark();
+      renderStage();
+    };
+    row.onclick = event => {
+      const cell = event.target.closest('.photo');
+      if (cell) { choose(cell.dataset.id); center(smooth()); }
+    };
+    let settle;
+    row.addEventListener('scroll', () => {
+      clearTimeout(settle);
+      settle = setTimeout(() => {
+        if (!row.isConnected || !row.clientWidth) return;   // inzwischen anderer Platz oder Screen
+        const middle = row.scrollLeft + row.clientWidth / 2;
+        const distance = cell => Math.abs(cell.offsetLeft + cell.offsetWidth / 2 - middle);
+        choose([...row.children].reduce((a, b) => (distance(b) < distance(a) ? b : a)).dataset.id);
+      }, 120);
+    }, { passive: true });
+    $('picker').replaceChildren(row);
+    mark();
+    center(behavior);
+  }
+
+  function renderCombine() { tidy(); renderStage(); renderTabs(); renderPicker(); }
+  function activate(key) { active = key; renderCombine(); }
+  function add(key) {
+    const top = items.find(item => item.id === selected.top);
+    added[key] = true;
+    // Lag bisher ein T-Shirt oben, rutscht es nach drunter
+    if (key === 'under' && top?.layer === 'under') {
+      selected.under = top.id;
+      selected.top = options('top').find(item => item.id !== top.id)?.id;
+      locked.delete('top');
+    }
+    activate(key);
+  }
+
   async function renderWeather() {
-    if (!weatherOn()) return;
+    if (!weatherOn()) return null;
     $('weather-text').textContent = 'Wetter wird geladen …';
     const weather = await getWeather();
     const box = $('weather-text');
-    if (!box) return;
+    if (!box) return weather;
     box.innerHTML = weather ? `<strong>${weather.title}</strong>${weather.hint}` : 'Wetter gerade nicht verfügbar';
+    return weather;
   }
 
   let occasion = OCCASIONS[0];
@@ -163,9 +218,8 @@ export function outfits(root) {
     }
     $('saved-grid').innerHTML = saved.map(outfit => {
       const parts = partsOf(outfit);
-      const cells = [0, 1, 2, 3].map(i => `<span class="photo">${parts[i] ? picture(parts[i]) : ''}</span>`).join('');
       return `<button class="saved tile" data-id="${escapeHtml(outfit.id)}">
-        <span class="collage">${cells}</span>
+        ${figure(parts)}
         <span class="caption"><span>${escapeHtml(outfit.name)}<small>${escapeHtml(outfit.occasion)}</small></span>${outfit.favorite ? `<span class="favorite">${icon('heart')}<span class="visually-hidden">Favorit</span></span>` : ''}</span>
       </button>`;
     }).join('');
@@ -216,19 +270,29 @@ export function outfits(root) {
     document.querySelector(`[name="view"][value="${name}"]`).checked = true;
     $('combine').hidden = name !== 'combine';
     $('saved').hidden = name !== 'saved';
-    if (name === 'combine' && slots.length > 1) renderSlots();
+    if (name === 'combine' && slots.length > 1) renderCombine();
   }
   document.querySelectorAll('[name="view"]').forEach(input => { input.onchange = () => show(input.value); });
 
   if (slots.length > 1) {
-    $('dice').onclick = () => eachRow((row, slot) => {
-      const others = optionsOf(slot).filter(o => o.id !== selected[slot.key]);
-      if (others.length) selected[slot.key] = others[Math.floor(Math.random() * others.length)].id;
-      mark(row, slot);
-      scrollToSelected(row, slot, smooth());
-    });
+    let weather = null;
+    renderWeather().then(now => { weather = now && !now.old ? now : null; });
+    $('stage').onclick = event => {
+      const piece = event.target.closest('.piece');
+      if (piece) activate(piece.dataset.key);
+    };
+    $('lock').onclick = () => {
+      if (!locked.delete(active)) locked.add(active);
+      renderStage();
+      renderTabs();
+    };
+    $('remove').onclick = () => { added[active] = false; active = 'top'; renderCombine(); };
+    $('dice').onclick = () => {
+      if (visibleSlots().every(slot => locked.has(slot.key))) { showToast('Alles ist festgehalten. Lass erst ein Teil los.'); return; }
+      ({ added, selected } = roll({ items, added, selected, locked, weather }));
+      renderCombine();
+    };
     $('save').onclick = () => { $('outfit-name').value = ''; renderOccasions(); openSheet($('sheet')); };
-    renderWeather();
   }
   renderSaved();
   show(view);

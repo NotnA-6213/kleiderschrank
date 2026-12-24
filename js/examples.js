@@ -43,7 +43,8 @@ export function createExamples() {
     id: `example-${id}`, name, occasion, favorite: false, example: true, itemIds: ids.map(i => `example-${i}`)
   });
   const items = [
-    item('hoodie', 'Oversize Hoodie', 'Oberteile', ['hoodie', '#2A47A8', '#1C3180'], 'Blau', 'L', 'Herbst', 45, 2),
+    item('hoodie', 'Oversize Hoodie', 'Oberteile', ['hoodie', '#2A47A8', '#1C3180'], 'Blau', 'L', 'Herbst', 45, 2, { layer: 'over' }),
+    item('basic', 'Basic T-Shirt', 'Oberteile', ['tee', '#FBFAF6', '#C9C5BA'], 'Weiß', 'M', 'Ganzjährig', 15, 4, { layer: 'under' }),
     item('trikot', 'Retro Trikot', 'Trikots', ['jersey', '#6B7A45', '#F4F3EF'], 'Grün', 'M', 'Sommer', 35, 90, { sell: true }),
     item('cargo', 'Cargo Hose', 'Hosen', ['pants', '#CDB891', '#9C8659'], 'Beige', 'M', 'Ganzjährig', 50, 5),
     item('jeans', 'Weite Jeans', 'Hosen', ['pants', '#5E7FB1', '#3D5A87'], 'Blau', 'M', 'Ganzjährig', 60, 9),
@@ -52,7 +53,7 @@ export function createExamples() {
     item('shirt', 'Vintage Shirt', 'Oberteile', ['tee', '#7A3B46', '#5A2832'], 'Rot', 'M', 'Sommer', 12, 60, { sold: { price: 20, date: daysAgo(20) } })
   ];
   const outfits = [
-    outfit('schule', 'Schultag', 'Alltag', ['hoodie', 'cargo', 'sneaker']),
+    outfit('schule', 'Schultag', 'Alltag', ['hoodie', 'basic', 'cargo', 'sneaker']),
     outfit('stadion', 'Stadion', 'Sport', ['jacke', 'trikot', 'jeans', 'sneaker'])
   ];
   // createdAt gibt die Reihenfolge vor, das erste Beispiel steht oben

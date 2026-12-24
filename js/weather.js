@@ -56,7 +56,7 @@ function present({ temp, code, day, at }) {
   const old = Date.now() - at > 1.5 * HOUR;
   const time = new Date(at).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
   const degrees = Math.round(temp) || 0;   // aus -0 wird 0
-  return { degrees, symbol: SYMBOLS[sky] || 'cloud', old, title: `${degrees} °C · ${sky}`, hint: old ? `Stand ${time} Uhr` : advice };
+  return { degrees, temp, jacket: temp < 14 || wet, symbol: SYMBOLS[sky] || 'cloud', old, title: `${degrees} °C · ${sky}`, hint: old ? `Stand ${time} Uhr` : advice };
 }
 
 // Aktuelles Wetter, ohne Netz der letzte Stand (höchstens 12 Stunden alt), sonst null

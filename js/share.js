@@ -1,11 +1,11 @@
 // Zeichnet ein gemerktes Outfit als Bild zum Teilen
 import { photoUrl } from './ui.js';
 import { isCutout } from './photo.js';
+import { layout } from './outfit.js';
 
-const WIDTH = 1080, HEIGHT = 1350, PAD = 60, GAP = 24;
+const WIDTH = 1080, HEIGHT = 1350, PAD = 60;
 
 export async function outfitImage(outfit, parts) {
-  const shown = parts.slice(0, 4);
   const canvas = document.createElement('canvas');
   canvas.width = WIDTH;
   canvas.height = HEIGHT;
@@ -20,32 +20,34 @@ export async function outfitImage(outfit, parts) {
   context.font = '500 38px Inter, system-ui, sans-serif';
   context.fillText(outfit.occasion, PAD, 215);
 
-  // Ein bis vier Teile füllen die Fläche unter der Überschrift
-  const columns = shown.length > 1 ? 2 : 1;
-  const rows = Math.ceil(shown.length / columns);
+  // Fläche unter der Überschrift, darauf liegen die Teile wie auf der Outfit-Seite
   const top = 265;
-  const cellHeight = (HEIGHT - top - PAD - (rows - 1) * GAP) / rows;
-  for (const [i, item] of shown.entries()) {
-    const wide = columns === 1 || (i === shown.length - 1 && shown.length % 2 === 1);
-    const cellWidth = wide ? WIDTH - 2 * PAD : (WIDTH - 2 * PAD - GAP) / 2;
-    const x = PAD + (i % columns) * (cellWidth + GAP);
-    const y = top + Math.floor(i / columns) * (cellHeight + GAP);
+  const area = { width: WIDTH - 2 * PAD, height: HEIGHT - top - PAD };
+  context.beginPath();
+  context.roundRect(PAD, top, area.width, area.height, 48);
+  context.fillStyle = '#E9E6DF';
+  context.fill();
+  for (const { item, x, y, w, h } of layout(parts)) {
+    if (!item.photo) continue;
+    const image = new Image();
+    image.src = photoUrl(item.photo);
+    await image.decode();
+    const boxWidth = area.width * w / 100, boxHeight = area.height * h / 100;
+    const scale = Math.min(boxWidth / image.naturalWidth, boxHeight / image.naturalHeight);
+    const width = image.naturalWidth * scale, height = image.naturalHeight * scale;
+    const left = PAD + area.width * x / 100 + (boxWidth - width) / 2;
+    const upper = top + area.height * y / 100 + (boxHeight - height) / 2;
     context.save();
-    context.beginPath();
-    context.roundRect(x, y, cellWidth, cellHeight, 48);
-    context.fillStyle = '#E9E6DF';
-    context.fill();
-    context.clip();
-    if (item.photo) {
-      const image = new Image();
-      image.src = photoUrl(item.photo);
-      await image.decode();
-      // Fotos füllen die Fläche, Ausschnitte und Beispiele bleiben ganz sichtbar
-      const cutout = isCutout(item.photo);
-      const scale = (cutout ? 0.92 : 1) * (cutout ? Math.min : Math.max)(cellWidth / image.naturalWidth, cellHeight / image.naturalHeight);
-      const width = image.naturalWidth * scale, height = image.naturalHeight * scale;
-      context.drawImage(image, x + (cellWidth - width) / 2, y + (cellHeight - height) / 2, width, height);
+    if (isCutout(item.photo)) {
+      context.shadowColor = 'rgba(0, 0, 0, 0.25)';
+      context.shadowBlur = 18;
+      context.shadowOffsetY = 8;
+    } else {
+      context.beginPath();
+      context.roundRect(left, upper, width, height, 28);
+      context.clip();
     }
+    context.drawImage(image, left, upper, width, height);
     context.restore();
   }
   const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.88));
