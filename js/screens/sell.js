@@ -1,5 +1,5 @@
 // Verkaufen: Übersicht, Anzeige für ein Teil und Bilanz
-import { CONDITIONS, getItem, getItems, getSold, removeItem, saveItems, today, updateItem } from '../store.js';
+import { CONDITIONS, getItem, getItems, getSold, getVinted, removeItem, saveItems, saveVinted, today, updateItem } from '../store.js';
 import { $, ago, attempt, chip, countText, daysSince, escapeHtml, euro, fill, icon, openSheet, parseEuro, picture, resultBadge, showToast, signedEuro } from '../ui.js';
 import { back, go, refresh } from '../router.js';
 
@@ -8,6 +8,13 @@ const asking = item => item.asking ?? (item.price === null ? null : Math.max(1, 
 const sum = (list, value) => list.reduce((total, item) => total + value(item), 0);
 const head = title => `<header class="closet-head"><h1>${title}<span class="sell">.</span></h1>
   <a class="round" href="#/einstellungen" aria-label="Einstellungen">${icon('settings')}</a></header>`;
+
+// Ist die Vinted-App installiert, kann das iPhone sie über diesen Link direkt öffnen, sonst kommt die Webseite.
+// Ob sie installiert ist, darf eine Web-App nicht wissen, deshalb gibt es den App Store als eigenen Link.
+const vintedLinks = `<div class="vinted-links">
+  <a class="pill secondary" href="https://www.vinted.de/" target="_blank" rel="noopener">${icon('tag')}Vinted öffnen</a>
+  <a class="text-button" href="https://apps.apple.com/de/app/id632064380" target="_blank" rel="noopener">Noch keine App? Im App Store laden</a>
+</div>`;
 
 // ---------- Übersicht ----------
 
@@ -31,7 +38,8 @@ export function sell(root) {
     <h2 class="section-title">Zum Verkauf</h2>
     <div class="panel">${forSale.map(item => row(item,
       item.price === null ? 'Ohne Kaufpreis' : `Gekauft für ${euro(item.price)}`,
-      asking(item) === null ? '<small>Preis offen</small>' : `<b>${euro(asking(item))}</b>`)).join('')}</div>` : `
+      asking(item) === null ? '<small>Preis offen</small>' : `<b>${euro(asking(item))}</b>`)).join('')}</div>
+    ${vintedLinks}` : `
     <div class="empty">
       <h2>Nichts zu verkaufen</h2>
       <p>Öffne ein Teil im Schrank und tippe auf „Verkaufen“.</p>
@@ -80,10 +88,11 @@ export function listing(root, id) {
     <section>
       <h3>So geht’s weiter</h3>
       <ol class="steps numbered" style="margin-top: 0">
-        <li>„Alles kopieren“ und Verkaufs-App öffnen</li>
+        <li>„Alles kopieren“ und Vinted öffnen</li>
         <li>Fotos auswählen, Titel und Text einfügen</li>
         <li>Nach dem Verkauf hier den Preis eintragen</li>
       </ol>
+      ${vintedLinks}
     </section>
     <button class="text-button" id="keep">Doch behalten</button>
   </div>
@@ -173,6 +182,7 @@ export function balance(root) {
   const known = sold.filter(item => item.price !== null);
   const earned = sum(known, item => item.sold.price);
   const spent = sum(known, item => item.price);
+  const vinted = getVinted();
   const skipped = sold.length - known.length;
   const month = day => new Date(day + 'T12:00').toLocaleDateString('de-DE', { month: 'long', year: 'numeric' });
 
@@ -191,6 +201,9 @@ export function balance(root) {
       <div><dt>Im Schrank</dt><dd>${countText(items.length, 'Teil', 'Teile')}</dd></div>
       <div><dt>Kaufwert</dt><dd>${items.some(item => item.price !== null) ? euro(sum(items, item => item.price ?? 0)) : '–'}</dd></div>
     </dl>
+    <div class="panel vinted"><button class="row" id="vinted" aria-haspopup="dialog">
+      <span>Vinted-Guthaben<small>${vinted ? `Stand: ${ago(vinted.date)}` : 'Von Hand eintragen'}</small></span>
+      ${vinted ? `<b>${euro(vinted.amount)}</b>` : ''}${icon(vinted ? 'edit' : 'plus')}</button></div>
     ${sold.length ? `<h2 class="section-title">Verkauft</h2>
     <div class="panel" id="sold-list">${sold.map(item => `<button class="list-row" data-id="${escapeHtml(item.id)}">
       <span class="photo">${picture(item)}</span>
@@ -198,7 +211,38 @@ export function balance(root) {
       ${item.price === null ? '' : resultBadge(item.sold.price - item.price)}</button>`).join('')}</div>` : `
     <div class="empty"><h2>Noch nichts verkauft</h2><p>Verkaufte Teile und dein Gewinn erscheinen hier.</p></div>`}
   </div>
-  <dialog class="sheet" id="sheet" aria-labelledby="sheet-title"></dialog>`;
+  <dialog class="sheet" id="sheet" aria-labelledby="sheet-title"></dialog>
+  <dialog class="sheet" id="vinted-sheet" aria-labelledby="vinted-title">
+    <form id="vinted-form">
+      <div class="grip"></div>
+      <h2 id="vinted-title">Vinted-Guthaben</h2>
+      <p class="muted">Schau in Vinted nach und trag den Betrag hier ein. Er zählt nicht zum Gewinn.</p>
+      <label class="field" style="margin-top: 18px">Guthaben in Euro<input id="vinted-amount" inputmode="decimal" autocomplete="off"></label>
+      <p class="error" id="vinted-error" role="alert"></p>
+      <div class="actions">
+        <button type="button" class="pill secondary" id="vinted-cancel">Abbrechen</button>
+        <button class="pill primary">Speichern</button>
+      </div>
+    </form>
+  </dialog>`;
+
+  $('vinted').onclick = () => {
+    $('vinted-amount').value = vinted ? euro(vinted.amount).replace(/[^\d,]/g, '') : '';
+    $('vinted-error').textContent = '';
+    openSheet($('vinted-sheet'));
+  };
+  $('vinted-cancel').onclick = () => $('vinted-sheet').close();
+  $('vinted-form').onsubmit = async event => {
+    event.preventDefault();
+    const text = $('vinted-amount').value.trim();
+    const value = parseEuro(text);
+    // Leeres Feld entfernt den Eintrag
+    if (text && value === null) { $('vinted-error').textContent = 'Bitte eine Zahl eintragen, zum Beispiel 12,50.'; return; }
+    $('vinted-sheet').close();
+    if (!await attempt(saveVinted(value))) return;
+    refresh();
+    showToast(value === null ? 'Guthaben entfernt' : 'Guthaben gespeichert');
+  };
 
   if (!sold.length) return;
   $('sold-list').onclick = event => {

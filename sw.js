@@ -1,6 +1,6 @@
 // Legt die App fest auf dem Handy ab, damit sie ohne Internet startet.
 // WICHTIG: Nach jeder Änderung an der App die VERSION erhöhen, sonst bekommen Handys sie nicht.
-const VERSION = 3;
+const VERSION = 4;
 const CACHE = `schrank-v${VERSION}`;
 const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Inter:wght@400;500;600;700&display=swap';
 const FILES = [

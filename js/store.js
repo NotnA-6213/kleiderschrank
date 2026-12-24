@@ -15,6 +15,7 @@ export const COLORS = {
 
 let items = [];
 let outfits = [];
+let vinted = null;   // von Hand eingetragenes Guthaben: { amount, date }
 
 export const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 // Heutiges Datum als 2026-12-24
@@ -87,6 +88,7 @@ export const getItems = () => items.filter(item => !item.sold);
 export const getSold = () => items.filter(item => item.sold).sort((a, b) => b.sold.date.localeCompare(a.sold.date));
 export const getItem = id => items.find(item => item.id === id && !item.sold);
 export const getOutfits = () => outfits;
+export const getVinted = () => vinted;
 export const partsOf = outfit => outfit.itemIds.map(getItem).filter(Boolean);
 export const hasExamples = () => [...items, ...outfits].some(entry => entry.example);
 export const photoBytes = () => items.reduce((sum, item) => sum + (item.photo?.size || 0), 0);
@@ -95,10 +97,11 @@ const byNewest = (a, b) => b.createdAt - a.createdAt;
 const outfitOrder = (a, b) => b.favorite - a.favorite || byNewest(a, b);
 
 async function load() {
-  const [itemRequest, outfitRequest] = await transact('readonly', tx =>
-    [tx.objectStore('items').getAll(), tx.objectStore('outfits').getAll()]);
+  const [itemRequest, outfitRequest, vintedRequest] = await transact('readonly', tx =>
+    [tx.objectStore('items').getAll(), tx.objectStore('outfits').getAll(), tx.objectStore('meta').get('vinted')]);
   items = itemRequest.result.map(unpackItem).sort(byNewest);
   outfits = outfitRequest.result.sort(outfitOrder);
+  vinted = vintedRequest.result ?? null;
 }
 
 // ---------- Schreiben (Arbeitsspeicher ändert sich erst nach Erfolg) ----------
@@ -122,6 +125,13 @@ export async function saveOutfit(outfit) {
 export async function removeOutfit(id) {
   await write(tx => { tx.objectStore('outfits').delete(id); });
   outfits = outfits.filter(o => o.id !== id);
+}
+
+// Guthaben bei Vinted merken, null löscht den Eintrag
+export async function saveVinted(value) {
+  const entry = value === null ? null : { amount: value, date: today() };
+  await write(tx => { tx.objectStore('meta').put(entry, 'vinted'); });
+  vinted = entry;
 }
 
 // ---------- Beispiele ----------
@@ -187,6 +197,7 @@ async function cleanItem(raw) {
     sold: raw.sold && date(raw.sold.date) ? { price: amount(raw.sold.price) ?? 0, date: raw.sold.date } : null
   };
 }
+const cleanVinted = raw => (amount(raw?.amount) !== null && date(raw.date) ? { amount: raw.amount, date: raw.date } : null);
 const cleanOutfit = raw => ({
   id: text(raw.id, 60) || newId(),
   name: text(raw.name, 30) || 'Outfit',
@@ -246,7 +257,7 @@ const blobToDataUrl = blob => new Promise((resolve, reject) => {
 export async function createBackup() {
   const rows = [];
   for (const item of items) rows.push(JSON.stringify({ ...item, photo: item.photo && await blobToDataUrl(item.photo) }));
-  const json = `{"app":"kleiderschrank","version":1,"createdAt":"${today()}","outfits":${JSON.stringify(outfits)},"items":[${rows.join(',\n')}]}`;
+  const json = `{"app":"kleiderschrank","version":1,"createdAt":"${today()}","vinted":${JSON.stringify(vinted)},"outfits":${JSON.stringify(outfits)},"items":[${rows.join(',\n')}]}`;
   return new File([json], `kleiderschrank-${today()}.json`, { type: 'application/json' });
 }
 
@@ -256,7 +267,7 @@ export async function readBackup(file) {
   if (data?.app !== 'kleiderschrank' || data.version !== 1 || !Array.isArray(data.items) || !Array.isArray(data.outfits)) {
     throw new Error('Keine Kleiderschrank-Sicherung');
   }
-  return { createdAt: date(data.createdAt), items: await Promise.all(data.items.map(cleanItem)), outfits: data.outfits.map(cleanOutfit) };
+  return { createdAt: date(data.createdAt), vinted: cleanVinted(data.vinted), items: await Promise.all(data.items.map(cleanItem)), outfits: data.outfits.map(cleanOutfit) };
 }
 
 // Ersetzt alles in einem Schritt: klappt etwas nicht, bleibt der alte Stand
@@ -266,6 +277,8 @@ export async function restoreBackup(backup) {
     tx.objectStore('items').clear();
     tx.objectStore('outfits').clear();
     putAll(tx, rows);
+    // Ältere Sicherungen kennen das Guthaben nicht, dann bleibt das jetzige
+    if (backup.vinted) tx.objectStore('meta').put(backup.vinted, 'vinted');
   });
   await load();
 }

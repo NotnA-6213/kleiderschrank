@@ -458,3 +458,14 @@ button.list-row { width: 100%; text-align: left; }
 .failure { padding: calc(80px + var(--safe-top)) 24px; text-align: center; }
 .failure p { margin: 12px 0 20px; color: var(--mute); }
 .failure .pill { margin: 0 auto; }
+
+.head-actions { flex: none; display: flex; align-items: center; gap: 8px; }
+.weather-chip { min-height: 48px; padding: 0 4px; display: flex; align-items: center; gap: 6px; font-weight: 600; }
+.vinted-links { margin-top: 14px; display: grid; justify-items: center; }
+.vinted-links .pill { width: 100%; }
+.vinted-links .text-button { font-size: 13px; }
+.panel.vinted { margin-top: 10px; }
+.vinted b { font: 800 20px var(--display); }
+.vinted .icon { width: 18px; height: 18px; color: var(--mute); }
+/* Schmale iPhones: nur die Gradzahl, damit das Datum in eine Zeile passt */
+@media (max-width: 350px) { .weather-chip .icon { display: none; } }

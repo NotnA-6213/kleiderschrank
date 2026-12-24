@@ -1,5 +1,6 @@
 // Schrank: alle Teile mit Suche, Kategorien und Filtern
 import { COLORS, SEASONS, getItems, hasExamples } from '../store.js';
+import { getWeather } from '../weather.js';
 import { $, chip, countText, escapeHtml, fill, icon, openSheet, picture, swatch } from '../ui.js';
 
 const EMPTY = () => ({ category: 'Alle', query: '', color: [], season: [], sell: [] });
@@ -35,7 +36,10 @@ export function closet(root) {
         <p>${new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
         <h1>Schrank<span class="sell">.</span></h1>
       </div>
-      <a class="round" href="#/einstellungen" aria-label="Einstellungen">${icon('settings')}</a>
+      <div class="head-actions">
+        <a class="weather-chip" id="weather-chip" href="#/outfits" hidden></a>
+        <a class="round" href="#/einstellungen" aria-label="Einstellungen">${icon('settings')}</a>
+      </div>
     </header>
     <aside class="install" id="install" ${showInstall ? '' : 'hidden'}>
       <a href="#/anleitung">${icon('addScreen')}<span><strong>Erst zum Home-Bildschirm</strong>Dann Kleidung einlesen. So geht’s</span></a>
@@ -77,6 +81,15 @@ export function closet(root) {
       <button class="pill primary" id="apply"></button>
     </div>
   </dialog>`;
+
+  // Nur zeigen, wenn das Wetter eingeschaltet und aktuell ist
+  const weatherChip = $('weather-chip');
+  getWeather().then(weather => {
+    if (!weather || weather.old) return;
+    weatherChip.innerHTML = `${icon(weather.symbol)}${weather.degrees}°`;
+    weatherChip.setAttribute('aria-label', `Wetter: ${weather.title}. Zu den Outfits`);
+    weatherChip.hidden = false;
+  });
 
   $('install-close').onclick = () => { installClosed = true; $('install').hidden = true; };
   $('examples-close').onclick = () => { examplesClosed = true; $('examples').hidden = true; };

@@ -11,6 +11,8 @@ Ausnahmen, die ins Internet gehen: Die Schriften kommen von Google. Wer das Wett
 
 Beim ersten Start liegen ein paar Beispiele im Schrank. Unter Einstellungen → „Alle Beispiele löschen“ verschwinden sie auf einmal, eigene Teile bleiben. Dort lassen sie sich auch wieder laden.
 
+Das Vinted-Guthaben auf der Bilanz-Seite trägt man von Hand ein. „Vinted öffnen“ ist ein normaler Link, die App überträgt dabei keine Daten an Vinted.
+
 ## Entwickeln
 Ohne Bibliotheken und ohne Build. `index.html` mit Live Server öffnen (per Doppelklick geht es nicht, weil die App JavaScript-Module nutzt).
 

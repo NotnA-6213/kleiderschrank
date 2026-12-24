@@ -10,6 +10,10 @@
 - [ ] Schriften lokal ins Projekt legen statt von Google laden
 - [ ] Hintergrund der Fotos freistellen
 - [ ] An die Sicherung erinnern, wenn die letzte lange her ist
+- [x] Vinted-Guthaben auf der Bilanz-Seite von Hand eintragen, auch in der Sicherung
+- [x] Wetter auch auf der Startseite (Schrank), Tipp darauf öffnet Outfits
+- [x] „Vinted öffnen“ und App-Store-Link auf der Anzeige-Seite und bei Verkaufen
+- [ ] Auf dem iPhone testen, ob „Vinted öffnen“ aus der App mit Symbol die Vinted-App startet
 
 # Backlog der alten Oberfläche (durch die neue App ersetzt)
 

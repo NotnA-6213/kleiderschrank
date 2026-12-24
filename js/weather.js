@@ -37,8 +37,10 @@ export async function useCity(name) {
   return hit.name;
 }
 
-function describe(code) {
-  if (code === 0) return 'Sonnig';
+const SYMBOLS = { Sonnig: 'light', Klar: 'moon', Regen: 'rain', Schnee: 'snow', Gewitter: 'storm' };   // sonst Wolke
+
+function describe(code, day) {
+  if (code === 0) return day === 0 ? 'Klar' : 'Sonnig';   // nachts scheint keine Sonne
   if (code <= 2) return 'Leicht bewölkt';
   if (code === 3) return 'Bewölkt';
   if (code <= 48) return 'Nebel';
@@ -47,13 +49,14 @@ function describe(code) {
   return 'Regen';
 }
 
-function present({ temp, code, at }) {
-  const sky = describe(code);
+function present({ temp, code, day, at }) {
+  const sky = describe(code, day);
   const wet = ['Regen', 'Schnee', 'Gewitter'].includes(sky);
   const advice = temp < 14 || wet ? 'Heute lieber mit Jacke' : temp >= 22 ? 'Heute reicht was Leichtes' : 'Heute geht es ohne Jacke';
   const old = Date.now() - at > 1.5 * HOUR;
   const time = new Date(at).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
-  return { title: `${Math.round(temp)} °C · ${sky}`, hint: old ? `Stand ${time} Uhr` : advice };
+  const degrees = Math.round(temp) || 0;   // aus -0 wird 0
+  return { degrees, symbol: SYMBOLS[sky] || 'cloud', old, title: `${degrees} °C · ${sky}`, hint: old ? `Stand ${time} Uhr` : advice };
 }
 
 // Aktuelles Wetter, ohne Netz der letzte Stand (höchstens 12 Stunden alt), sonst null
@@ -67,8 +70,8 @@ export async function getWeather() {
     if (place.mode === 'auto' && Date.now() - place.at > 6 * HOUR) {
       try { await useLocation(); place = getPlace(); } catch (e) { /* alter Standort bleibt */ }
     }
-    const { current } = await load(`https://api.open-meteo.com/v1/forecast?latitude=${place.lat}&longitude=${place.lon}&current=temperature_2m,weather_code`);
-    const now = { temp: current.temperature_2m, code: current.weather_code, at: Date.now() };
+    const { current } = await load(`https://api.open-meteo.com/v1/forecast?latitude=${place.lat}&longitude=${place.lon}&current=temperature_2m,weather_code,is_day`);
+    const now = { temp: current.temperature_2m, code: current.weather_code, day: current.is_day, at: Date.now() };
     remember('weather', now);
     return present(now);
   } catch (e) {
