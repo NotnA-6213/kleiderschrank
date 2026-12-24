@@ -32,7 +32,7 @@ Ohne Bibliotheken und ohne Build. `index.html` mit Live Server öffnen (per Dopp
 | `css/style.css` | Aussehen |
 | `sw.js` | legt die App für den Offline-Start auf dem Handy ab |
 
-**Vor jedem Push nach Änderungen an der App:** in `sw.js` die `VERSION` um 1 erhöhen, sonst sehen Handys weiter die alte Version. Neue Dateien dort auch in `FILES` eintragen.
+**Vor jedem Push nach Änderungen an der App:** in `sw.js` die `VERSION` um 1 erhöhen, sonst sehen Handys weiter die alte Version. Neue Dateien dort auch in `FILES` eintragen. Welche Version auf einem Handy läuft, steht in der App unter Einstellungen → „Über die App“; daneben gibt es „Nach Update suchen“.
 
 Auf `localhost` ist der Offline-Betrieb aus, damit Änderungen sofort sichtbar sind. Mit `?offline` in der Adresse lässt er sich testen.
 

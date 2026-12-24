@@ -9,6 +9,7 @@ import { outfits } from './screens/outfits.js';
 import { balance, listing, sell } from './screens/sell.js';
 import { settings } from './screens/settings.js';
 import { guide } from './screens/guide.js';
+import { startUpdates } from './update.js';
 
 register({
   schrank: closet, teil: detail, neu: root => edit(root), bearbeiten: edit, outfits,
@@ -28,21 +29,4 @@ try {
     <button class="pill primary" onclick="location.reload()">Neu laden</button></div>`;
 }
 
-// ---------- Offline-Betrieb und Updates ----------
-
-// Beim Entwickeln auf dem eigenen PC aus, damit Änderungen sofort sichtbar sind (?offline zum Testen)
-const local = ['localhost', '127.0.0.1'].includes(location.hostname) && !location.search.includes('offline');
-if ('serviceWorker' in navigator && !local) {
-  let updating = false;
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (updating) location.reload(); });
-  const offer = worker => showToast('Neue Version ist da', 'Aktualisieren', () => { updating = true; worker.postMessage('activate'); });
-  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(registration => {
-    if (registration.waiting && navigator.serviceWorker.controller) offer(registration.waiting);
-    registration.addEventListener('updatefound', () => {
-      const worker = registration.installing;
-      worker.addEventListener('statechange', () => {
-        if (worker.state === 'installed' && navigator.serviceWorker.controller) offer(worker);
-      });
-    });
-  }).catch(error => console.error('Offline-Betrieb nicht möglich:', error));
-}
+startUpdates();

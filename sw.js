@@ -1,11 +1,11 @@
 // Legt die App fest auf dem Handy ab, damit sie ohne Internet startet.
 // WICHTIG: Nach jeder Änderung an der App die VERSION erhöhen, sonst bekommen Handys sie nicht.
-const VERSION = 7;
+const VERSION = 8;
 const CACHE = `schrank-v${VERSION}`;
 const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Inter:wght@400;500;600;700&display=swap';
 const FILES = [
   './', 'manifest.webmanifest', 'css/style.css', 'icons/icon-180.png', 'icons/icon-512.png',
-  'js/app.js', 'js/examples.js', 'js/photo.js', 'js/reminder.js', 'js/router.js', 'js/share.js', 'js/store.js', 'js/ui.js', 'js/weather.js',
+  'js/app.js', 'js/examples.js', 'js/photo.js', 'js/reminder.js', 'js/router.js', 'js/share.js', 'js/store.js', 'js/ui.js', 'js/update.js', 'js/weather.js',
   'js/screens/closet.js', 'js/screens/detail.js', 'js/screens/edit.js', 'js/screens/guide.js',
   'js/screens/outfits.js', 'js/screens/sell.js', 'js/screens/settings.js'
 ];
@@ -29,7 +29,10 @@ self.addEventListener('activate', event => event.waitUntil((async () => {
   await self.clients.claim();
 })()));
 
-self.addEventListener('message', event => { if (event.data === 'activate') self.skipWaiting(); });
+self.addEventListener('message', event => {
+  if (event.data === 'activate') self.skipWaiting();
+  if (event.data === 'version') event.ports[0].postMessage(VERSION);   // für die Anzeige in den Einstellungen
+});
 
 self.addEventListener('fetch', event => {
   const { request } = event;

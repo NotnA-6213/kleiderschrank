@@ -3,6 +3,7 @@ import { addExamples, createBackup, getItems, getOutfits, getSold, hasExamples, 
 import { $, ago, applyTheme, attempt, countText, escapeHtml, handOver, icon, openSheet, recall, remember, showToast } from '../ui.js';
 import { markBackup } from '../reminder.js';
 import { back, refresh } from '../router.js';
+import { readyUpdate, runningVersion, searchUpdate } from '../update.js';
 import { getPlace, useCity, useLocation, weatherOff } from '../weather.js';
 
 const contents = (items, outfits) => `${countText(items, 'Teil', 'Teile')} und ${countText(outfits, 'Outfit', 'Outfits')}`;
@@ -55,6 +56,8 @@ export function settings(root) {
     <div class="panel">
       <a class="row" href="#/anleitung">${icon('help')}<span>So geht’s</span>${icon('next')}</a>
       <div class="row">${icon('phone')}<span>Speicher</span><span class="value">${countText(count, 'Teil', 'Teile')} · ${megabytes} MB</span></div>
+      <div class="row">${icon('check')}<span>Version</span><span class="value" id="version">…</span></div>
+      <button class="row" id="update">${icon('save')}<span><span id="update-label">Nach Update suchen</span><small id="update-status" role="status">Holt die neueste Version aus dem Internet</small></span></button>
     </div>
   </div>
   <dialog class="sheet" id="restore-sheet" aria-labelledby="restore-title">
@@ -98,6 +101,29 @@ export function settings(root) {
     };
   };
   $('restore-cancel').onclick = () => $('restore-sheet').close();
+
+  // ---------- Version und Update ----------
+
+  const [version, button, label, status] = ['version', 'update', 'update-label', 'update-status'].map($);
+  let install = null;
+  const showReady = ready => {
+    install = ready;
+    if (!ready) return;
+    label.textContent = 'Jetzt aktualisieren';
+    status.textContent = 'Neue Version ist da. Die App lädt kurz neu.';
+  };
+  runningVersion().then(number => { version.textContent = number ?? 'unbekannt'; }).catch(console.error);
+  readyUpdate().then(showReady).catch(console.error);
+  button.onclick = async () => {
+    if (install) { install(); return; }
+    button.disabled = true;
+    status.textContent = 'Suche läuft …';
+    try {
+      showReady(await searchUpdate());
+      if (!install) status.textContent = 'Du hast die neueste Version';
+    } catch (e) { console.error(e); status.textContent = 'Suche hat nicht geklappt. Bist du online?'; }
+    button.disabled = false;
+  };
 
   // ---------- Beispiele ----------
 
