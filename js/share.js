@@ -39,7 +39,9 @@ export async function outfitImage(outfit, parts) {
       const image = new Image();
       image.src = photoUrl(item.photo);
       await image.decode();
-      const scale = Math.max(cellWidth / image.naturalWidth, cellHeight / image.naturalHeight);
+      // Fotos füllen die Fläche, gezeichnete Beispiele bleiben ganz sichtbar
+      const fit = item.photo.type === 'image/svg+xml' ? Math.min : Math.max;
+      const scale = fit(cellWidth / image.naturalWidth, cellHeight / image.naturalHeight);
       const width = image.naturalWidth * scale, height = image.naturalHeight * scale;
       context.drawImage(image, x + (cellWidth - width) / 2, y + (cellHeight - height) / 2, width, height);
     }

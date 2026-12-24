@@ -1,11 +1,12 @@
 // Schrank: alle Teile mit Suche, Kategorien und Filtern
-import { COLORS, SEASONS, getItems } from '../store.js';
+import { COLORS, SEASONS, getItems, hasExamples } from '../store.js';
 import { $, chip, countText, escapeHtml, fill, icon, openSheet, picture, swatch } from '../ui.js';
 
 const EMPTY = () => ({ category: 'Alle', query: '', color: [], season: [], sell: [] });
 let state = EMPTY();
 let lastId = null;            // zuletzt angetipptes Teil, dessen Foto in die Detailseite wächst
 let installClosed = false;
+let examplesClosed = false;
 
 export const resetFilters = () => { state = EMPTY(); };
 const sellLabel = item => (item.sell ? 'Zu verkaufen' : 'Behalten');
@@ -27,6 +28,7 @@ function needsInstall() {
 
 export function closet(root) {
   const items = getItems();
+  const showInstall = needsInstall() && !installClosed;
   root.innerHTML = `<div class="closet">
     <header class="closet-head">
       <div>
@@ -35,9 +37,13 @@ export function closet(root) {
       </div>
       <a class="round" href="#/einstellungen" aria-label="Einstellungen">${icon('settings')}</a>
     </header>
-    <aside class="install" id="install" ${needsInstall() && !installClosed ? '' : 'hidden'}>
+    <aside class="install" id="install" ${showInstall ? '' : 'hidden'}>
       <a href="#/anleitung">${icon('addScreen')}<span><strong>Erst zum Home-Bildschirm</strong>Dann Kleidung einlesen. So geht’s</span></a>
       <button id="install-close" aria-label="Hinweis schließen">${icon('close')}</button>
+    </aside>
+    <aside class="install" id="examples" ${hasExamples() && !showInstall && !examplesClosed ? '' : 'hidden'}>
+      <a href="#/einstellungen">${icon('hanger')}<span><strong>Beispiele zum Ausprobieren</strong>Alle löschen in den Einstellungen</span></a>
+      <button id="examples-close" aria-label="Hinweis schließen">${icon('close')}</button>
     </aside>
     ${items.length ? `
     <div class="search">
@@ -73,6 +79,7 @@ export function closet(root) {
   </dialog>`;
 
   $('install-close').onclick = () => { installClosed = true; $('install').hidden = true; };
+  $('examples-close').onclick = () => { examplesClosed = true; $('examples').hidden = true; };
   if (!items.length) return;
   // Kategorie kann nach dem Löschen oder Verkaufen leer sein
   if (!items.some(item => item.category === state.category)) state.category = 'Alle';

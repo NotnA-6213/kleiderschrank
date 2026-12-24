@@ -30,6 +30,7 @@ export function guide(root) {
         <li>${icon('light')}Bei Tageslicht glatt hinlegen</li>
         <li>${icon('camera')}Von oben auf ruhigem Hintergrund knipsen</li>
         <li>${icon('plus')}Oder vorhandene Fotos auswählen</li>
+        <li>${icon('trash')}Die Beispiele löschst du alle auf einmal in den Einstellungen</li>
       </ol>
     </section>
 

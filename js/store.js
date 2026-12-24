@@ -1,6 +1,8 @@
 // Speicher: Teile und Outfits liegen in IndexedDB, also nur auf diesem Gerät.
 // Zum schnellen Anzeigen hält die App alles zusätzlich im Arbeitsspeicher.
 
+import { createExamples } from './examples.js';
+
 export const CATEGORIES = ['Oberteile', 'Trikots', 'Hosen', 'Schuhe', 'Jacken', 'Extras'];
 export const SEASONS = ['Frühling', 'Sommer', 'Herbst', 'Winter', 'Ganzjährig'];
 export const CONDITIONS = ['Neu', 'Sehr gut', 'Gut', 'Getragen'];
@@ -69,6 +71,7 @@ export const getSold = () => items.filter(item => item.sold).sort((a, b) => b.so
 export const getItem = id => items.find(item => item.id === id && !item.sold);
 export const getOutfits = () => outfits;
 export const partsOf = outfit => outfit.itemIds.map(getItem).filter(Boolean);
+export const hasExamples = () => [...items, ...outfits].some(entry => entry.example);
 export const photoBytes = () => items.reduce((sum, item) => sum + (item.photo?.size || 0), 0);
 
 const byNewest = (a, b) => b.createdAt - a.createdAt;
@@ -103,6 +106,36 @@ export async function removeOutfit(id) {
   outfits = outfits.filter(o => o.id !== id);
 }
 
+// ---------- Beispiele ----------
+
+const putAll = (tx, entries) => {
+  entries.items.forEach(item => tx.objectStore('items').put(item));
+  entries.outfits.forEach(outfit => tx.objectStore('outfits').put(outfit));
+};
+// Auch zum Wiederherstellen nach „Rückgängig“
+export async function addExamples(examples = createExamples()) {
+  await write(tx => putAll(tx, examples));
+  await load();
+}
+// Löscht alle Beispiele in einem Schritt und gibt sie für „Rückgängig“ zurück. Eigenes bleibt.
+export async function removeExamples() {
+  const examples = { items: items.filter(item => item.example), outfits: outfits.filter(outfit => outfit.example) };
+  await write(tx => {
+    examples.items.forEach(item => tx.objectStore('items').delete(item.id));
+    examples.outfits.forEach(outfit => tx.objectStore('outfits').delete(outfit.id));
+  });
+  await load();
+  return examples;
+}
+// Nur beim allerersten Start und nur, wenn noch nichts Eigenes da ist
+async function addExamplesOnce() {
+  const [flag] = await transact('readonly', tx => [tx.objectStore('meta').get('examples')]);
+  if (flag.result) return;
+  const examples = items.length || outfits.length ? { items: [], outfits: [] } : createExamples();
+  await write(tx => { putAll(tx, examples); tx.objectStore('meta').put(true, 'examples'); });
+  await load();
+}
+
 // ---------- Fremde Daten prüfen (Sicherungsdatei, alte App) ----------
 
 const text = (value, max) => (value == null ? '' : String(value).trim().slice(0, max));
@@ -126,6 +159,7 @@ async function cleanItem(raw) {
     price: amount(raw.price),
     photo: await dataUrlToBlob(raw.photo),
     sell: raw.sell === true,
+    example: raw.example === true,
     condition: oneOf(CONDITIONS, raw.condition, null),
     asking: amount(raw.asking),
     lastWorn: date(raw.lastWorn),
@@ -138,6 +172,7 @@ const cleanOutfit = raw => ({
   name: text(raw.name, 30) || 'Outfit',
   occasion: text(raw.occasion, 20) || 'Alltag',
   favorite: raw.favorite === true,
+  example: raw.example === true,
   createdAt: amount(raw.createdAt) ?? Date.now(),
   itemIds: Array.isArray(raw.itemIds) ? raw.itemIds.map(String) : []
 });
@@ -175,6 +210,7 @@ export async function init() {
   let migrated = 0;
   try { migrated = await migrateOldApp(); } catch (e) { console.error('Übernahme aus der alten App fehlgeschlagen:', e); }
   await load();
+  try { await addExamplesOnce(); } catch (e) { console.error('Beispiele konnten nicht angelegt werden:', e); }
   return migrated;
 }
 
@@ -208,8 +244,7 @@ export async function restoreBackup(backup) {
   await write(tx => {
     tx.objectStore('items').clear();
     tx.objectStore('outfits').clear();
-    backup.items.forEach(item => tx.objectStore('items').put(item));
-    backup.outfits.forEach(outfit => tx.objectStore('outfits').put(outfit));
+    putAll(tx, backup);
   });
   await load();
 }

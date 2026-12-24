@@ -19,7 +19,7 @@ export function detail(root, id) {
   <div class="detail">
     <div class="photo" style="view-transition-name: piece">${picture(item)}${item.sell ? '<span class="badge">Verkaufen</span>' : ''}</div>
     <div class="title">
-      <div><h2>${escapeHtml(item.name)}</h2><p>${wornText(item)}</p></div>
+      <div><h2>${escapeHtml(item.name)}</h2><p>${item.example ? 'Beispiel · ' : ''}${wornText(item)}</p></div>
       <span class="price${item.price === null ? ' none' : ''}">${item.price === null ? '–' : euro(item.price)}<small>Kaufpreis</small></span>
     </div>
     <dl class="facts">${facts.map(([label, value]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')}</dl>

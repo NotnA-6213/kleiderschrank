@@ -1,5 +1,5 @@
 // Einstellungen: Sicherung, Darstellung, Wetter, Hilfe
-import { createBackup, getItems, getOutfits, getSold, photoBytes, readBackup, restoreBackup, today } from '../store.js';
+import { addExamples, createBackup, getItems, getOutfits, getSold, hasExamples, photoBytes, readBackup, removeExamples, restoreBackup, today } from '../store.js';
 import { $, ago, applyTheme, attempt, countText, escapeHtml, handOver, icon, openSheet, recall, remember, showToast } from '../ui.js';
 import { back, refresh } from '../router.js';
 import { getPlace, useCity, useLocation, weatherOff } from '../weather.js';
@@ -26,6 +26,13 @@ export function settings(root) {
       <button class="pill primary" id="backup" ${count ? '' : 'disabled'}>Sicherung erstellen</button>
       <label class="pill secondary">Sicherung laden<input class="visually-hidden" type="file" id="restore-file" accept=".json,application/json"></label>
     </section>
+
+    <h2>Beispiele</h2>
+    <div class="panel">
+      ${hasExamples()
+        ? `<button class="row" id="examples-remove">${icon('trash')}<span>Alle Beispiele löschen<small>Deine eigenen Teile und Outfits bleiben</small></span></button>`
+        : `<button class="row" id="examples-add">${icon('hanger')}<span>Beispiele laden<small>Ein paar Teile und Outfits zum Ausprobieren</small></span></button>`}
+    </div>
 
     <h2 id="theme-title">Darstellung</h2>
     <div class="segmented" role="radiogroup" aria-labelledby="theme-title">
@@ -88,6 +95,20 @@ export function settings(root) {
     };
   };
   $('restore-cancel').onclick = () => $('restore-sheet').close();
+
+  // ---------- Beispiele ----------
+
+  if (hasExamples()) $('examples-remove').onclick = async () => {
+    let removed;
+    if (!await attempt(removeExamples().then(examples => { removed = examples; }))) return;
+    refresh();
+    showToast('Beispiele gelöscht', 'Rückgängig', async () => { if (await attempt(addExamples(removed))) refresh(); });
+  };
+  else $('examples-add').onclick = async () => {
+    if (!await attempt(addExamples())) return;
+    refresh();
+    showToast('Beispiele liegen im Schrank');
+  };
 
   // ---------- Darstellung und Wetter ----------
 

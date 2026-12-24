@@ -9,6 +9,8 @@ Ausnahmen, die ins Internet gehen: Die Schriften kommen von Google. Wer das Wett
 2. Ab dann nur noch über das Symbol öffnen. Safari und das Symbol haben getrennte Speicher.
 3. Ab und zu unter Einstellungen „Sicherung erstellen“ und die Datei in „Dateien“ oder iCloud ablegen. Wer das Symbol löscht, löscht auch die Daten.
 
+Beim ersten Start liegen ein paar Beispiele im Schrank. Unter Einstellungen → „Alle Beispiele löschen“ verschwinden sie auf einmal, eigene Teile bleiben. Dort lassen sie sich auch wieder laden.
+
 ## Entwickeln
 Ohne Bibliotheken und ohne Build. `index.html` mit Live Server öffnen (per Doppelklick geht es nicht, weil die App JavaScript-Module nutzt).
 
@@ -17,6 +19,7 @@ Ohne Bibliotheken und ohne Build. `index.html` mit Live Server öffnen (per Dopp
 | `js/app.js` | Start, meldet alle Screens an |
 | `js/router.js` | Wechsel zwischen den Screens (`#/schrank`, `#/teil/…`) |
 | `js/store.js` | Speichern, Laden, Sicherung, Übernahme aus der alten App |
+| `js/examples.js` | Beispielteile und -outfits für den ersten Start |
 | `js/ui.js` | Bausteine: Symbole, Chips, Meldungen, Zahlen |
 | `js/weather.js`, `js/share.js` | Wetter, Outfit als Bild |
 | `js/screens/` | ein Screen je Datei, `sell.js` enthält Verkaufen, Anzeige und Bilanz |

@@ -428,6 +428,10 @@ label:has(input[type="file"]:focus-visible) { outline: 3px solid var(--ink); out
 .hero.balance dd { margin: 0; font-weight: 600; }
 /* ---------- Ergänzungen der echten App ---------- */
 
+/* gezeichnete Beispiele ganz zeigen statt zuschneiden */
+.photo > img.drawing { object-fit: contain; padding: 4%; }
+.photo:has(> .drawing) { background: var(--photo); }
+
 /* etwas flacher, weil über den Reihen noch die Chips stehen */
 .slot .photo { height: 120px; }
 .slot .photo > svg { height: 110px; }
