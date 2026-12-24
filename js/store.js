@@ -201,12 +201,20 @@ export async function removeExamples() {
   await load();
   return examples;
 }
-// Nur beim allerersten Start und nur, wenn noch nichts Eigenes da ist
+const DRAWINGS = 2;   // erhöhen, wenn sich die gezeichneten Beispiele ändern
+// Tauscht nur die Zeichnungen aus, alles andere an den Beispielen bleibt
+async function refreshDrawings() {
+  const fresh = new Map(createExamples().items.map(item => [item.id, item.photo]));
+  const old = items.filter(item => item.example && item.photo?.type === 'image/svg+xml' && fresh.has(item.id));
+  if (old.length) await saveItems(old.map(item => ({ ...item, photo: fresh.get(item.id) })));
+}
+// Anlegen nur beim allerersten Start und nur, wenn noch nichts Eigenes da ist
 async function addExamplesOnce() {
   const [flag] = await transact('readonly', tx => [tx.objectStore('meta').get('examples')]);
-  if (flag.result) return;
-  if (!items.length && !outfits.length) await addExamples();
-  await write(tx => { tx.objectStore('meta').put(true, 'examples'); });
+  if (flag.result === DRAWINGS) return;
+  if (flag.result) await refreshDrawings();
+  else if (!items.length && !outfits.length) await addExamples();
+  await write(tx => { tx.objectStore('meta').put(DRAWINGS, 'examples'); });
 }
 
 // ---------- Fremde Daten prüfen (Sicherungsdatei, alte App) ----------

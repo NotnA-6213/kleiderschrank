@@ -488,13 +488,22 @@ button.list-row { width: 100%; text-align: left; }
 .piece > img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 0 1px var(--outline)) drop-shadow(0 4px 6px rgba(0, 0, 0, 0.2)); }
 /* Fotos mit Hintergrund behalten ihre Form und bekommen runde Ecken */
 .piece.plain > img { width: auto; height: auto; max-width: 100%; max-height: 100%; border-radius: 12px; }
+/* Oberteile enden an derselben Saumlinie, Hosen beginnen am Bund */
+.piece.at-top { place-items: start center; }
+.piece.at-top > img { object-position: top; }
+.piece.at-bottom { place-items: end center; }
+.piece.at-bottom > img { object-position: bottom; }
+/* Vom Shirt drunter nur den Saum zeigen, sonst steht es seitlich heraus */
+.piece.hem:not(.plain) > img { clip-path: inset(84% 0 -5% 0); }
 .piece .no-photo { border-radius: 12px; background: var(--card); }
 .stage { position: relative; margin-top: 12px; }
 .stage > .round { position: absolute; left: 12px; bottom: 12px; }
 .stage .figure { border-radius: 28px; }
 .stage .piece { transition: transform 0.15s ease; }
 .stage .piece:active { transform: scale(0.97); }
-.stage .piece[aria-pressed="true"] { outline: 2px dashed var(--mute); outline-offset: -1px; }
+/* Das gewählte Teil bekommt eine Kontur, die seiner Form folgt */
+.stage .piece[aria-pressed="true"] > img { filter: drop-shadow(0 0 1px var(--ink)) drop-shadow(0 0 1px var(--ink)) drop-shadow(0 0 2px var(--ink)); }
+.stage .piece[aria-pressed="true"] > .no-photo { outline: 2px solid var(--ink); }
 .stage .piece:focus-visible { outline: 3px solid var(--ink); }
 
 /* Reihen laufen bis zum Displayrand */

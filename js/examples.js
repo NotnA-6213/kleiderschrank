@@ -40,7 +40,13 @@ function drawing(kind, fill, shade) {
       <path d="M20 154 H183 Q186 174 170 174 H34 Q20 174 20 154Z" fill="${shade}"/>
       <path d="M78 116 L92 104 M90 126 L104 114 M102 134 L116 123 M27 126 Q48 130 56 154" ${line}/>`
   };
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000" viewBox="0 0 200 250">
+  // Eng ums Motiv, so wie bei eigenen Ausschnitten: x, y, Breite, Höhe
+  const tight = {
+    tee: [15, 56, 170, 153], hoodie: [17, 27, 166, 182], jacket: [17, 36, 166, 173], parka: [17, 25, 166, 206],
+    pants: [49, 33, 102, 186], shorts: [43, 69, 114, 108], shoe: [19, 91, 166, 84], boot: [35, 61, 147, 124], cap: [40, 75, 153, 88]
+  };
+  const box = tight[{ jersey: 'tee', stripes: 'tee', zipper: 'hoodie' }[kind] || kind];
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${box[2] * 5}" height="${box[3] * 5}" viewBox="${box.join(' ')}">
     <g stroke="#7F7F7F" stroke-opacity="0.4" stroke-width="1.5" stroke-linejoin="round">${shapes[kind]}</g></svg>`;
   return new Blob([svg], { type: 'image/svg+xml' });
 }

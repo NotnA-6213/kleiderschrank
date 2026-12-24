@@ -23,6 +23,7 @@
 - [x] Outfits, Schritt 2: ganzes Outfit als Bild, auch bei gemerkten Outfits und beim Teilen
 - [x] Outfits, Schritt 3: Teile festhalten, Würfel achtet auf Wetter, Farben und lange nicht Getragenes
 - [x] Beispiele erweitert, damit sich Lagen, Würfel, Bundles und alle Arten von Verkäufen damit testen lassen
+- [x] Größenverhältnisse im Outfit-Bild: Oberteile, Hosen und Schuhe passen zueinander
 - [ ] Auf einem echten Android-Handy testen (Installieren, Kamera, Galerie, Sicherung erstellen und laden, Offline, Zurück-Geste, „Vinted öffnen“, Update)
 - [ ] Später vielleicht: Google Play Store und Apple App Store. Nötig wären Entwicklerkonten (volljährig), Datenschutzerklärung, eigener Name, feste Webadresse; Google verlangt 12 Tester für 14 Tage, Apple mehr als eine verpackte Webseite
 

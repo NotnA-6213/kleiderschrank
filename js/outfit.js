@@ -54,22 +54,30 @@ export function layout(parts) {
     const columns = Math.ceil(Math.sqrt(parts.length)), rows = Math.ceil(parts.length / columns);
     return parts.map((item, i) => ({ key: '', item, x: (i % columns) * 100 / columns + 1, y: Math.floor(i / columns) * 100 / rows + 1, w: 100 / columns - 2, h: 100 / rows - 2 }));
   }
-  const body = placed.jacket || placed.extra ? 72 : 50;   // Mitte von Oberteil, Hose und Schuhen
+  const side = placed.jacket || placed.extra;
+  const body = side ? 73 : 50;      // Mitte von Oberteil, Hose und Schuhen
+  const wide = side ? 50 : 70;      // Platz für ausgebreitete Ärmel
+  // Die Höhe folgt der echten Länge: 1 % sind etwa 2 cm. Breite Teile wie kurze Hosen stoßen zuerst an die Breite.
+  const isPlain = key => placed[key].photo && !isCutout(placed[key].photo);
+  const long = placed.under || placed.top?.layer === 'over';
   const spots = {
-    jacket: [25, 3, 46, 45],
-    extra: [24, 50, 32, 31],
-    under: [body, 10, 48, 41],   // liegt hinter dem Oberteil und schaut unten heraus
-    pants: [body, placed.under ? 49 : 44, 42, placed.under ? 32 : 37],
-    shoes: [body, 81, 36, 17],
-    top: [body, 2, 50, 42]
+    jacket: { center: 25, y: 3, w: 46, h: 44 },
+    extra: { center: 25, y: 58, w: 24, h: 22 },
+    pants: { center: body, y: 37, w: 29, h: 50, at: 'top' },              // der Bund steckt unter dem Oberteil
+    under: { center: body, y: 9.5, w: wide, h: 36, at: 'bottom', hem: true },   // schaut unten heraus
+    top: { center: body, y: long ? 2 : 6, w: wide, h: long ? 40 : 36, at: 'bottom' },
+    shoes: { center: body, y: 85, w: 24, h: 13, at: 'bottom' }
   };
+  // Fotos mit Hintergrund brauchen mehr Platz, sonst ist das Teil darauf kaum zu erkennen
+  if (placed.shoes && isPlain('shoes')) Object.assign(spots.shoes, { y: 79, w: 26, h: 19 });
+  if (placed.extra && isPlain('extra')) Object.assign(spots.extra, { y: 54, w: 34, h: 32 });
   // Reihenfolge = was hinten liegt, kommt zuerst
-  return Object.entries(spots).filter(([key]) => placed[key]).map(([key, [center, y, w, h]]) => ({ key, item: placed[key], x: center - w / 2, y, w, h }));
+  return Object.entries(spots).filter(([key]) => placed[key]).map(([key, { center, w, ...spot }]) => ({ key, item: placed[key], x: center - w / 2, w, ...spot }));
 }
 
 // tag und attributes machen die Teile auf der Outfit-Seite antippbar
-export const figure = (parts, tag = 'span', attributes = () => '') => `<span class="figure">${layout(parts).map(({ key, item, x, y, w, h }) =>
-  `<${tag} class="piece${isCutout(item.photo) ? '' : ' plain'}" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%" ${attributes(key, item)}>${picture(item)}${tag === 'button' ? `<span class="visually-hidden">${escapeHtml(item.name)}</span>` : ''}</${tag}>`).join('')}</span>`;
+export const figure = (parts, tag = 'span', attributes = () => '') => `<span class="figure">${layout(parts).map(({ key, item, x, y, w, h, at, hem }) =>
+  `<${tag} class="piece${isCutout(item.photo) ? '' : ' plain'}${at ? ` at-${at}` : ''}${hem ? ' hem' : ''}" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%" ${attributes(key, item)}>${picture(item)}${tag === 'button' ? `<span class="visually-hidden">${escapeHtml(item.name)}</span>` : ''}</${tag}>`).join('')}</span>`;
 
 // ---------- Würfel ----------
 
