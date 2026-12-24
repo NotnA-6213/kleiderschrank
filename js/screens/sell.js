@@ -1,7 +1,7 @@
 // Verkaufen: Übersicht, Anzeige für ein Teil und Bilanz
 import { bundleOf, bundleParts, getBundles, getItem, getItems, getSold, getVinted, removeItems, saveItems, saveVinted, today, updateItem } from '../store.js';
 import { $, ago, attempt, countText, daysSince, escapeHtml, euro, icon, openSheet, parseEuro, picture, resultBadge, showToast, signedEuro } from '../ui.js';
-import { asking, connectOffer, connectSold, copyAllButton, offerForm, soldButton, soldSheet, sum, vintedLinks } from '../offer.js';
+import { NO_NUMBER, asking, connectCosts, connectOffer, connectSold, copyAllButton, costFields, offerForm, readCosts, soldButton, soldSheet, sum, vintedLinks } from '../offer.js';
 import { bundleAsking, bundleName, collage } from './bundle.js';
 import { back, go, refresh } from '../router.js';
 
@@ -81,7 +81,7 @@ export function listing(root, id) {
     ${soldButton}
     ${copyAllButton}
   </div>
-  ${soldSheet}`;
+  ${soldSheet([item])}`;
 
   // Sofort merken, damit zwei schnelle Änderungen sich nicht überschreiben
   function change(patch) {
@@ -97,9 +97,9 @@ export function listing(root, id) {
   });
 
   $('back').onclick = () => back('verkaufen');
-  connectSold(async price => {
+  connectSold(async (price, withCost) => {
     const before = item;
-    if (!await attempt(updateItem(item, { sold: { price, date: today() } }))) return;
+    if (!await attempt(updateItem(withCost(item), { sold: { price, date: today() } }))) return;
     go('bilanz', { replace: true });
     showToast(`${before.name} für ${euro(price)} verkauft`, 'Rückgängig', async () => { if (await attempt(saveItems([before]))) refresh(); });
   });
@@ -126,6 +126,13 @@ function soldEntries() {
     price: cents(sum(parts, item => item.sold.price)),
     cost: parts.some(item => item.price === null) ? null : cents(sum(parts, item => item.price))
   }));
+}
+
+// Zeigt, dass ein Kaufpreis nur mit 0 € gerechnet ist
+function zeroNote(parts) {
+  const zero = parts.filter(item => item.price === 0).length;
+  if (!zero) return '';
+  return `<small class="note">Kaufpreis ${zero < parts.length ? `bei ${countText(zero, 'Teil', 'Teilen')} ` : ''}mit 0 € gerechnet</small>`;
 }
 
 export function balance(root) {
@@ -164,7 +171,7 @@ export function balance(root) {
     ${sold.length ? `<h2 class="section-title">Verkauft</h2>
     <div class="panel" id="sold-list">${sold.map(entry => `<button class="list-row" data-id="${escapeHtml(entry.id)}">
       ${entry.parts.length > 1 ? collage(entry.parts) : `<span class="photo">${picture(entry.parts[0])}</span>`}
-      <span><strong>${escapeHtml(entry.name)}</strong><small>${month(entry.date)} · für ${euro(entry.price)}</small></span>
+      <span><strong>${escapeHtml(entry.name)}</strong><small>${month(entry.date)} · für ${euro(entry.price)}</small>${zeroNote(entry.parts)}</span>
       ${entry.cost === null ? '<small>Gewinn offen</small>' : resultBadge(cents(entry.price - entry.cost))}</button>`).join('')}</div>` : `
     <div class="empty"><h2>Noch nichts verkauft</h2><p>Verkaufte Teile und dein Gewinn erscheinen hier.</p></div>`}
   </div>
@@ -208,15 +215,39 @@ export function balance(root) {
     if (!entry) return;
     const { parts, name } = entry;
     const several = parts.length > 1;
-    const noCost = parts.filter(item => item.price === null).map(item => escapeHtml(item.name)).join(', ');
+    const missing = parts.filter(item => item.price === null);
     const undo = async () => { if (await attempt(saveItems(parts))) refresh(); };
     $('sheet').innerHTML = `<div class="grip"></div><h2 id="sheet-title">${escapeHtml(name)}</h2>
       ${several ? `<p class="muted">${parts.map(item => escapeHtml(item.name)).join(', ')}</p>` : ''}
-      ${noCost ? `<p class="muted">Kein Gewinn berechnet, weil der Kaufpreis ${several ? `fehlt bei: ${noCost}` : 'fehlt'}.</p>` : ''}
+      <form id="s-costs" hidden></form>
       <div class="panel">
+        ${missing.length ? '' : `<button class="row" id="s-price">${icon('edit')}<span>Kaufpreis ändern</span></button>`}
         <button class="row" id="s-return">${icon('hanger')}<span>Doch nicht verkauft<small>${several ? 'Alle Teile kommen' : 'Kommt'} zurück in den Schrank</small></span></button>
         <button class="row" id="s-delete">${icon('trash')}<span>Eintrag löschen</span></button>
       </div>`;
+    const costs = $('s-costs');
+    function askCosts(items) {
+      costs.innerHTML = `${costFields(items)}<p class="error" role="alert"></p><button class="pill primary wide">Kaufpreis speichern</button>`;
+      costs.hidden = false;
+      connectCosts(costs);
+    }
+    if (missing.length) askCosts(missing);
+    else $('s-price').onclick = () => { askCosts(parts); $('s-price').remove(); };
+    costs.onsubmit = async event => {
+      event.preventDefault();
+      const error = costs.querySelector('.error');
+      const withCost = readCosts(costs);
+      if (!withCost) { error.textContent = NO_NUMBER; return; }
+      const changed = parts.map(withCost);
+      if (changed.every((item, i) => item.price === parts[i].price)) {
+        error.textContent = missing.length ? 'Trag einen Betrag ein oder tippe auf „Schon lange her“.' : 'Der Kaufpreis ist unverändert.';
+        return;
+      }
+      $('sheet').close();
+      if (!await attempt(saveItems(changed))) return;
+      refresh();
+      showToast('Kaufpreis gespeichert', 'Rückgängig', undo);
+    };
     openSheet($('sheet'));
     $('s-return').onclick = async () => {
       if (!await attempt(saveItems(parts.map(item => ({ ...item, sold: null }))))) return;

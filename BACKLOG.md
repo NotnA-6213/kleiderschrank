@@ -17,6 +17,7 @@
 - [x] Auf dem iPhone getestet: „Vinted öffnen“ funktioniert aus der App mit Symbol
 - [x] Bundles, Teil 1: mehrere Teile (z. B. drei T-Shirts) zusammenstellen, gemeinsame Vinted-Anzeige mit Gesamtpreis, auch in der Sicherung
 - [x] Bundles, Teil 2: einmal den Gesamtpreis eintragen, alle Teile gelten als verkauft, die Bilanz zeigt einen Eintrag (Gesamtpreis minus alle Kaufpreise)
+- [x] Fehlender Kaufpreis: beim Verkauf und in der Bilanz nachfragen (ungefähr, „Schon lange her“ mit 0 € oder offen lassen)
 
 # Backlog der alten Oberfläche (durch die neue App ersetzt)
 

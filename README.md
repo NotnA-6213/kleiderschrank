@@ -15,7 +15,9 @@ Hintergrund entfernen (iPhone ab iOS 16): Teil mit der Kamera-App fotografieren,
 
 Das Vinted-Guthaben auf der Bilanz-Seite trägt man von Hand ein. „Vinted öffnen“ ist ein normaler Link, die App überträgt dabei keine Daten an Vinted.
 
-Bundles: Unter Verkaufen → „Bundle erstellen“ mehrere Teile auswählen, zum Beispiel drei T-Shirts, und mit einem Gesamtpreis als eine Anzeige kopieren. Nach dem Verkauf trägt man einmal den Gesamtpreis ein. In der Bilanz steht das Bundle als ein Eintrag. Fehlt bei einem Teil der Kaufpreis, zählt der Verkauf nur zu „Eingenommen“, der Gewinn bleibt offen.
+Bundles: Unter Verkaufen → „Bundle erstellen“ mehrere Teile auswählen, zum Beispiel drei T-Shirts, und mit einem Gesamtpreis als eine Anzeige kopieren. Nach dem Verkauf trägt man einmal den Gesamtpreis ein. In der Bilanz steht das Bundle als ein Eintrag.
+
+Fehlt beim Verkauf ein Kaufpreis, fragt die App danach: ungefähr eintragen, „Schon lange her“ (rechnet mit 0 €) oder leer lassen. Leer zählt der Verkauf nur zu „Eingenommen“, der Gewinn bleibt offen. Später ändern: in der Bilanz auf den Eintrag tippen.
 
 ## Entwickeln
 Ohne Bibliotheken und ohne Build. `index.html` mit Live Server öffnen (per Doppelklick geht es nicht, weil die App JavaScript-Module nutzt).

@@ -1,10 +1,11 @@
 // Bausteine für Anzeigen: Preisregler, Zustand, Titel und Text zum Kopieren. Für einzelne Teile und Bundles.
 import { CONDITIONS } from './store.js';
-import { $, chip, euro, fill, icon, openSheet, parseEuro, resultBadge, showToast } from './ui.js';
+import { $, chip, escapeHtml, euro, fill, icon, openSheet, parseEuro, resultBadge, showToast } from './ui.js';
 
 export const sum = (list, value) => list.reduce((total, entry) => total + value(entry), 0);
-// Wunschpreis, sonst Vorschlag: 80 % vom Kaufpreis. null, wenn beides fehlt.
-export const asking = item => item.asking ?? (item.price === null ? null : Math.max(1, Math.round(item.price * 0.8)));
+// Wunschpreis, sonst Vorschlag: 80 % vom Kaufpreis. null, wenn beides fehlt
+// oder der Kaufpreis nur mit 0 € gerechnet wird.
+export const asking = item => item.asking ?? (!item.price ? null : Math.max(1, Math.round(item.price * 0.8)));
 
 // Ist die Vinted-App installiert, kann das iPhone sie über diesen Link direkt öffnen, sonst kommt die Webseite.
 // Ob sie installiert ist, darf eine Web-App nicht wissen, deshalb gibt es den App Store als eigenen Link.
@@ -15,7 +16,7 @@ export const vintedLinks = `<div class="vinted-links">
 
 // start: Preis am Anfang, cost: Kaufpreis oder null, lastStep: letzter Punkt der Anleitung
 export function offerForm({ start, cost, lastStep }) {
-  const max = Math.max(20, Math.ceil((cost ?? 60) * 1.5), Math.ceil(start));
+  const max = Math.max(20, Math.ceil((cost || 60) * 1.5), Math.ceil(start));
   return `<div class="hero">
       <div class="hero-line">
         <div><small>Dein Preis</small><output class="big" id="price" for="range"></output></div>
@@ -82,14 +83,48 @@ export function connectOffer({ cost, condition, title, text, change }) {
   $('copy-all').onclick = () => copy(`${$('title').value}\n\n${$('text').value}\n\nPreis: ${euro(Number(range.value))}`, 'Titel, Text und Preis kopiert');
 }
 
+// ---------- Fehlender Kaufpreis ----------
+
+// Fragt je Teil nach dem Kaufpreis. „Schon lange her“ rechnet mit 0 €, leer lässt den Gewinn offen.
+export const costFields = items => items.map(item => `<fieldset class="cost" data-id="${escapeHtml(item.id)}">
+    <label class="field">${escapeHtml(item.name)}: Was hat es mal gekostet?<input inputmode="decimal" autocomplete="off" placeholder="Ungefähr reicht" value="${item.price ? String(item.price).replace('.', ',') : ''}"></label>
+    <button type="button" class="chip" aria-pressed="${item.price === 0}">Schon lange her, mit 0 € rechnen</button>
+  </fieldset>`).join('');
+
+export function connectCosts(root) {
+  root.querySelectorAll('.cost').forEach(box => {
+    const [input, button] = [box.querySelector('input'), box.querySelector('button')];
+    button.onclick = () => {
+      const on = button.getAttribute('aria-pressed') !== 'true';
+      button.setAttribute('aria-pressed', on);
+      if (on) input.value = '';
+    };
+    input.oninput = () => { if (input.value) button.setAttribute('aria-pressed', false); };
+  });
+}
+// Gibt eine Funktion zurück, die einem Teil seinen eingetragenen Kaufpreis gibt. null, wenn eine Eingabe keine Zahl ist.
+export function readCosts(root) {
+  const costs = new Map();
+  for (const box of root.querySelectorAll('.cost')) {
+    const text = box.querySelector('input').value.trim();
+    const free = box.querySelector('button').getAttribute('aria-pressed') === 'true';
+    const price = free ? 0 : parseEuro(text);
+    if (text && price === null) return null;
+    costs.set(box.dataset.id, price);
+  }
+  return item => (costs.has(item.id) ? { ...item, price: costs.get(item.id) } : item);
+}
+export const NO_NUMBER = 'Bitte eine Zahl eintragen, zum Beispiel 12,50.';
+
 // ---------- Verkauft: Preis eintragen ----------
 
 export const soldButton = `<button class="pill secondary" id="sold">${icon('check')}Verkauft</button>`;
-export const soldSheet = `<dialog class="sheet" id="sheet" aria-labelledby="sheet-title">
+export const soldSheet = parts => `<dialog class="sheet" id="sheet" aria-labelledby="sheet-title">
     <form id="sold-form">
       <div class="grip"></div>
       <h2 id="sheet-title">Glückwunsch! Für wie viel?</h2>
       <label class="field" style="margin-top: 18px">Verkaufspreis in Euro<input id="sold-price" inputmode="decimal" required autocomplete="off"></label>
+      ${costFields(parts.filter(item => item.price === null))}
       <p class="error" id="sold-error" role="alert"></p>
       <div class="actions">
         <button type="button" class="pill secondary" id="cancel">Abbrechen</button>
@@ -98,15 +133,18 @@ export const soldSheet = `<dialog class="sheet" id="sheet" aria-labelledby="shee
     </form>
   </dialog>`;
 
-// onSold bekommt den Verkaufspreis
+// onSold bekommt den Verkaufspreis und eine Funktion, die fehlende Kaufpreise ergänzt
 export function connectSold(onSold) {
+  const form = $('sold-form');
+  connectCosts(form);
   $('sold').onclick = () => { $('sold-price').value = $('range').value; $('sold-error').textContent = ''; openSheet($('sheet')); };
   $('cancel').onclick = () => $('sheet').close();
-  $('sold-form').onsubmit = event => {
+  form.onsubmit = event => {
     event.preventDefault();
     const price = parseEuro($('sold-price').value);
-    if (price === null) { $('sold-error').textContent = 'Bitte eine Zahl eintragen, zum Beispiel 12,50.'; return; }
+    const withCost = readCosts(form);
+    if (price === null || !withCost) { $('sold-error').textContent = NO_NUMBER; return; }
     $('sheet').close();   // schließt sofort, damit nicht doppelt gespeichert wird
-    onSold(price);
+    onSold(price, withCost);
   };
 }

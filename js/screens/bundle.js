@@ -117,7 +117,7 @@ export function bundleListing(root, id) {
       <div><h2>${name}</h2><p>${[size && `Größe ${escapeHtml(size)}`, 'zusammen verkaufen'].filter(Boolean).join(' · ')}</p></div>
     </div>
     ${offerForm({ start, cost, lastStep: 'Nach dem Verkauf hier den Gesamtpreis eintragen' })}
-    ${noCost.length ? `<p class="lead">Kein Gewinn berechnet, weil der Kaufpreis fehlt bei: ${noCost.map(item => escapeHtml(item.name)).join(', ')}.</p>` : ''}
+    ${noCost.length ? `<p class="lead">Kaufpreis fehlt bei: ${noCost.map(item => escapeHtml(item.name)).join(', ')}. Die App fragt beim Verkauf danach.</p>` : ''}
     <section>
       <h3>Teile im Bundle</h3>
       <div class="panel">${parts.map(item => `<a class="list-row" href="#/anzeige/${encodeURIComponent(item.id)}">
@@ -127,7 +127,7 @@ export function bundleListing(root, id) {
     <button class="text-button" id="dissolve">Bundle auflösen</button>
   </div>
   <div class="bottom-actions">${soldButton}${copyAllButton}</div>
-  ${soldSheet}`;
+  ${soldSheet(parts)}`;
 
   connectOffer({
     cost,
@@ -144,10 +144,10 @@ export function bundleListing(root, id) {
   });
   $('text').rows = Math.min(10, parts.length + 4);
 
-  connectSold(async price => {
+  connectSold(async (price, withCost) => {
     const shares = splitPrice(price, parts);
     const sale = newId();
-    if (!await attempt(saveItems(parts.map((item, i) => ({ ...item, sold: { price: shares[i], date: today(), bundle: sale } }))))) return;
+    if (!await attempt(saveItems(parts.map((item, i) => ({ ...withCost(item), sold: { price: shares[i], date: today(), bundle: sale } }))))) return;
     go('bilanz', { replace: true });
     showToast(`Bundle für ${euro(price)} verkauft`, 'Rückgängig', async () => { if (await attempt(saveItems(parts))) refresh(); });
   });
