@@ -11,7 +11,7 @@ Ausnahmen, die ins Internet gehen: Die Schriften kommen von Google. Wer das Wett
 
 Beim ersten Start liegen ein paar Beispiele im Schrank. Unter Einstellungen → „Alle Beispiele löschen“ verschwinden sie auf einmal, eigene Teile bleiben. Dort lassen sie sich auch wieder laden.
 
-Hintergrund entfernen: beim Einlesen den Finger auf das Foto halten, „Motiv kopieren“ wählen und auf „Ausschnitt einfügen“ tippen (iPhone ab iOS 16). Ein durchsichtiges Bild lässt sich auch über „Aus Fotos wählen“ nehmen.
+Hintergrund entfernen (iPhone ab iOS 16): Teil mit der Kamera-App fotografieren, in der Fotos-App den Finger darauf halten und „Kopieren“ wählen, dann in der App beim Einlesen auf „Ausschnitt einfügen“ tippen. Mit „Foto aufnehmen“ in der App geht das nicht, weil das Foto nicht in der Fotos-App landet. Ein durchsichtiges Bild lässt sich auch über „Aus Fotos wählen“ nehmen.
 
 Das Vinted-Guthaben auf der Bilanz-Seite trägt man von Hand ein. „Vinted öffnen“ ist ein normaler Link, die App überträgt dabei keine Daten an Vinted.
 

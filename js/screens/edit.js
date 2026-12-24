@@ -32,7 +32,7 @@ export function edit(root, id) {
     </div>
     <section id="cut">
       <h3>Hintergrund entfernen</h3>
-      <p class="muted" id="cut-hint"></p>
+      <p class="muted">Mit der Kamera-App knipsen. In der Fotos-App den Finger auf das Teil halten und „Kopieren“ wählen. Dann hier tippen.</p>
       <button type="button" class="pill secondary wide" id="paste">${icon('copy')}Ausschnitt einfügen</button>
     </section>
     <label class="field">Name<input id="name" maxlength="40" autocomplete="off" placeholder="z. B. Oversize Hoodie" value="${escapeHtml(draft.name ?? '')}"></label>
@@ -61,9 +61,6 @@ export function edit(root, id) {
     if (visible) $('picture').innerHTML = picture(draft);
     const cutout = isCutout(draft.photo) && !draft.example;
     $('cut').hidden = cutout;
-    $('cut-hint').textContent = draft.photo && !draft.example
-      ? 'Finger auf das Foto halten, „Motiv kopieren“ wählen, dann hier tippen.'
-      : 'Schon in der Fotos-App ausgeschnitten und kopiert? Dann hier tippen.';
   }
   function renderChoices() {
     const choices = (key, names, extra = () => '') => names.map(name =>
@@ -98,7 +95,7 @@ export function edit(root, id) {
       showToast('Nichts eingefügt. Tippe noch einmal und bestätige mit „Einsetzen“.');
       return;
     }
-    if (!image) { showToast('Kein Bild kopiert. Halte erst den Finger auf das Foto.'); return; }
+    if (!image) { showToast('Kein Bild kopiert. Kopiere das Teil erst in der Fotos-App.'); return; }
     if (!form.isConnected || !await usePhoto(image)) return;
     const text = isCutout(draft.photo) ? 'Ausschnitt eingefügt' : 'Bild eingefügt, es hat noch einen Hintergrund';
     const undo = () => { if (form.isConnected) { Object.assign(draft, { photo, example }); showPicture(); } };

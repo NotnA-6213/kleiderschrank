@@ -29,7 +29,7 @@ export function guide(root) {
       <ol class="steps">
         <li>${icon('light')}Bei Tageslicht glatt hinlegen</li>
         <li>${icon('camera')}Von oben knipsen oder vorhandenes Foto auswählen</li>
-        <li>${icon('copy')}Hintergrund weg: Finger aufs Foto, „Motiv kopieren“, dann „Ausschnitt einfügen“</li>
+        <li>${icon('copy')}Hintergrund weg: In der Fotos-App Finger aufs Teil, „Kopieren“, hier „Ausschnitt einfügen“</li>
         <li>${icon('trash')}Die Beispiele löschst du alle auf einmal in den Einstellungen</li>
       </ol>
     </section>
