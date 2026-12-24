@@ -222,7 +222,8 @@ export function outfits(root) {
     $('as-rows').hidden = !rows;
     $('style').innerHTML = rows ? `${icon('image')}Als Bild` : `${icon('rows')}Als Reihen`;
     // Den Würfel gibt es nur einmal: im Bild unten links, bei den Reihen neben „Outfit merken“
-    (rows ? $('actions') : $('stage-box')).prepend($('dice'));
+    if (rows) $('actions').prepend($('dice'));
+    else $('stage-box').append($('dice'));   // nach dem Bild, sonst liegt er dahinter
     $('actions').classList.toggle('with-dice', rows);
     $('save').disabled = visibleSlots().length < 2;
     if (rows) renderLanes();
