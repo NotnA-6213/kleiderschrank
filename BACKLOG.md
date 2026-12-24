@@ -1,4 +1,17 @@
-# Backlog: Kleiderschrank Layout
+# Backlog: Kleiderschrank
+
+## Neue App im Look „Atelier 2“
+
+- [x] Alle Screens gebaut: Schrank, Detail, Einlesen, Outfits, Verkaufen, Anzeige, Bilanz, Einstellungen, Anleitung
+- [x] Speicher auf IndexedDB umgestellt, Daten der alten App werden einmalig übernommen
+- [x] Sicherung erstellen und laden
+- [x] Startet als App mit Symbol und ohne Internet
+- [ ] Auf einem echten iPhone testen (Kamera, Sicherung in „Dateien“, Abstände, Standort)
+- [ ] Schriften lokal ins Projekt legen statt von Google laden
+- [ ] Hintergrund der Fotos freistellen
+- [ ] An die Sicherung erinnern, wenn die letzte lange her ist
+
+# Backlog der alten Oberfläche (durch die neue App ersetzt)
 
 ## Priorität 1 - Basisbedienbarkeit und Barrierefreiheit
 

@@ -1,0 +1,51 @@
+// Detailseite: ein Teil mit allen Angaben
+import { getItem, removeItem, saveItems, today, updateItem } from '../store.js';
+import { $, attempt, escapeHtml, euro, icon, picture, showToast, swatch, wornText } from '../ui.js';
+import { back, go, refresh } from '../router.js';
+import { combineWith } from './outfits.js';
+
+export function detail(root, id) {
+  const item = getItem(id);
+  if (!item) { go('schrank', { replace: true }); return; }
+  const wornToday = item.lastWorn === today();
+  const facts = [['Größe', escapeHtml(item.size) || '–'], ['Farbe', swatch(item.color) + item.color], ['Saison', item.season], ['Status', item.sell ? 'Zu verkaufen' : 'Behalten']];
+
+  root.innerHTML = `
+  <header class="topbar">
+    <button class="round" id="back" aria-label="Zurück">${icon('back')}</button>
+    <h1>${item.category}</h1>
+    <a class="round" href="#/bearbeiten/${encodeURIComponent(id)}" aria-label="Bearbeiten">${icon('edit')}</a>
+  </header>
+  <div class="detail">
+    <div class="photo" style="view-transition-name: piece">${picture(item)}${item.sell ? '<span class="badge">Verkaufen</span>' : ''}</div>
+    <div class="title">
+      <div><h2>${escapeHtml(item.name)}</h2><p>${wornText(item)}</p></div>
+      <span class="price${item.price === null ? ' none' : ''}">${item.price === null ? '–' : euro(item.price)}<small>Kaufpreis</small></span>
+    </div>
+    <dl class="facts">${facts.map(([label, value]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')}</dl>
+    <button class="pill secondary wide" id="worn" ${wornToday ? 'disabled' : ''}>${icon('check')}Heute getragen</button>
+    <button class="text-button" id="delete" style="margin-top: 14px; gap: 8px">${icon('trash')}Teil löschen</button>
+  </div>
+  <div class="bottom-actions">
+    <button class="pill secondary sell" id="sell">${icon('tag')}${item.sell ? 'Zur Anzeige' : 'Verkaufen'}</button>
+    <button class="pill primary" id="combine">${icon('outfits')}Kombinieren</button>
+  </div>`;
+
+  const undo = async () => { if (await attempt(saveItems([item]))) refresh(); };
+  $('back').onclick = () => back('schrank');
+  $('combine').onclick = () => { combineWith([item]); go('outfits'); };
+  $('sell').onclick = async () => {
+    if (item.sell || await attempt(updateItem(item, { sell: true }))) go(`anzeige/${encodeURIComponent(id)}`);
+  };
+  $('worn').onclick = async () => {
+    if (!await attempt(updateItem(item, { lastWorn: today() }))) return;
+    refresh();
+    showToast('Heute getragen, gemerkt', 'Rückgängig', undo);
+  };
+  // Löschen ohne Nachfrage, dafür mit „Rückgängig“
+  $('delete').onclick = async () => {
+    if (!await attempt(removeItem(id))) return;
+    back('schrank');
+    showToast(`${item.name} gelöscht`, 'Rückgängig', undo);
+  };
+}

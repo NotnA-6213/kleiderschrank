@@ -1,2 +1,30 @@
 # kleiderschrank
-digitaler Kleiderschrank mit Vinted Funktionen
+Digitaler Kleiderschrank fürs Handy: Teile fotografieren, Outfits kombinieren, Aussortiertes verkaufen.
+
+Alle Daten bleiben auf dem Gerät (IndexedDB). Es gibt keinen Server und kein Konto.
+Ausnahmen, die ins Internet gehen: Die Schriften kommen von Google. Wer das Wetter einschaltet, schickt einen auf etwa 10 km gerundeten Standort (oder den Ortsnamen) an [Open-Meteo](https://open-meteo.com/).
+
+## Benutzen (iPhone)
+1. Seite in Safari öffnen, dann Teilen → „Zum Home-Bildschirm“.
+2. Ab dann nur noch über das Symbol öffnen. Safari und das Symbol haben getrennte Speicher.
+3. Ab und zu unter Einstellungen „Sicherung erstellen“ und die Datei in „Dateien“ oder iCloud ablegen. Wer das Symbol löscht, löscht auch die Daten.
+
+## Entwickeln
+Ohne Bibliotheken und ohne Build. `index.html` mit Live Server öffnen (per Doppelklick geht es nicht, weil die App JavaScript-Module nutzt).
+
+| Datei | Aufgabe |
+|---|---|
+| `js/app.js` | Start, meldet alle Screens an |
+| `js/router.js` | Wechsel zwischen den Screens (`#/schrank`, `#/teil/…`) |
+| `js/store.js` | Speichern, Laden, Sicherung, Übernahme aus der alten App |
+| `js/ui.js` | Bausteine: Symbole, Chips, Meldungen, Zahlen |
+| `js/weather.js`, `js/share.js` | Wetter, Outfit als Bild |
+| `js/screens/` | ein Screen je Datei, `sell.js` enthält Verkaufen, Anzeige und Bilanz |
+| `css/style.css` | Aussehen |
+| `sw.js` | legt die App für den Offline-Start auf dem Handy ab |
+
+**Vor jedem Push nach Änderungen an der App:** in `sw.js` die `VERSION` um 1 erhöhen, sonst sehen Handys weiter die alte Version. Neue Dateien dort auch in `FILES` eintragen.
+
+Auf `localhost` ist der Offline-Betrieb aus, damit Änderungen sofort sichtbar sind. Mit `?offline` in der Adresse lässt er sich testen.
+
+Die Designentwürfe liegen in [design/](design/README.md).

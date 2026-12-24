@@ -1,0 +1,114 @@
+// Einstellungen: Sicherung, Darstellung, Wetter, Hilfe
+import { createBackup, getItems, getOutfits, getSold, photoBytes, readBackup, restoreBackup, today } from '../store.js';
+import { $, ago, applyTheme, attempt, countText, escapeHtml, handOver, icon, openSheet, recall, remember, showToast } from '../ui.js';
+import { back, refresh } from '../router.js';
+import { getPlace, useCity, useLocation, weatherOff } from '../weather.js';
+
+const contents = (items, outfits) => `${countText(items, 'Teil', 'Teile')} und ${countText(outfits, 'Outfit', 'Outfits')}`;
+
+export function settings(root) {
+  const count = getItems().length + getSold().length;
+  const lastBackup = recall('last-backup', null);
+  const theme = recall('theme', 'system');
+  const place = getPlace();
+  const megabytes = (photoBytes() / 1e6).toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+  root.innerHTML = `
+  <header class="topbar">
+    <button class="round" id="back" aria-label="Zurück">${icon('back')}</button>
+    <h1>Einstellungen</h1>
+  </header>
+  <div class="settings">
+    <section class="panel backup">
+      <h2>Sicherung</h2>
+      <p>Alle Teile, Fotos und Outfits in einer Datei. Leg sie in „Dateien“ oder iCloud ab.</p>
+      <p class="status">${icon(lastBackup ? 'check' : 'save')}<span>${lastBackup ? `Letzte Sicherung ${ago(lastBackup)}` : 'Noch keine Sicherung'}</span></p>
+      <button class="pill primary" id="backup" ${count ? '' : 'disabled'}>Sicherung erstellen</button>
+      <label class="pill secondary">Sicherung laden<input class="visually-hidden" type="file" id="restore-file" accept=".json,application/json"></label>
+    </section>
+
+    <h2 id="theme-title">Darstellung</h2>
+    <div class="segmented" role="radiogroup" aria-labelledby="theme-title">
+      ${[['system', 'Automatisch'], ['light', 'Hell'], ['dark', 'Dunkel']].map(([value, label]) =>
+        `<label><input type="radio" name="theme" value="${value}" ${value === theme ? 'checked' : ''}><span>${label}</span></label>`).join('')}
+    </div>
+
+    <h2>Wetter für Outfits</h2>
+    <div class="panel">
+      <label class="row">${icon('cloud')}
+        <span>Standort verwenden<small>Wird nur ungefähr an den Wetterdienst geschickt</small></span>
+        <input type="checkbox" role="switch" class="switch" id="location" ${place?.mode === 'auto' ? 'checked' : ''}></label>
+      <form class="row" id="city-form" ${place?.mode === 'auto' ? 'hidden' : ''}><span><label for="city">Oder Ort</label></span>
+        <input type="text" id="city" placeholder="z. B. Köln" autocomplete="off" enterkeyhint="done" maxlength="60" value="${escapeHtml(place?.name ?? '')}"></form>
+    </div>
+    <p class="credit"><a href="https://open-meteo.com/" target="_blank" rel="noopener">Wetterdaten von Open-Meteo.com</a></p>
+
+    <h2>Über die App</h2>
+    <div class="panel">
+      <a class="row" href="#/anleitung">${icon('help')}<span>So geht’s</span>${icon('next')}</a>
+      <div class="row">${icon('phone')}<span>Speicher</span><span class="value">${countText(count, 'Teil', 'Teile')} · ${megabytes} MB</span></div>
+    </div>
+  </div>
+  <dialog class="sheet" id="restore-sheet" aria-labelledby="restore-title">
+    <div class="grip"></div>
+    <h2 id="restore-title">Sicherung laden?</h2>
+    <p class="muted" id="restore-text"></p>
+    <div class="actions">
+      <button class="pill secondary" id="restore-cancel">Abbrechen</button>
+      <button class="pill primary" id="restore-ok">Ersetzen</button>
+    </div>
+  </dialog>`;
+
+  $('back').onclick = () => back('schrank');
+
+  // ---------- Sicherung ----------
+
+  $('backup').onclick = async () => {
+    $('backup').disabled = true;
+    try {
+      await handOver(await createBackup(), () => { remember('last-backup', today()); showToast('Sicherung erstellt'); });
+    } catch (e) { console.error(e); showToast('Sicherung hat nicht geklappt'); }
+    if (location.hash === '#/einstellungen') refresh();
+  };
+  $('restore-file').onchange = async event => {
+    const file = event.target.files[0];
+    event.target.value = '';
+    if (!file) return;
+    let backup;
+    try { backup = await readBackup(file); } catch (e) { showToast('Das ist keine Kleiderschrank-Sicherung'); return; }
+    if (!$('restore-sheet')) return;
+    $('restore-text').textContent = `In der Datei${backup.createdAt ? ` (${ago(backup.createdAt)} erstellt)` : ''}: ${contents(backup.items.length, backup.outfits.length)}. `
+      + (count || getOutfits().length ? `Sie ersetzt alles, was jetzt da ist: ${contents(count, getOutfits().length)}.` : 'Dein Schrank ist noch leer.');
+    openSheet($('restore-sheet'));
+    $('restore-ok').onclick = async () => {
+      $('restore-sheet').close();
+      if (!await attempt(restoreBackup(backup))) return;
+      refresh();
+      showToast('Sicherung geladen');
+    };
+  };
+  $('restore-cancel').onclick = () => $('restore-sheet').close();
+
+  // ---------- Darstellung und Wetter ----------
+
+  document.querySelectorAll('[name="theme"]').forEach(input => {
+    input.onchange = () => { remember('theme', input.value); applyTheme(); };
+  });
+  $('location').onchange = async event => {
+    const box = event.target;
+    if (!box.checked) { weatherOff(); refresh(); return; }
+    box.disabled = true;
+    try { await useLocation(); } catch (e) { showToast('Standort nicht erlaubt oder nicht gefunden. Trag einfach einen Ort ein.'); }
+    if (box.isConnected) refresh();
+  };
+  $('city-form').onsubmit = event => { event.preventDefault(); $('city').blur(); };
+  $('city').onchange = async event => {
+    const name = event.target.value.trim();
+    if (!name) { weatherOff(); return; }
+    try {
+      const found = await useCity(name);
+      showToast(found ? `Wetter für ${found}` : 'Ort nicht gefunden');
+      if (found && event.target.isConnected) event.target.value = found;
+    } catch (e) { showToast('Wetterdienst nicht erreichbar'); }
+  };
+}

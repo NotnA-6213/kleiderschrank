@@ -1,0 +1,215 @@
+// Speicher: Teile und Outfits liegen in IndexedDB, also nur auf diesem Gerät.
+// Zum schnellen Anzeigen hält die App alles zusätzlich im Arbeitsspeicher.
+
+export const CATEGORIES = ['Oberteile', 'Trikots', 'Hosen', 'Schuhe', 'Jacken', 'Extras'];
+export const SEASONS = ['Frühling', 'Sommer', 'Herbst', 'Winter', 'Ganzjährig'];
+export const CONDITIONS = ['Neu', 'Sehr gut', 'Gut', 'Getragen'];
+export const OCCASIONS = ['Alltag', 'Sport', 'Feiern', 'Schick'];
+export const COLORS = {
+  Schwarz: '#2E2E34', Grau: '#8C8C94', 'Weiß': '#FBFAF6', Beige: '#CDB891', Braun: '#74523A',
+  Rot: '#B93038', Gelb: '#D9A928', 'Grün': '#6B7A45', Blau: '#2A47A8',
+  Bunt: 'linear-gradient(135deg, #E07A5F, #F2CC8F, #81B29A)'
+};
+
+let items = [];
+let outfits = [];
+
+export const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+// Heutiges Datum als 2026-12-24
+export const today = () => new Date().toLocaleDateString('sv');
+
+// ---------- Datenbank ----------
+
+let opening = null;
+
+function openDb() {
+  opening ??= new Promise((resolve, reject) => {
+    const request = indexedDB.open('kleiderschrank', 1);
+    request.onupgradeneeded = () => {
+      const db = request.result;
+      db.createObjectStore('items', { keyPath: 'id' });
+      db.createObjectStore('outfits', { keyPath: 'id' });
+      db.createObjectStore('meta');
+    };
+    request.onsuccess = () => {
+      const db = request.result;
+      db.onclose = () => { opening = null; };
+      db.onversionchange = () => { db.close(); opening = null; };
+      resolve(db);
+    };
+    request.onerror = () => { opening = null; reject(request.error); };
+  });
+  return opening;
+}
+
+// Führt work(tx) aus und wartet, bis wirklich alles gespeichert ist.
+// iOS trennt die Verbindung manchmal im Hintergrund, dann wird einmal neu verbunden.
+async function transact(mode, work) {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const db = await openDb();
+      return await new Promise((resolve, reject) => {
+        const tx = db.transaction(['items', 'outfits', 'meta'], mode);
+        tx.oncomplete = () => resolve(result);
+        tx.onabort = () => reject(tx.error || new Error('Speichern abgebrochen'));
+        const result = work(tx);
+      });
+    } catch (error) {
+      if (attempt || error.name === 'QuotaExceededError') throw error;
+      opening = null;
+    }
+  }
+}
+const write = work => transact('readwrite', work);
+
+// ---------- Lesen ----------
+
+export const getItems = () => items.filter(item => !item.sold);
+export const getSold = () => items.filter(item => item.sold).sort((a, b) => b.sold.date.localeCompare(a.sold.date));
+export const getItem = id => items.find(item => item.id === id && !item.sold);
+export const getOutfits = () => outfits;
+export const partsOf = outfit => outfit.itemIds.map(getItem).filter(Boolean);
+export const photoBytes = () => items.reduce((sum, item) => sum + (item.photo?.size || 0), 0);
+
+const byNewest = (a, b) => b.createdAt - a.createdAt;
+const outfitOrder = (a, b) => b.favorite - a.favorite || byNewest(a, b);
+
+async function load() {
+  const [itemRequest, outfitRequest] = await transact('readonly', tx =>
+    [tx.objectStore('items').getAll(), tx.objectStore('outfits').getAll()]);
+  items = itemRequest.result.sort(byNewest);
+  outfits = outfitRequest.result.sort(outfitOrder);
+}
+
+// ---------- Schreiben (Arbeitsspeicher ändert sich erst nach Erfolg) ----------
+
+export async function saveItems(changed) {
+  await write(tx => { changed.forEach(item => tx.objectStore('items').put(item)); });
+  const ids = changed.map(item => item.id);
+  items = [...changed, ...items.filter(item => !ids.includes(item.id))].sort(byNewest);
+}
+export const updateItem = (item, patch) => saveItems([{ ...item, ...patch }]);
+
+export async function removeItem(id) {
+  await write(tx => { tx.objectStore('items').delete(id); });
+  items = items.filter(item => item.id !== id);
+}
+export async function saveOutfit(outfit) {
+  await write(tx => { tx.objectStore('outfits').put(outfit); });
+  outfits = [outfit, ...outfits.filter(o => o.id !== outfit.id)].sort(outfitOrder);
+}
+export async function removeOutfit(id) {
+  await write(tx => { tx.objectStore('outfits').delete(id); });
+  outfits = outfits.filter(o => o.id !== id);
+}
+
+// ---------- Fremde Daten prüfen (Sicherungsdatei, alte App) ----------
+
+const text = (value, max) => (value == null ? '' : String(value).trim().slice(0, max));
+const amount = value => (typeof value === 'number' && value >= 0 && Number.isFinite(value) ? value : null);
+const date = value => (/^\d{4}-\d{2}-\d{2}$/.test(value) ? value : null);
+const oneOf = (list, value, fallback) => (list.includes(value) ? value : fallback);
+
+async function dataUrlToBlob(url) {
+  if (typeof url !== 'string' || !url.startsWith('data:image/')) return null;
+  try { return await (await fetch(url)).blob(); } catch (e) { return null; }
+}
+
+async function cleanItem(raw) {
+  return {
+    id: text(raw.id, 60) || newId(),
+    name: text(raw.name, 40) || 'Ohne Namen',
+    category: oneOf(CATEGORIES, raw.category, 'Extras'),
+    color: oneOf(Object.keys(COLORS), raw.color, 'Bunt'),
+    season: oneOf(SEASONS, raw.season, 'Ganzjährig'),
+    size: text(raw.size, 8),
+    price: amount(raw.price),
+    photo: await dataUrlToBlob(raw.photo),
+    sell: raw.sell === true,
+    condition: oneOf(CONDITIONS, raw.condition, null),
+    asking: amount(raw.asking),
+    lastWorn: date(raw.lastWorn),
+    createdAt: amount(raw.createdAt) ?? Date.now(),
+    sold: raw.sold && date(raw.sold.date) ? { price: amount(raw.sold.price) ?? 0, date: raw.sold.date } : null
+  };
+}
+const cleanOutfit = raw => ({
+  id: text(raw.id, 60) || newId(),
+  name: text(raw.name, 30) || 'Outfit',
+  occasion: text(raw.occasion, 20) || 'Alltag',
+  favorite: raw.favorite === true,
+  createdAt: amount(raw.createdAt) ?? Date.now(),
+  itemIds: Array.isArray(raw.itemIds) ? raw.itemIds.map(String) : []
+});
+
+// ---------- Einmalig: Kleidung aus der alten App übernehmen ----------
+
+const OLD_CATEGORIES = {
+  'Hose': 'Hosen', 'Kurze Hose': 'Hosen', 'T-Shirt': 'Oberteile', 'Sweater': 'Oberteile', 'Longsleeve': 'Oberteile',
+  'Jacken': 'Jacken', 'Schuhe': 'Schuhe', 'Socken': 'Extras', 'Accessoir': 'Extras'
+};
+
+async function migrateOldApp() {
+  const [flag] = await transact('readonly', tx => [tx.objectStore('meta').get('migrated')]);
+  if (flag.result) return 0;
+  const read = key => JSON.parse(localStorage.getItem(key)) || [];
+  const oldOutfits = read('digital_wardrobe_outfits_v3').filter(o => o.id !== 'outfit-demo-v3');
+  // Beispiele der alten App bleiben draußen, außer ein eigenes Outfit benutzt sie
+  const used = new Set(oldOutfits.flatMap(o => o.itemIds || []));
+  const oldItems = read('digital_wardrobe_items_v3').filter(i => !String(i.id).startsWith('sample-') || used.has(i.id));
+
+  const now = Date.now();
+  const newItems = await Promise.all(oldItems.map((old, i) =>
+    cleanItem({ ...old, photo: old.image, category: OLD_CATEGORIES[old.category], createdAt: now - i })));
+  const newOutfits = oldOutfits.map((old, i) => cleanOutfit({ ...old, createdAt: now - i }));
+  await write(tx => {
+    newItems.forEach(item => tx.objectStore('items').put(item));
+    newOutfits.forEach(outfit => tx.objectStore('outfits').put(outfit));
+    tx.objectStore('meta').put(true, 'migrated');
+  });
+  return newItems.length;
+}
+
+// Gibt zurück, wie viele Teile aus der alten App übernommen wurden
+export async function init() {
+  let migrated = 0;
+  try { migrated = await migrateOldApp(); } catch (e) { console.error('Übernahme aus der alten App fehlgeschlagen:', e); }
+  await load();
+  return migrated;
+}
+
+// ---------- Sicherung ----------
+
+const blobToDataUrl = blob => new Promise((resolve, reject) => {
+  const reader = new FileReader();
+  reader.onload = () => resolve(reader.result);
+  reader.onerror = () => reject(reader.error);
+  reader.readAsDataURL(blob);
+});
+
+export async function createBackup() {
+  const rows = [];
+  for (const item of items) rows.push(JSON.stringify({ ...item, photo: item.photo && await blobToDataUrl(item.photo) }));
+  const json = `{"app":"kleiderschrank","version":1,"createdAt":"${today()}","outfits":${JSON.stringify(outfits)},"items":[${rows.join(',\n')}]}`;
+  return new File([json], `kleiderschrank-${today()}.json`, { type: 'application/json' });
+}
+
+// Liest und prüft die Datei, ändert aber noch nichts
+export async function readBackup(file) {
+  const data = JSON.parse(await file.text());
+  if (data?.app !== 'kleiderschrank' || data.version !== 1 || !Array.isArray(data.items) || !Array.isArray(data.outfits)) {
+    throw new Error('Keine Kleiderschrank-Sicherung');
+  }
+  return { createdAt: date(data.createdAt), items: await Promise.all(data.items.map(cleanItem)), outfits: data.outfits.map(cleanOutfit) };
+}
+
+// Ersetzt alles in einem Schritt: klappt etwas nicht, bleibt der alte Stand
+export async function restoreBackup(backup) {
+  await write(tx => {
+    tx.objectStore('items').clear();
+    tx.objectStore('outfits').clear();
+    backup.items.forEach(item => tx.objectStore('items').put(item));
+    backup.outfits.forEach(outfit => tx.objectStore('outfits').put(outfit));
+  });
+  await load();
+}
