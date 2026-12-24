@@ -7,7 +7,7 @@
 - [x] Sicherung erstellen und laden
 - [x] Startet als App mit Symbol und ohne Internet
 - [ ] Auf einem echten iPhone testen (Kamera, Sicherung in „Dateien“, Abstände, Standort)
-- [ ] Schriften lokal ins Projekt legen statt von Google laden
+- [x] Schriften lokal ins Projekt gelegt, statt sie von Google zu laden
 - [x] Fotos freistellen, Stufe 1: Ausschnitt aus der Fotos-App einfügen, einheitliche Fläche für hell und dunkel
 - [ ] Fotos freistellen, Stufe 2 (nur falls Stufe 1 zu umständlich ist): automatisch in der App per KI-Modell, braucht eine Bibliothek und etwa 40 MB Download, vorher Lizenz und Speicher auf dem iPhone prüfen
 - [x] An die Sicherung erinnern, wenn neue Teile noch nicht gesichert sind

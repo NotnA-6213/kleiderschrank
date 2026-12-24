@@ -2,7 +2,7 @@
 Digitaler Kleiderschrank fürs Handy: Teile fotografieren, Outfits kombinieren, Aussortiertes verkaufen.
 
 Alle Daten bleiben auf dem Gerät (IndexedDB). Es gibt keinen Server und kein Konto.
-Ausnahmen, die ins Internet gehen: Die Schriften kommen von Google. Wer das Wetter einschaltet, schickt einen auf etwa 10 km gerundeten Standort (oder den Ortsnamen) an [Open-Meteo](https://open-meteo.com/).
+Eine Ausnahme geht ins Internet: Wer das Wetter einschaltet, schickt einen auf etwa 10 km gerundeten Standort (oder den Ortsnamen) an [Open-Meteo](https://open-meteo.com/).
 
 ## Benutzen (iPhone)
 1. Seite in Safari öffnen, dann Teilen → „Zum Home-Bildschirm“.
@@ -30,6 +30,7 @@ Ohne Bibliotheken und ohne Build. `index.html` mit Live Server öffnen (per Dopp
 | `js/weather.js`, `js/share.js` | Wetter, Outfit als Bild |
 | `js/screens/` | ein Screen je Datei, `sell.js` enthält Verkaufen, Anzeige und Bilanz |
 | `css/style.css` | Aussehen |
+| `fonts/` | Schriften Inter und Bricolage Grotesque samt Lizenzen (SIL Open Font License) |
 | `sw.js` | legt die App für den Offline-Start auf dem Handy ab |
 
 **Vor jedem Push nach Änderungen an der App:** in `sw.js` die `VERSION` um 1 erhöhen, sonst sehen Handys weiter die alte Version. Neue Dateien dort auch in `FILES` eintragen. Welche Version auf einem Handy läuft, steht in der App unter Einstellungen → „Über die App“; daneben gibt es „Nach Update suchen“.
