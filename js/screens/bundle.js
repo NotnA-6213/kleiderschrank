@@ -1,7 +1,7 @@
 // Bundles: mehrere Teile zusammenstellen und als eine Anzeige anbieten
-import { CATEGORIES, CONDITIONS, bundleOf, bundleParts, getBundle, getItems, newId, removeBundle, saveBundle } from '../store.js';
+import { CATEGORIES, CONDITIONS, bundleOf, bundleParts, getBundle, getItems, newId, removeBundle, saveBundle, saveItems, today } from '../store.js';
 import { $, attempt, chip, countText, escapeHtml, euro, fill, icon, picture, showToast } from '../ui.js';
-import { asking, connectOffer, copyAllButton, offerForm, sum } from '../offer.js';
+import { asking, connectOffer, connectSold, copyAllButton, offerForm, soldButton, soldSheet, sum } from '../offer.js';
 import { back, go, refresh } from '../router.js';
 
 // Eigener Preis gilt nur, solange noch alle Teile dabei sind. Sonst die Summe der Einzelpreise,
@@ -76,6 +76,21 @@ export function chooseParts(root, id) {
   };
 }
 
+// Verteilt den Gesamtpreis in Cent auf die Teile, passend zu ihren Einzelpreisen. Ist einer offen, bekommt jedes gleich viel.
+// So stimmt die Summe immer genau.
+function splitPrice(total, parts) {
+  const equal = parts.some(item => !asking(item));
+  const weights = parts.map(item => (equal ? 1 : asking(item)));
+  let rest = Math.round(total * 100);
+  let weight = weights.reduce((a, b) => a + b, 0);
+  return weights.map(own => {
+    const share = Math.round(rest * own / weight);
+    rest -= share;
+    weight -= own;
+    return share / 100;
+  });
+}
+
 // ---------- Gemeinsame Anzeige ----------
 
 export function bundleListing(root, id) {
@@ -101,7 +116,7 @@ export function bundleListing(root, id) {
       ${collage(parts)}
       <div><h2>${name}</h2><p>${[size && `Größe ${escapeHtml(size)}`, 'zusammen verkaufen'].filter(Boolean).join(' · ')}</p></div>
     </div>
-    ${offerForm({ start, cost, lastStep: 'Nach dem Verkauf unten jedes Teil einzeln eintragen' })}
+    ${offerForm({ start, cost, lastStep: 'Nach dem Verkauf hier den Gesamtpreis eintragen' })}
     ${noCost.length ? `<p class="lead">Kein Gewinn berechnet, weil der Kaufpreis fehlt bei: ${noCost.map(item => escapeHtml(item.name)).join(', ')}.</p>` : ''}
     <section>
       <h3>Teile im Bundle</h3>
@@ -111,7 +126,8 @@ export function bundleListing(root, id) {
     </section>
     <button class="text-button" id="dissolve">Bundle auflösen</button>
   </div>
-  <div class="bottom-actions single">${copyAllButton}</div>`;
+  <div class="bottom-actions">${soldButton}${copyAllButton}</div>
+  ${soldSheet}`;
 
   connectOffer({
     cost,
@@ -127,6 +143,14 @@ export function bundleListing(root, id) {
     }
   });
   $('text').rows = Math.min(10, parts.length + 4);
+
+  connectSold(async price => {
+    const shares = splitPrice(price, parts);
+    const sale = newId();
+    if (!await attempt(saveItems(parts.map((item, i) => ({ ...item, sold: { price: shares[i], date: today(), bundle: sale } }))))) return;
+    go('bilanz', { replace: true });
+    showToast(`Bundle für ${euro(price)} verkauft`, 'Rückgängig', async () => { if (await attempt(saveItems(parts))) refresh(); });
+  });
 
   $('back').onclick = () => back('verkaufen');
   $('dissolve').onclick = async () => {

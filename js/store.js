@@ -124,10 +124,11 @@ export async function saveItems(changed) {
 }
 export const updateItem = (item, patch) => saveItems([{ ...item, ...patch }]);
 
-export async function removeItem(id) {
-  await write(tx => { tx.objectStore('items').delete(id); });
-  items = items.filter(item => item.id !== id);
+export async function removeItems(ids) {
+  await write(tx => { ids.forEach(id => tx.objectStore('items').delete(id)); });
+  items = items.filter(item => !ids.includes(item.id));
 }
+export const removeItem = id => removeItems([id]);
 export async function saveOutfit(outfit) {
   await write(tx => { tx.objectStore('outfits').put(outfit); });
   outfits = [outfit, ...outfits.filter(o => o.id !== outfit.id)].sort(outfitOrder);
@@ -225,7 +226,9 @@ async function cleanItem(raw) {
     asking: amount(raw.asking),
     lastWorn: date(raw.lastWorn),
     createdAt: amount(raw.createdAt) ?? Date.now(),
-    sold: raw.sold && date(raw.sold.date) ? { price: amount(raw.sold.price) ?? 0, date: raw.sold.date } : null
+    // bundle: Teile mit derselben Nummer wurden zusammen verkauft, price ist dann der Anteil am Gesamtpreis
+    sold: raw.sold && date(raw.sold.date)
+      ? { price: amount(raw.sold.price) ?? 0, date: raw.sold.date, ...(raw.sold.bundle ? { bundle: text(raw.sold.bundle, 60) } : {}) } : null
   };
 }
 const cleanVinted = raw => (amount(raw?.amount) !== null && date(raw.date) ? { amount: raw.amount, date: raw.date } : null);

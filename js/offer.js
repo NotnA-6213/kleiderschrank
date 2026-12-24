@@ -1,6 +1,6 @@
 // Bausteine für Anzeigen: Preisregler, Zustand, Titel und Text zum Kopieren. Für einzelne Teile und Bundles.
 import { CONDITIONS } from './store.js';
-import { $, chip, euro, fill, icon, resultBadge, showToast } from './ui.js';
+import { $, chip, euro, fill, icon, openSheet, parseEuro, resultBadge, showToast } from './ui.js';
 
 export const sum = (list, value) => list.reduce((total, entry) => total + value(entry), 0);
 // Wunschpreis, sonst Vorschlag: 80 % vom Kaufpreis. null, wenn beides fehlt.
@@ -80,4 +80,33 @@ export function connectOffer({ cost, condition, title, text, change }) {
     button.onclick = () => copy($(button.dataset.copy).value, button.dataset.copy === 'title' ? 'Titel kopiert' : 'Beschreibung kopiert');
   });
   $('copy-all').onclick = () => copy(`${$('title').value}\n\n${$('text').value}\n\nPreis: ${euro(Number(range.value))}`, 'Titel, Text und Preis kopiert');
+}
+
+// ---------- Verkauft: Preis eintragen ----------
+
+export const soldButton = `<button class="pill secondary" id="sold">${icon('check')}Verkauft</button>`;
+export const soldSheet = `<dialog class="sheet" id="sheet" aria-labelledby="sheet-title">
+    <form id="sold-form">
+      <div class="grip"></div>
+      <h2 id="sheet-title">Glückwunsch! Für wie viel?</h2>
+      <label class="field" style="margin-top: 18px">Verkaufspreis in Euro<input id="sold-price" inputmode="decimal" required autocomplete="off"></label>
+      <p class="error" id="sold-error" role="alert"></p>
+      <div class="actions">
+        <button type="button" class="pill secondary" id="cancel">Abbrechen</button>
+        <button class="pill primary">In die Bilanz</button>
+      </div>
+    </form>
+  </dialog>`;
+
+// onSold bekommt den Verkaufspreis
+export function connectSold(onSold) {
+  $('sold').onclick = () => { $('sold-price').value = $('range').value; $('sold-error').textContent = ''; openSheet($('sheet')); };
+  $('cancel').onclick = () => $('sheet').close();
+  $('sold-form').onsubmit = event => {
+    event.preventDefault();
+    const price = parseEuro($('sold-price').value);
+    if (price === null) { $('sold-error').textContent = 'Bitte eine Zahl eintragen, zum Beispiel 12,50.'; return; }
+    $('sheet').close();   // schließt sofort, damit nicht doppelt gespeichert wird
+    onSold(price);
+  };
 }

@@ -16,7 +16,7 @@
 - [x] „Vinted öffnen“ und App-Store-Link auf der Anzeige-Seite und bei Verkaufen
 - [x] Auf dem iPhone getestet: „Vinted öffnen“ funktioniert aus der App mit Symbol
 - [x] Bundles, Teil 1: mehrere Teile (z. B. drei T-Shirts) zusammenstellen, gemeinsame Vinted-Anzeige mit Gesamtpreis, auch in der Sicherung
-- [ ] Bundles, Teil 2: einmal den Gesamtpreis eintragen, alle Teile gelten als verkauft, die Bilanz zeigt einen Eintrag (Gesamtpreis minus alle Kaufpreise)
+- [x] Bundles, Teil 2: einmal den Gesamtpreis eintragen, alle Teile gelten als verkauft, die Bilanz zeigt einen Eintrag (Gesamtpreis minus alle Kaufpreise)
 
 # Backlog der alten Oberfläche (durch die neue App ersetzt)
 
