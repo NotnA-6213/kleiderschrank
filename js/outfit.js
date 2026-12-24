@@ -2,6 +2,7 @@
 import { KINDS } from './store.js';
 import { daysSince, escapeHtml, picture } from './ui.js';
 import { isCutout } from './photo.js';
+import { shapeOf } from './shape.js';
 
 // optional: Platz, den man dazunehmen kann
 export const SLOTS = [
@@ -65,6 +66,20 @@ function extraSpots(keys, jacket) {
 
 // ---------- Outfit als Bild: Position der Teile in Prozent der Fläche ----------
 
+// Verschiebt und skaliert ein Oberteil so, dass sein Saum zu einer Breite und Mitte passt.
+// Die Größe ändert sich nur wenig, damit ein weiter Pullover weit bleibt.
+function fitHem(spot, shape, target, [least, most], followEdge) {
+  let h = Math.min(spot.h, spot.w / shape.ratio);
+  const hem = h * shape.ratio * shape.width;
+  h *= Math.min(1.08, Math.max(0.82, Math.min(most * target.width, Math.max(least * target.width, hem)) / hem));
+  const bottom = spot.y + spot.h;
+  h = Math.min(h, bottom - 1.5);   // nicht über den oberen Rand
+  const w = h * shape.ratio;
+  const drop = followEdge ? Math.min(6, h * (1 - shape.edge)) : 0;   // Ärmel hängen tiefer als der Saum
+  Object.assign(spot, { w, h, y: bottom - h + drop, center: target.center + w * (0.5 - shape.center) });
+  return { width: w * shape.width, center: target.center };
+}
+
 export function layout(parts) {
   const placed = place(parts);
   if (!placed) {
@@ -90,6 +105,26 @@ export function layout(parts) {
   // Fotos mit Hintergrund brauchen mehr Platz, sonst ist das Teil darauf kaum zu erkennen
   if (placed.shoes && isPlain('shoes')) Object.assign(spots.shoes, { y: 74.5, h: 24 });
   if (extras.length === 1 && isPlain(extras[0])) Object.assign(spots[extras[0]], { y: placed.jacket ? 49 : 14, w: 34, h: 32 });
+  // Saum am Hosenbund ausrichten, das Shirt drunter am Saum darüber
+  const [pants, top, under] = ['pants', 'top', 'under'].map(key => placed[key] && shapeOf(placed[key]));
+  let hem = null;
+  if (pants) {
+    const w = Math.min(spots.pants.w, spots.pants.h * pants.ratio);
+    hem = { width: w * pants.width, center: body + w * (pants.center - 0.5) };
+  }
+  if (top && hem) {
+    const waist = hem;
+    hem = fitHem(spots.top, top, waist, [1.06, 1.16], true);
+    // Ist der Saum immer noch schmaler als der Bund, wird die Hose etwas kleiner
+    const factor = Math.max(0.88, Math.min(1, hem.width / (1.06 * waist.width)));
+    const h = Math.min(spots.pants.h, spots.pants.w / pants.ratio) * factor, w = h * pants.ratio;
+    Object.assign(spots.pants, { w, h, center: waist.center + w * (0.5 - pants.center) });
+    if (h / factor > 45) spots.shoes.y -= h / factor - h;   // bei langen Hosen rücken die Schuhe mit
+  } else if (top) {
+    const w = Math.min(spots.top.w, spots.top.h * top.ratio);
+    hem = { width: w * top.width, center: body + w * (top.center - 0.5) };
+  }
+  if (under && hem) fitHem(spots.under, under, hem, top ? [0.9, 0.98] : [1.06, 1.16], false);
   // Reihenfolge = was hinten liegt, kommt zuerst
   return Object.entries(spots).filter(([key]) => placed[key]).map(([key, { center, w, ...spot }]) => ({ key, item: placed[key], x: center - w / 2, w, ...spot }));
 }

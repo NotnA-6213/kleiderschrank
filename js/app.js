@@ -1,5 +1,5 @@
 // Start der App: Daten laden, Screens anmelden, Offline-Betrieb einschalten
-import { init } from './store.js';
+import { getItems, init } from './store.js';
 import { $, applyTheme, countText, recall, showToast } from './ui.js';
 import { go, register, start } from './router.js';
 import { closet } from './screens/closet.js';
@@ -10,6 +10,7 @@ import { balance, listing, sell } from './screens/sell.js';
 import { bundleListing, chooseParts } from './screens/bundle.js';
 import { settings } from './screens/settings.js';
 import { guide } from './screens/guide.js';
+import { measureShapes } from './shape.js';
 import { startUpdates } from './update.js';
 
 register({
@@ -23,6 +24,7 @@ try {
   start();
   if (!recall('guide-seen', false)) go('anleitung');
   if (migrated) showToast(`${countText(migrated, 'Teil', 'Teile')} aus der alten App übernommen`);
+  setTimeout(() => measureShapes(getItems()), 1000);   // in Ruhe vorab, damit Outfits gleich richtig liegen
 } catch (error) {
   console.error(error);
   $('app').innerHTML = `<div class="failure"><h1>Speicher nicht erreichbar</h1>

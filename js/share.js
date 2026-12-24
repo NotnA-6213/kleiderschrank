@@ -2,10 +2,12 @@
 import { photoUrl } from './ui.js';
 import { isCutout } from './photo.js';
 import { layout } from './outfit.js';
+import { measureShapes } from './shape.js';
 
 const WIDTH = 1080, HEIGHT = 1350, PAD = 60;
 
 export async function outfitImage(outfit, parts) {
+  await measureShapes(parts);
   const canvas = document.createElement('canvas');
   canvas.width = WIDTH;
   canvas.height = HEIGHT;

@@ -19,7 +19,7 @@ Beim ersten Start liegen Beispiele im Schrank: 18 Teile, vier Outfits, ein Bundl
 
 Hintergrund entfernen (iPhone ab iOS 16): Teil mit der Kamera-App fotografieren, in der Fotos-App den Finger darauf halten und „Kopieren“ wählen, dann in der App beim Einlesen auf „Ausschnitt einfügen“ tippen. Mit „Foto aufnehmen“ in der App geht das nicht, weil das Foto nicht in der Fotos-App landet. Ein durchsichtiges Bild lässt sich auch über „Aus Fotos wählen“ nehmen.
 
-Outfits: Oben liegt das ganze Outfit als Bild, unten wischt man durch die Alternativen für das angetippte Teil. „Als Reihen“ zeigt stattdessen alle Plätze untereinander, jeden mit eigener Wischreihe. Die App merkt sich die gewählte Darstellung. „Shirt drunter“ legt ein T-Shirt unter Hoodie oder Pullover, es schaut unten heraus. Die Größen im Bild richten sich nach echten Kleidungslängen, am besten passt es mit Ausschnitten ohne Hintergrund. Was wohin passt, stellt man beim Einlesen ein (Drunter, Drüber, Beides). Extras haben eine Art (Kopf, Schmuck, Tasche, Sonstiges), von jeder passt eins ins Outfit. „Festhalten“ schützt ein Teil vor dem Würfel. Der Würfel bevorzugt lange nicht Getragenes und höchstens eine kräftige Farbe. Ist das Wetter eingeschaltet, nimmt er bei Kälte oder Regen eine Jacke dazu und lässt bei Wärme den Hoodie weg.
+Outfits: Oben liegt das ganze Outfit als Bild, unten wischt man durch die Alternativen für das angetippte Teil. „Als Reihen“ zeigt stattdessen alle Plätze untereinander, jeden mit eigener Wischreihe. Die App merkt sich die gewählte Darstellung. „Shirt drunter“ legt ein T-Shirt unter Hoodie oder Pullover, es schaut unten heraus. Die Größen im Bild richten sich nach echten Kleidungslängen, am besten passt es mit Ausschnitten ohne Hintergrund. Dort misst die App Saum und Hosenbund und richtet das Oberteil danach aus. Was wohin passt, stellt man beim Einlesen ein (Drunter, Drüber, Beides). Extras haben eine Art (Kopf, Schmuck, Tasche, Sonstiges), von jeder passt eins ins Outfit. „Festhalten“ schützt ein Teil vor dem Würfel. Der Würfel bevorzugt lange nicht Getragenes und höchstens eine kräftige Farbe. Ist das Wetter eingeschaltet, nimmt er bei Kälte oder Regen eine Jacke dazu und lässt bei Wärme den Hoodie weg.
 
 Das Vinted-Guthaben auf der Bilanz-Seite trägt man von Hand ein. „Vinted öffnen“ ist ein normaler Link, die App überträgt dabei keine Daten an Vinted.
 
@@ -42,6 +42,7 @@ Ohne Bibliotheken und ohne Build. `index.html` mit Live Server öffnen (per Dopp
 | `js/outfit.js` | Regeln für Outfits: Lagen, Anordnung im Bild, Würfel |
 | `js/offer.js` | Bausteine für Anzeigen: Preisregler, Zustand, Texte zum Kopieren |
 | `js/ui.js` | Bausteine: Symbole, Chips, Meldungen, Zahlen |
+| `js/shape.js` | Misst Saum und Hosenbund, damit Outfits im Bild zusammenpassen |
 | `js/weather.js`, `js/share.js` | Wetter, Outfit als Bild |
 | `js/screens/` | ein Screen je Datei, `sell.js` enthält Verkaufen, Anzeige und Bilanz, `bundle.js` die Bundles |
 | `css/style.css` | Aussehen |

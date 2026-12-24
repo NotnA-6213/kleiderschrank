@@ -3,6 +3,7 @@ import { OCCASIONS, getItems, getOutfits, newId, partsOf, removeOutfit, saveItem
 import { $, attempt, chip, escapeHtml, fill, handOver, icon, openSheet, picture, recall, remember, showToast } from '../ui.js';
 import { refresh } from '../router.js';
 import { SLOTS, canLayer, figure, optionsFor, place, roll, slotOf } from '../outfit.js';
+import { measureShapes } from '../shape.js';
 import { outfitImage } from '../share.js';
 import { getWeather, weatherOn } from '../weather.js';
 
@@ -361,4 +362,11 @@ export function outfits(root) {
   }
   renderSaved();
   show(view);
+  // Meist schon beim Start der App gemessen, sonst rückt das Bild kurz danach zurecht
+  const saved = $('saved');
+  measureShapes(items).then(added => {
+    if (!added || !saved.isConnected) return;
+    renderSaved();
+    if (slots.length > 1 && view === 'combine' && style === 'picture') renderStage();
+  });
 }
