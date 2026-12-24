@@ -1,30 +1,9 @@
 // Neues Teil einlesen oder ein vorhandenes bearbeiten
 import { CATEGORIES, COLORS, SEASONS, getItem, newId, saveItems } from '../store.js';
 import { $, attempt, chip, escapeHtml, fill, icon, parseEuro, picture, showToast, swatch } from '../ui.js';
+import { isCutout, pasteImage, preparePhoto } from '../photo.js';
 import { back, go } from '../router.js';
 import { resetFilters } from './closet.js';
-
-const MAX_SIZE = 1000;   // längste Kante in Pixeln, ein Foto braucht so etwa 100 bis 200 KB
-
-async function shrink(file) {
-  const url = URL.createObjectURL(file);
-  try {
-    const image = new Image();
-    image.src = url;
-    await image.decode();
-    const scale = Math.min(1, MAX_SIZE / Math.max(image.naturalWidth, image.naturalHeight));
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.round(image.naturalWidth * scale);
-    canvas.height = Math.round(image.naturalHeight * scale);
-    const context = canvas.getContext('2d');
-    context.fillStyle = '#FFFFFF';
-    context.fillRect(0, 0, canvas.width, canvas.height);
-    context.drawImage(image, 0, 0, canvas.width, canvas.height);
-    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.8));
-    if (!blob) throw new Error('Foto konnte nicht verkleinert werden');
-    return blob;
-  } finally { URL.revokeObjectURL(url); }
-}
 
 export function edit(root, id) {
   const existing = id && getItem(id);
@@ -51,6 +30,11 @@ export function edit(root, id) {
       <span id="picture" style="display: contents"></span>
       <label class="change">${icon('image')}Ändern<input class="visually-hidden" type="file" accept="image/*"></label>
     </div>
+    <section id="cut">
+      <h3>Hintergrund entfernen</h3>
+      <p class="muted" id="cut-hint"></p>
+      <button type="button" class="pill secondary wide" id="paste">${icon('copy')}Ausschnitt einfügen</button>
+    </section>
     <label class="field">Name<input id="name" maxlength="40" autocomplete="off" placeholder="z. B. Oversize Hoodie" value="${escapeHtml(draft.name ?? '')}"></label>
     <section><h3>Kategorie</h3><div class="wrap" id="categories"></div></section>
     <div class="pair">
@@ -75,6 +59,11 @@ export function edit(root, id) {
     $('pick').hidden = visible;
     $('preview').hidden = !visible;
     if (visible) $('picture').innerHTML = picture(draft);
+    const cutout = isCutout(draft.photo) && !draft.example;
+    $('cut').hidden = cutout;
+    $('cut-hint').textContent = draft.photo && !draft.example
+      ? 'Finger auf das Foto halten, „Motiv kopieren“ wählen, dann hier tippen.'
+      : 'Schon in der Fotos-App ausgeschnitten und kopiert? Dann hier tippen.';
   }
   function renderChoices() {
     const choices = (key, names, extra = () => '') => names.map(name =>
@@ -86,19 +75,40 @@ export function edit(root, id) {
   const form = $('form');
   $('back').onclick = () => back(existing ? `teil/${encodeURIComponent(id)}` : 'schrank');
 
+  async function usePhoto(file) {
+    try {
+      const photo = await preparePhoto(file);
+      if (!form.isConnected) return false;
+      draft.photo = photo;
+      draft.example = false;   // mit eigenem Foto ist es kein Beispiel mehr
+      $('error').textContent = '';
+      showPicture();
+      return true;
+    } catch (e) {
+      if (form.isConnected) $('error').textContent = 'Dieses Bild lässt sich nicht öffnen.';
+      return false;
+    }
+  }
+
+  $('paste').onclick = async () => {
+    const { photo, example } = draft;
+    let image;
+    try { image = await pasteImage(); } catch (e) {
+      console.error(e);
+      showToast('Nichts eingefügt. Tippe noch einmal und bestätige mit „Einsetzen“.');
+      return;
+    }
+    if (!image) { showToast('Kein Bild kopiert. Halte erst den Finger auf das Foto.'); return; }
+    if (!form.isConnected || !await usePhoto(image)) return;
+    const text = isCutout(draft.photo) ? 'Ausschnitt eingefügt' : 'Bild eingefügt, es hat noch einen Hintergrund';
+    const undo = () => { if (form.isConnected) { Object.assign(draft, { photo, example }); showPicture(); } };
+    if (photo) showToast(text, 'Rückgängig', undo); else showToast(text);
+  };
   form.querySelectorAll('input[type="file"]').forEach(input => {
-    input.onchange = async () => {
+    input.onchange = () => {
       const file = input.files[0];
       input.value = '';
-      if (!file) return;
-      try {
-        const photo = await shrink(file);
-        if (!form.isConnected) return;
-        draft.photo = photo;
-        draft.example = false;   // mit eigenem Foto ist es kein Beispiel mehr
-        $('error').textContent = '';
-        showPicture();
-      } catch (e) { if (form.isConnected) $('error').textContent = 'Dieses Bild lässt sich nicht öffnen.'; }
+      if (file) usePhoto(file);
     };
   });
 

@@ -28,8 +28,8 @@ export function guide(root) {
       <p>Die App speichert eine eigene Kopie auf deinem iPhone.</p>
       <ol class="steps">
         <li>${icon('light')}Bei Tageslicht glatt hinlegen</li>
-        <li>${icon('camera')}Von oben auf ruhigem Hintergrund knipsen</li>
-        <li>${icon('plus')}Oder vorhandene Fotos auswählen</li>
+        <li>${icon('camera')}Von oben knipsen oder vorhandenes Foto auswählen</li>
+        <li>${icon('copy')}Hintergrund weg: Finger aufs Foto, „Motiv kopieren“, dann „Ausschnitt einfügen“</li>
         <li>${icon('trash')}Die Beispiele löschst du alle auf einmal in den Einstellungen</li>
       </ol>
     </section>

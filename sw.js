@@ -1,11 +1,11 @@
 // Legt die App fest auf dem Handy ab, damit sie ohne Internet startet.
 // WICHTIG: Nach jeder Änderung an der App die VERSION erhöhen, sonst bekommen Handys sie nicht.
-const VERSION = 4;
+const VERSION = 5;
 const CACHE = `schrank-v${VERSION}`;
 const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Inter:wght@400;500;600;700&display=swap';
 const FILES = [
   './', 'manifest.webmanifest', 'css/style.css', 'icons/icon-180.png', 'icons/icon-512.png',
-  'js/app.js', 'js/examples.js', 'js/router.js', 'js/share.js', 'js/store.js', 'js/ui.js', 'js/weather.js',
+  'js/app.js', 'js/examples.js', 'js/photo.js', 'js/router.js', 'js/share.js', 'js/store.js', 'js/ui.js', 'js/weather.js',
   'js/screens/closet.js', 'js/screens/detail.js', 'js/screens/edit.js', 'js/screens/guide.js',
   'js/screens/outfits.js', 'js/screens/sell.js', 'js/screens/settings.js'
 ];

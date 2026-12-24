@@ -1,5 +1,6 @@
 // Zeichnet ein gemerktes Outfit als Bild zum Teilen
 import { photoUrl } from './ui.js';
+import { isCutout } from './photo.js';
 
 const WIDTH = 1080, HEIGHT = 1350, PAD = 60, GAP = 24;
 
@@ -39,9 +40,9 @@ export async function outfitImage(outfit, parts) {
       const image = new Image();
       image.src = photoUrl(item.photo);
       await image.decode();
-      // Fotos füllen die Fläche, gezeichnete Beispiele bleiben ganz sichtbar
-      const fit = item.photo.type === 'image/svg+xml' ? Math.min : Math.max;
-      const scale = fit(cellWidth / image.naturalWidth, cellHeight / image.naturalHeight);
+      // Fotos füllen die Fläche, Ausschnitte und Beispiele bleiben ganz sichtbar
+      const cutout = isCutout(item.photo);
+      const scale = (cutout ? 0.92 : 1) * (cutout ? Math.min : Math.max)(cellWidth / image.naturalWidth, cellHeight / image.naturalHeight);
       const width = image.naturalWidth * scale, height = image.naturalHeight * scale;
       context.drawImage(image, x + (cellWidth - width) / 2, y + (cellHeight - height) / 2, width, height);
     }

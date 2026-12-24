@@ -11,6 +11,8 @@ Ausnahmen, die ins Internet gehen: Die Schriften kommen von Google. Wer das Wett
 
 Beim ersten Start liegen ein paar Beispiele im Schrank. Unter Einstellungen → „Alle Beispiele löschen“ verschwinden sie auf einmal, eigene Teile bleiben. Dort lassen sie sich auch wieder laden.
 
+Hintergrund entfernen: beim Einlesen den Finger auf das Foto halten, „Motiv kopieren“ wählen und auf „Ausschnitt einfügen“ tippen (iPhone ab iOS 16). Ein durchsichtiges Bild lässt sich auch über „Aus Fotos wählen“ nehmen.
+
 Das Vinted-Guthaben auf der Bilanz-Seite trägt man von Hand ein. „Vinted öffnen“ ist ein normaler Link, die App überträgt dabei keine Daten an Vinted.
 
 ## Entwickeln
@@ -22,6 +24,7 @@ Ohne Bibliotheken und ohne Build. `index.html` mit Live Server öffnen (per Dopp
 | `js/router.js` | Wechsel zwischen den Screens (`#/schrank`, `#/teil/…`) |
 | `js/store.js` | Speichern, Laden, Sicherung, Übernahme aus der alten App |
 | `js/examples.js` | Beispielteile und -outfits für den ersten Start |
+| `js/photo.js` | Fotos verkleinern, Ausschnitte erkennen und einfügen |
 | `js/ui.js` | Bausteine: Symbole, Chips, Meldungen, Zahlen |
 | `js/weather.js`, `js/share.js` | Wetter, Outfit als Bild |
 | `js/screens/` | ein Screen je Datei, `sell.js` enthält Verkaufen, Anzeige und Bilanz |

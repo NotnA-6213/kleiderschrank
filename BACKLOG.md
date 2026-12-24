@@ -8,12 +8,13 @@
 - [x] Startet als App mit Symbol und ohne Internet
 - [ ] Auf einem echten iPhone testen (Kamera, Sicherung in „Dateien“, Abstände, Standort)
 - [ ] Schriften lokal ins Projekt legen statt von Google laden
-- [ ] Hintergrund der Fotos freistellen
+- [x] Fotos freistellen, Stufe 1: Ausschnitt vom iPhone einfügen („Motiv kopieren“), einheitliche Fläche für hell und dunkel
+- [ ] Fotos freistellen, Stufe 2 (nur falls Stufe 1 zu umständlich ist): automatisch in der App per KI-Modell, braucht eine Bibliothek und etwa 40 MB Download, vorher Lizenz und Speicher auf dem iPhone prüfen
 - [ ] An die Sicherung erinnern, wenn die letzte lange her ist
 - [x] Vinted-Guthaben auf der Bilanz-Seite von Hand eintragen, auch in der Sicherung
 - [x] Wetter auch auf der Startseite (Schrank), Tipp darauf öffnet Outfits
 - [x] „Vinted öffnen“ und App-Store-Link auf der Anzeige-Seite und bei Verkaufen
-- [ ] Auf dem iPhone testen, ob „Vinted öffnen“ aus der App mit Symbol die Vinted-App startet
+- [x] Auf dem iPhone getestet: „Vinted öffnen“ funktioniert aus der App mit Symbol
 
 # Backlog der alten Oberfläche (durch die neue App ersetzt)
 

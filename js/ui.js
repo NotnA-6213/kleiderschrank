@@ -1,5 +1,6 @@
 // Gemeinsame Bausteine für alle Screens
 import { COLORS } from './store.js';
+import { isCutout } from './photo.js';
 
 export const $ = id => document.getElementById(id);
 
@@ -61,7 +62,7 @@ export function photoUrl(blob) {
   if (!urls.has(blob)) urls.set(blob, URL.createObjectURL(blob));
   return urls.get(blob);
 }
-export const picture = item => (item.photo ? `<img src="${photoUrl(item.photo)}" alt="" decoding="async"${item.photo.type === 'image/svg+xml' ? ' class="drawing"' : ''}>` : `<span class="no-photo">${icon('hanger')}</span>`);
+export const picture = item => (item.photo ? `<img src="${photoUrl(item.photo)}" alt="" decoding="async"${isCutout(item.photo) ? ' class="cutout"' : ''}>` : `<span class="no-photo">${icon('hanger')}</span>`);
 
 // ---------- Symbole ----------
 
