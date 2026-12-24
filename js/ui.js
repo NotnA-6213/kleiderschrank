@@ -152,7 +152,8 @@ export function showToast(text, actionLabel, action) {
 export async function attempt(promise) {
   try { await promise; return true; } catch (error) {
     console.error(error);
-    showToast(error?.name === 'QuotaExceededError' ? 'Speicher voll, nicht gesichert' : 'Speichern hat nicht geklappt');
+    showToast(error?.name === 'QuotaExceededError' ? 'Speicher voll, nicht gesichert'
+      : `Speichern hat nicht geklappt (${error?.name || 'unbekannter Fehler'})`);
     return false;
   }
 }

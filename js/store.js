@@ -64,6 +64,23 @@ async function transact(mode, work) {
 }
 const write = work => transact('readwrite', work);
 
+// ---------- Fotos in der Datenbank ----------
+
+// Safari kann Bilddateien (Blobs) in der Datenbank ablehnen, reine Bytes nicht.
+// Deshalb: beim Speichern Blob → Bytes, beim Laden Bytes → Blob.
+const packed = new WeakMap();
+function packPhoto(blob) {
+  if (!packed.has(blob)) {
+    const work = new Response(blob).arrayBuffer().then(bytes => ({ type: blob.type, bytes }));
+    work.catch(() => packed.delete(blob));
+    packed.set(blob, work);
+  }
+  return packed.get(blob);
+}
+const packItems = list => Promise.all(list.map(async item => ({ ...item, photo: item.photo && await packPhoto(item.photo) })));
+// Fotos aus älteren Versionen liegen noch als Blob da und bleiben lesbar
+const unpackItem = item => (item.photo && !(item.photo instanceof Blob) ? { ...item, photo: new Blob([item.photo.bytes], { type: item.photo.type }) } : item);
+
 // ---------- Lesen ----------
 
 export const getItems = () => items.filter(item => !item.sold);
@@ -80,14 +97,15 @@ const outfitOrder = (a, b) => b.favorite - a.favorite || byNewest(a, b);
 async function load() {
   const [itemRequest, outfitRequest] = await transact('readonly', tx =>
     [tx.objectStore('items').getAll(), tx.objectStore('outfits').getAll()]);
-  items = itemRequest.result.sort(byNewest);
+  items = itemRequest.result.map(unpackItem).sort(byNewest);
   outfits = outfitRequest.result.sort(outfitOrder);
 }
 
 // ---------- Schreiben (Arbeitsspeicher ändert sich erst nach Erfolg) ----------
 
 export async function saveItems(changed) {
-  await write(tx => { changed.forEach(item => tx.objectStore('items').put(item)); });
+  const rows = await packItems(changed);
+  await write(tx => { rows.forEach(item => tx.objectStore('items').put(item)); });
   const ids = changed.map(item => item.id);
   items = [...changed, ...items.filter(item => !ids.includes(item.id))].sort(byNewest);
 }
@@ -108,13 +126,15 @@ export async function removeOutfit(id) {
 
 // ---------- Beispiele ----------
 
+const pack = async entries => ({ items: await packItems(entries.items), outfits: entries.outfits });
 const putAll = (tx, entries) => {
   entries.items.forEach(item => tx.objectStore('items').put(item));
   entries.outfits.forEach(outfit => tx.objectStore('outfits').put(outfit));
 };
 // Auch zum Wiederherstellen nach „Rückgängig“
 export async function addExamples(examples = createExamples()) {
-  await write(tx => putAll(tx, examples));
+  const rows = await pack(examples);
+  await write(tx => putAll(tx, rows));
   await load();
 }
 // Löscht alle Beispiele in einem Schritt und gibt sie für „Rückgängig“ zurück. Eigenes bleibt.
@@ -131,7 +151,7 @@ export async function removeExamples() {
 async function addExamplesOnce() {
   const [flag] = await transact('readonly', tx => [tx.objectStore('meta').get('examples')]);
   if (flag.result) return;
-  const examples = items.length || outfits.length ? { items: [], outfits: [] } : createExamples();
+  const examples = items.length || outfits.length ? { items: [], outfits: [] } : await pack(createExamples());
   await write(tx => { putAll(tx, examples); tx.objectStore('meta').put(true, 'examples'); });
   await load();
 }
@@ -197,9 +217,9 @@ async function migrateOldApp() {
   const newItems = await Promise.all(oldItems.map((old, i) =>
     cleanItem({ ...old, photo: old.image, category: OLD_CATEGORIES[old.category], createdAt: now - i })));
   const newOutfits = oldOutfits.map((old, i) => cleanOutfit({ ...old, createdAt: now - i }));
+  const rows = await pack({ items: newItems, outfits: newOutfits });
   await write(tx => {
-    newItems.forEach(item => tx.objectStore('items').put(item));
-    newOutfits.forEach(outfit => tx.objectStore('outfits').put(outfit));
+    putAll(tx, rows);
     tx.objectStore('meta').put(true, 'migrated');
   });
   return newItems.length;
@@ -241,10 +261,11 @@ export async function readBackup(file) {
 
 // Ersetzt alles in einem Schritt: klappt etwas nicht, bleibt der alte Stand
 export async function restoreBackup(backup) {
+  const rows = await pack(backup);
   await write(tx => {
     tx.objectStore('items').clear();
     tx.objectStore('outfits').clear();
-    putAll(tx, backup);
+    putAll(tx, rows);
   });
   await load();
 }
