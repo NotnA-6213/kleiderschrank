@@ -1,4 +1,5 @@
 // Regeln für Outfits: welche Plätze es gibt, was wohin passt, wie das Bild liegt und wie der Würfel mischt
+import { KINDS } from './store.js';
 import { daysSince, escapeHtml, picture } from './ui.js';
 import { isCutout } from './photo.js';
 
@@ -9,9 +10,13 @@ export const SLOTS = [
   { key: 'under', label: 'Shirt drunter', categories: ['Oberteile', 'Trikots'], optional: true },
   { key: 'pants', label: 'Hose', categories: ['Hosen'] },
   { key: 'shoes', label: 'Schuhe', categories: ['Schuhe'] },
-  { key: 'extra', label: 'Extra', categories: ['Extras'], optional: true }
+  // Extras: ein Platz pro Art, kind null heißt Sonstiges
+  ...Object.entries(KINDS).map(([kind, label]) => ({ key: kind, label, categories: ['Extras'], kind, optional: true })),
+  { key: 'extra', label: 'Sonstiges', categories: ['Extras'], kind: null, optional: true }
 ];
-export const slotOf = item => SLOTS.find(slot => slot.categories.includes(item.category));
+const EXTRAS = SLOTS.filter(slot => slot.categories.includes('Extras')).map(slot => slot.key);
+const fits = (slot, item) => slot.categories.includes(item.category) && (slot.kind === undefined || slot.kind === (item.kind ?? null));
+export const slotOf = item => SLOTS.find(slot => fits(slot, item));
 export const isTop = category => SLOTS[1].categories.includes(category);
 
 // ---------- Was passt auf welchen Platz? ----------
@@ -27,7 +32,7 @@ export function optionsFor(key, items, added, selected) {
   if (key === 'top') return added.under ? tops.filter(item => goesOver(item) && tops.some(other => other !== item && goesUnder(other))) : tops;
   if (key === 'under') return tops.filter(item => goesUnder(item) && item.id !== selected.top);
   const slot = SLOTS.find(entry => entry.key === key);
-  return items.filter(item => slot.categories.includes(item.category));
+  return items.filter(item => fits(slot, item));
 }
 
 // Verteilt Teile auf die Plätze. Bei zwei Oberteilen liegt das erste oben. null, wenn ein Platz doppelt belegt wäre.
@@ -45,6 +50,19 @@ export function place(parts) {
   return placed;
 }
 
+// Extras liegen links in zwei Spalten, mit Jacke darunter. Unten links bleibt Platz für den Würfel.
+function extraSpots(keys, jacket) {
+  const rows = Math.ceil(keys.length / 2);
+  const h = !jacket ? 26 : rows > 1 ? 15 : 22;
+  const start = !jacket ? 14 : rows > 1 ? 48 : 54;
+  return Object.fromEntries(keys.map((key, i) => {
+    const alone = keys.length === 1 || (i === keys.length - 1 && i % 2 === 0);
+    const small = key === 'jewelry' ? 0.85 : 1;   // Schmuck kleiner als eine Tasche, aber noch gut zu erkennen
+    const y = start + Math.floor(i / 2) * (h + (jacket ? 0.5 : 4)) + h * (1 - small) / 2;
+    return [key, { center: alone ? 25 : i % 2 ? 37 : 13, y, w: (alone ? 26 : 22) * small, h: h * small }];
+  }));
+}
+
 // ---------- Outfit als Bild: Position der Teile in Prozent der Fläche ----------
 
 export function layout(parts) {
@@ -54,7 +72,8 @@ export function layout(parts) {
     const columns = Math.ceil(Math.sqrt(parts.length)), rows = Math.ceil(parts.length / columns);
     return parts.map((item, i) => ({ key: '', item, x: (i % columns) * 100 / columns + 1, y: Math.floor(i / columns) * 100 / rows + 1, w: 100 / columns - 2, h: 100 / rows - 2 }));
   }
-  const side = placed.jacket || placed.extra;
+  const extras = EXTRAS.filter(key => placed[key]);
+  const side = placed.jacket || extras.length;
   const body = side ? 73 : 50;      // Mitte von Oberteil, Hose und Schuhen
   const wide = side ? 50 : 70;      // Platz für ausgebreitete Ärmel
   // Die Höhe folgt der echten Länge: 1 % sind etwa 2 cm. Nur Schuhe sind größer, sonst gehen sie unter. Breite Teile wie kurze Hosen stoßen zuerst an die Breite.
@@ -62,7 +81,7 @@ export function layout(parts) {
   const long = placed.under || placed.top?.layer === 'over';
   const spots = {
     jacket: { center: 25, y: 3, w: 46, h: 44 },
-    extra: { center: 25, y: 58, w: 24, h: 22 },
+    ...extraSpots(extras, placed.jacket),
     pants: { center: body, y: 37, w: 29, h: 50, at: 'top' },              // der Bund steckt unter dem Oberteil
     under: { center: body, y: 9.5, w: wide, h: 36, at: 'bottom', hem: true },   // schaut unten heraus
     top: { center: body, y: long ? 2 : 6, w: wide, h: long ? 40 : 36, at: 'bottom' },
@@ -70,7 +89,7 @@ export function layout(parts) {
   };
   // Fotos mit Hintergrund brauchen mehr Platz, sonst ist das Teil darauf kaum zu erkennen
   if (placed.shoes && isPlain('shoes')) Object.assign(spots.shoes, { y: 74.5, h: 24 });
-  if (placed.extra && isPlain('extra')) Object.assign(spots.extra, { y: 54, w: 34, h: 32 });
+  if (extras.length === 1 && isPlain(extras[0])) Object.assign(spots[extras[0]], { y: placed.jacket ? 49 : 14, w: 34, h: 32 });
   // Reihenfolge = was hinten liegt, kommt zuerst
   return Object.entries(spots).filter(([key]) => placed[key]).map(([key, { center, w, ...spot }]) => ({ key, item: placed[key], x: center - w / 2, w, ...spot }));
 }

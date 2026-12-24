@@ -1,5 +1,5 @@
 // Neues Teil einlesen oder ein vorhandenes bearbeiten
-import { CATEGORIES, COLORS, SEASONS, getItem, newId, saveItems } from '../store.js';
+import { CATEGORIES, COLORS, KINDS, SEASONS, getItem, newId, saveItems } from '../store.js';
 import { $, attempt, chip, escapeHtml, fill, icon, parseEuro, picture, showToast, swatch } from '../ui.js';
 import { isCutout, pasteImage, preparePhoto } from '../photo.js';
 import { isTop } from '../outfit.js';
@@ -11,7 +11,7 @@ export function edit(root, id) {
   const existing = id && getItem(id);
   if (id && !existing) { go('schrank', { replace: true }); return; }
   const draft = existing ? { ...existing } : {
-    id: newId(), category: 'Oberteile', color: 'Schwarz', season: 'Ganzjährig', layer: null, photo: null,
+    id: newId(), category: 'Oberteile', color: 'Schwarz', season: 'Ganzjährig', layer: null, kind: null, photo: null,
     condition: null, asking: null, lastWorn: null, sold: null, example: false
   };
 
@@ -39,6 +39,7 @@ export function edit(root, id) {
     </section>
     <label class="field">Name<input id="name" maxlength="40" autocomplete="off" placeholder="z. B. Oversize Hoodie" value="${escapeHtml(draft.name ?? '')}"></label>
     <section><h3>Kategorie</h3><div class="wrap" id="categories"></div></section>
+    <section id="kind"><h3>Art</h3><div class="wrap" id="kinds"></div></section>
     <section id="layers">
       <h3 id="layer-title">Wie trägst du es?</h3>
       <div class="segmented three" role="radiogroup" aria-labelledby="layer-title">
@@ -77,6 +78,9 @@ export function edit(root, id) {
       chip(name, name === draft[key], () => { draft[key] = name; renderChoices(); }, extra(name)));
     fill($('categories'), choices('category', CATEGORIES));
     $('layers').hidden = !isTop(draft.category);
+    $('kind').hidden = draft.category !== 'Extras';
+    fill($('kinds'), [...Object.entries(KINDS), [null, 'Sonstiges']].map(([kind, label]) =>
+      chip(label, (draft.kind ?? null) === kind, () => { draft.kind = kind; renderChoices(); })));
     fill($('colors'), choices('color', Object.keys(COLORS), swatch));
     fill($('seasons'), choices('season', SEASONS));
   }
@@ -129,6 +133,7 @@ export function edit(root, id) {
     const saved = await attempt(saveItems([{
       ...draft, name, size: $('size').value.trim(), price: parseEuro($('price').value),
       layer: (isTop(draft.category) && form.elements.layer.value) || null,
+      kind: (draft.category === 'Extras' && draft.kind) || null,
       sell: form.elements.status.value === 'sell', createdAt: draft.createdAt ?? Date.now()
     }]));
     if (!form.isConnected) return;
