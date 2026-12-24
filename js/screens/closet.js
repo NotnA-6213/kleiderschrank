@@ -1,7 +1,8 @@
 // Schrank: alle Teile mit Suche, Kategorien und Filtern
 import { COLORS, SEASONS, getItems, hasExamples } from '../store.js';
+import { backupDue, snoozeBackup, unsavedItems } from '../reminder.js';
 import { getWeather } from '../weather.js';
-import { $, chip, countText, escapeHtml, fill, icon, openSheet, picture, swatch } from '../ui.js';
+import { $, chip, countText, escapeHtml, fill, icon, openSheet, picture, showToast, swatch } from '../ui.js';
 
 const EMPTY = () => ({ category: 'Alle', query: '', color: [], season: [], sell: [] });
 let state = EMPTY();
@@ -29,7 +30,10 @@ function needsInstall() {
 
 export function closet(root) {
   const items = getItems();
+  // Höchstens ein Hinweis auf einmal, der wichtigste zuerst
   const showInstall = needsInstall() && !installClosed;
+  const showBackup = !showInstall && backupDue();
+  const unsaved = unsavedItems().length;
   root.innerHTML = `<div class="closet">
     <header class="closet-head">
       <div>
@@ -45,7 +49,11 @@ export function closet(root) {
       <a href="#/anleitung">${icon('addScreen')}<span><strong>Erst zum Home-Bildschirm</strong>Dann Kleidung einlesen. So geht’s</span></a>
       <button id="install-close" aria-label="Hinweis schließen">${icon('close')}</button>
     </aside>
-    <aside class="install" id="examples" ${hasExamples() && !showInstall && !examplesClosed ? '' : 'hidden'}>
+    <aside class="install" id="backup-hint" ${showBackup ? '' : 'hidden'}>
+      <a href="#/einstellungen">${icon('save')}<span><strong>Zeit für eine Sicherung</strong>${unsaved === 1 ? '1 neues Teil ist' : `${unsaved} neue Teile sind`} noch nicht gesichert</span></a>
+      <button id="backup-later" aria-label="Später erinnern">${icon('close')}</button>
+    </aside>
+    <aside class="install" id="examples" ${hasExamples() && !showInstall && !showBackup && !examplesClosed ? '' : 'hidden'}>
       <a href="#/einstellungen">${icon('hanger')}<span><strong>Beispiele zum Ausprobieren</strong>Alle löschen in den Einstellungen</span></a>
       <button id="examples-close" aria-label="Hinweis schließen">${icon('close')}</button>
     </aside>
@@ -92,6 +100,7 @@ export function closet(root) {
   });
 
   $('install-close').onclick = () => { installClosed = true; $('install').hidden = true; };
+  $('backup-later').onclick = () => { snoozeBackup(); $('backup-hint').hidden = true; showToast('Erinnerung kommt in einer Woche wieder'); };
   $('examples-close').onclick = () => { examplesClosed = true; $('examples').hidden = true; };
   if (!items.length) return;
   // Kategorie kann nach dem Löschen oder Verkaufen leer sein

@@ -42,7 +42,7 @@ export function guide(root) {
       <p>Deine Daten liegen nur auf diesem iPhone. Löschst du das Symbol, sind sie weg.</p>
       <ol class="steps">
         <li>${icon('settings')}Einstellungen öffnen</li>
-        <li>${icon('save')}„Sicherung erstellen“ und in „Dateien“ ablegen</li>
+        <li>${icon('save')}„Sicherung erstellen“ und in „Dateien“ ablegen, am besten in iCloud Drive</li>
         <li>${icon('load')}Auf einem neuen Handy wieder laden</li>
       </ol>
     </section>

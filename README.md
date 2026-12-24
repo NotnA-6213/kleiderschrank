@@ -7,7 +7,7 @@ Ausnahmen, die ins Internet gehen: Die Schriften kommen von Google. Wer das Wett
 ## Benutzen (iPhone)
 1. Seite in Safari öffnen, dann Teilen → „Zum Home-Bildschirm“.
 2. Ab dann nur noch über das Symbol öffnen. Safari und das Symbol haben getrennte Speicher.
-3. Ab und zu unter Einstellungen „Sicherung erstellen“ und die Datei in „Dateien“ oder iCloud ablegen. Wer das Symbol löscht, löscht auch die Daten.
+3. Ab und zu unter Einstellungen „Sicherung erstellen“ und die Datei in „Dateien“ ablegen, am besten in iCloud Drive. Der Schrank erinnert daran, wenn 5 neue Teile ungesichert sind oder eines seit 14 Tagen. Wer das Symbol löscht, löscht auch die Daten.
 
 Beim ersten Start liegen ein paar Beispiele im Schrank. Unter Einstellungen → „Alle Beispiele löschen“ verschwinden sie auf einmal, eigene Teile bleiben. Dort lassen sie sich auch wieder laden.
 
@@ -25,6 +25,7 @@ Ohne Bibliotheken und ohne Build. `index.html` mit Live Server öffnen (per Dopp
 | `js/store.js` | Speichern, Laden, Sicherung, Übernahme aus der alten App |
 | `js/examples.js` | Beispielteile und -outfits für den ersten Start |
 | `js/photo.js` | Fotos verkleinern, Ausschnitte erkennen und einfügen |
+| `js/reminder.js` | Erinnerung an die Sicherung |
 | `js/ui.js` | Bausteine: Symbole, Chips, Meldungen, Zahlen |
 | `js/weather.js`, `js/share.js` | Wetter, Outfit als Bild |
 | `js/screens/` | ein Screen je Datei, `sell.js` enthält Verkaufen, Anzeige und Bilanz |

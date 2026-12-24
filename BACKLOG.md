@@ -10,7 +10,7 @@
 - [ ] Schriften lokal ins Projekt legen statt von Google laden
 - [x] Fotos freistellen, Stufe 1: Ausschnitt aus der Fotos-App einfügen, einheitliche Fläche für hell und dunkel
 - [ ] Fotos freistellen, Stufe 2 (nur falls Stufe 1 zu umständlich ist): automatisch in der App per KI-Modell, braucht eine Bibliothek und etwa 40 MB Download, vorher Lizenz und Speicher auf dem iPhone prüfen
-- [ ] An die Sicherung erinnern, wenn die letzte lange her ist
+- [x] An die Sicherung erinnern, wenn neue Teile noch nicht gesichert sind
 - [x] Vinted-Guthaben auf der Bilanz-Seite von Hand eintragen, auch in der Sicherung
 - [x] Wetter auch auf der Startseite (Schrank), Tipp darauf öffnet Outfits
 - [x] „Vinted öffnen“ und App-Store-Link auf der Anzeige-Seite und bei Verkaufen
