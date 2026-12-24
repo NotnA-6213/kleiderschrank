@@ -176,14 +176,25 @@ const putAll = (tx, entries) => {
 };
 // Auch zum Wiederherstellen nach „Rückgängig“
 export async function addExamples(examples = createExamples()) {
-  const rows = await pack(examples);
-  await write(tx => putAll(tx, rows));
+  // Ein Beispiel mit eigenem Foto gehört dem Nutzer und wird nicht überschrieben
+  const free = (list, own) => list.filter(entry => !own.some(o => o.id === entry.id && !o.example));
+  const rows = await pack({ items: free(examples.items, items), outfits: free(examples.outfits, outfits) });
+  const taken = new Set(bundles.flatMap(bundle => [bundle.id, ...bundle.itemIds]));
+  const added = examples.bundles.filter(bundle => ![bundle.id, ...bundle.itemIds].some(id => taken.has(id)));
+  const next = [...bundles, ...added].sort(byNewest);
+  await write(tx => { putAll(tx, rows); tx.objectStore('meta').put(next, 'bundles'); });
   await load();
 }
 // Löscht alle Beispiele in einem Schritt und gibt sie für „Rückgängig“ zurück. Eigenes bleibt.
 export async function removeExamples() {
   const examples = { items: items.filter(item => item.example), outfits: outfits.filter(outfit => outfit.example) };
+  // Ein Bundle bleibt nur, wenn darin noch zwei eigene Teile stecken
+  const gone = new Set(examples.items.map(item => item.id));
+  const staysBundle = bundle => bundle.itemIds.filter(id => !gone.has(id)).length > 1;
+  examples.bundles = bundles.filter(bundle => !staysBundle(bundle));
+  const next = bundles.filter(staysBundle);
   await write(tx => {
+    tx.objectStore('meta').put(next, 'bundles');
     examples.items.forEach(item => tx.objectStore('items').delete(item.id));
     examples.outfits.forEach(outfit => tx.objectStore('outfits').delete(outfit.id));
   });
@@ -194,9 +205,8 @@ export async function removeExamples() {
 async function addExamplesOnce() {
   const [flag] = await transact('readonly', tx => [tx.objectStore('meta').get('examples')]);
   if (flag.result) return;
-  const examples = items.length || outfits.length ? { items: [], outfits: [] } : await pack(createExamples());
-  await write(tx => { putAll(tx, examples); tx.objectStore('meta').put(true, 'examples'); });
-  await load();
+  if (!items.length && !outfits.length) await addExamples();
+  await write(tx => { tx.objectStore('meta').put(true, 'examples'); });
 }
 
 // ---------- Fremde Daten prüfen (Sicherungsdatei, alte App) ----------

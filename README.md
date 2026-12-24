@@ -15,7 +15,7 @@ Eine Ausnahme geht ins Internet: Wer das Wetter einschaltet, schickt einen auf e
 3. Hintergrund entfernen klappt nur, wenn die Galerie-App Motive ausschneiden und kopieren kann.
 
 ## Gut zu wissen
-Beim ersten Start liegen ein paar Beispiele im Schrank. Unter Einstellungen → „Alle Beispiele löschen“ verschwinden sie auf einmal, eigene Teile bleiben. Dort lassen sie sich auch wieder laden.
+Beim ersten Start liegen Beispiele im Schrank: 16 Teile, vier Outfits, ein Bundle und ein paar Verkäufe. Damit lassen sich fast alle Funktionen ausprobieren, nur fürs Einlesen, Ausschneiden und die Erinnerung an die Sicherung braucht man eigene Teile. Unter Einstellungen → „Alle Beispiele löschen“ verschwinden sie auf einmal, eigene Teile bleiben. Dort lassen sie sich auch wieder laden.
 
 Hintergrund entfernen (iPhone ab iOS 16): Teil mit der Kamera-App fotografieren, in der Fotos-App den Finger darauf halten und „Kopieren“ wählen, dann in der App beim Einlesen auf „Ausschnitt einfügen“ tippen. Mit „Foto aufnehmen“ in der App geht das nicht, weil das Foto nicht in der Fotos-App landet. Ein durchsichtiges Bild lässt sich auch über „Aus Fotos wählen“ nehmen.
 

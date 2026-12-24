@@ -83,8 +83,9 @@ export function score(parts, weather) {
   const rest = parts.reduce((total, item) => total + Math.min(60, item.lastWorn ? daysSince(item.lastWorn) : 60), 0) / parts.length / 30;
   const loud = parts.filter(item => !isCalm(item));
   const colors = new Set(loud.map(item => item.color)).size + Math.max(0, loud.filter(item => item.color === 'Bunt').length - 1);
-  const wrongSeason = !weather ? null : weather.temp < 14 ? 'Sommer' : weather.temp >= 22 ? 'Winter' : null;
-  return rest - 2 * Math.max(0, colors - 1) - 1.5 * parts.filter(item => item.season === wrongSeason).length;
+  const [rightSeason, wrongSeason] = !weather ? [] : weather.temp < 8 ? ['Winter', 'Sommer'] : weather.temp < 14 ? [null, 'Sommer'] : weather.temp >= 22 ? ['Sommer', 'Winter'] : [];
+  const inSeason = season => parts.filter(item => season && item.season === season).length;
+  return rest - 2 * Math.max(0, colors - 1) + inSeason(rightSeason) - 1.5 * inSeason(wrongSeason);
 }
 
 // Mischt alles, was nicht festgehalten ist. weather darf null sein, dann bleiben die Plätze wie gewählt.

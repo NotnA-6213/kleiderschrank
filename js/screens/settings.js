@@ -34,7 +34,7 @@ export function settings(root) {
     <div class="panel">
       ${hasExamples()
         ? `<button class="row" id="examples-remove">${icon('trash')}<span>Alle Beispiele löschen<small>Deine eigenen Teile und Outfits bleiben</small></span></button>`
-        : `<button class="row" id="examples-add">${icon('hanger')}<span>Beispiele laden<small>Ein paar Teile und Outfits zum Ausprobieren</small></span></button>`}
+        : `<button class="row" id="examples-add">${icon('hanger')}<span>Beispiele laden<small>Teile, Outfits, ein Bundle und Verkäufe zum Ausprobieren</small></span></button>`}
     </div>
 
     <h2 id="theme-title">Darstellung</h2>

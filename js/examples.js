@@ -13,6 +13,24 @@ function drawing(kind, fill, shade) {
       <path d="M66 70 Q62 30 100 28 Q138 30 134 70 Q100 100 66 70Z" fill="${fill}"/>
       <path d="M78 64 Q80 42 100 42 Q120 42 122 64 Q100 82 78 64Z" fill="${shade}"/>
       <path d="M74 158 H126 L134 190 H66Z M90 84 V112 M110 84 V108 M58 200 H142" ${line}/>`,
+    stripes: `<clipPath id="clip"><path d="${tee}"/></clipPath><path d="${tee}" fill="${fill}"/>
+      <g clip-path="url(#clip)" fill="${shade}"><path d="M0 84h200v10H0zM0 108h200v10H0zM0 132h200v10H0zM0 156h200v10H0zM0 180h200v10H0z"/></g>${collar}`,
+    zipper: `<path d="${long}" fill="${fill}"/>
+      <path d="M66 70 Q62 30 100 28 Q138 30 134 70 Q100 100 66 70Z" fill="${fill}"/>
+      <path d="M78 64 Q80 42 100 42 Q120 42 122 64 Q100 82 78 64Z" fill="${shade}"/>
+      <path d="M100 76 V208 M90 160 L68 190 M110 160 L132 190 M58 200 H142" ${line}/>`,
+    parka: `<path d="M70 64 L44 76 L18 182 L46 190 L57 134 L52 230 H148 L143 134 L154 190 L182 182 L156 76 L130 64 Q100 84 70 64Z" fill="${fill}"/>
+      <path d="M66 70 Q60 28 100 26 Q140 28 134 70 Q100 98 66 70Z" fill="${shade}"/>
+      <path d="M77 64 Q78 40 100 40 Q122 40 123 64 Q100 82 77 64Z" fill="${fill}"/>
+      <path d="M100 84 V230 M64 170 H90 V194 H64Z M110 170 H136 V194 H110Z M56 144 H144" ${line}/>`,
+    shorts: `<path d="M62 70 H138 L156 176 H108 L100 128 L92 176 H44Z" fill="${fill}"/>
+      <path d="M61 82 H139 M100 82 V128 M94 82 V100 M106 82 V96 M46 166 H93 M107 166 H154" ${line}/>`,
+    boot: `<path d="M44 62 H98 L102 118 Q130 128 158 136 Q178 142 178 164 H40Z" fill="${fill}"/>
+      <path d="M36 162 H180 Q184 184 168 184 H48 Q36 184 36 162Z" fill="${shade}"/>
+      <path d="M44 76 H99 M84 92 H100 M86 106 H101 M92 120 L106 112 M104 128 L116 118" ${line}/>`,
+    cap: `<path d="M42 146 Q40 78 100 76 Q152 78 154 142 Q100 128 42 146Z" fill="${fill}"/>
+      <path d="M42 146 Q100 126 154 142 Q190 146 192 162 Q140 150 96 154 Q62 158 42 146Z" fill="${shade}"/>
+      <path d="M100 76 V132 M100 76 Q70 96 68 138 M100 76 Q130 96 130 134" ${line}/>`,
     jacket: `<path d="${long}" fill="${fill}"/>
       <path d="M72 64 L78 42 Q100 34 122 42 L128 64 Q100 82 72 64Z" fill="${shade}"/>
       <path d="M100 74 V208 M70 156 L86 172 M130 156 L114 172 M59 134 L61 104 M141 134 L139 104" ${line}/>`,
@@ -39,24 +57,46 @@ export function createExamples() {
     id: `example-${id}`, name, category, color, season, size, price, photo: drawing(...art), sell: false, condition: null,
     asking: null, lastWorn: daysAgo(worn), sold: null, example: true, ...more
   });
-  const outfit = (id, name, occasion, ids) => ({
-    id: `example-${id}`, name, occasion, favorite: false, example: true, itemIds: ids.map(i => `example-${i}`)
+  const outfit = (id, name, occasion, ids, favorite = false) => ({
+    id: `example-${id}`, name, occasion, favorite, example: true, itemIds: ids.map(i => `example-${i}`)
   });
+  const sold = (price, days, more = {}) => ({ layer: null, sold: { price, date: daysAgo(days), ...more } });
+  const set = { bundle: 'example-verkauft' };   // zwei Hosen, zusammen für 40 € verkauft
+  // Zeigt möglichst alles: Lagen, jede Saison, Extra, Einzelverkauf, Bundle und jede Art von Verkauf in der Bilanz
   const items = [
-    item('hoodie', 'Oversize Hoodie', 'Oberteile', ['hoodie', '#2A47A8', '#1C3180'], 'Blau', 'L', 'Herbst', 45, 2, { layer: 'over' }),
+    item('hoodie', 'Oversize Hoodie', 'Oberteile', ['hoodie', '#2A47A8', '#1C3180'], 'Blau', 'L', 'Herbst', 45, 10, { layer: 'over' }),
     item('basic', 'Basic T-Shirt', 'Oberteile', ['tee', '#FBFAF6', '#C9C5BA'], 'Weiß', 'M', 'Ganzjährig', 15, 4, { layer: 'under' }),
-    item('trikot', 'Retro Trikot', 'Trikots', ['jersey', '#6B7A45', '#F4F3EF'], 'Grün', 'M', 'Sommer', 35, 90, { sell: true }),
     item('cargo', 'Cargo Hose', 'Hosen', ['pants', '#CDB891', '#9C8659'], 'Beige', 'M', 'Ganzjährig', 50, 5),
-    item('jeans', 'Weite Jeans', 'Hosen', ['pants', '#5E7FB1', '#3D5A87'], 'Blau', 'M', 'Ganzjährig', 60, 9),
     item('sneaker', 'Weiße Sneaker', 'Schuhe', ['shoe', '#FBFAF6', '#C9C5BA'], 'Weiß', '43', 'Ganzjährig', 90, 1),
+    item('zipper', 'Grauer Zipper', 'Oberteile', ['zipper', '#8C8C94', '#5F5F68'], 'Grau', 'L', 'Ganzjährig', 55, 12, { layer: 'over' }),
+    item('schwarz', 'Schwarzes T-Shirt', 'Oberteile', ['tee', '#2E2E34', '#55555E'], 'Schwarz', 'M', 'Ganzjährig', 15, 8, { layer: 'under' }),
+    item('trikot', 'Retro Trikot', 'Trikots', ['jersey', '#6B7A45', '#F4F3EF'], 'Grün', 'M', 'Sommer', 35, 90, { sell: true }),
+    item('jeans', 'Weite Jeans', 'Hosen', ['pants', '#5E7FB1', '#3D5A87'], 'Blau', 'M', 'Ganzjährig', 60, 9),
+    item('shorts', 'Kurze Hose', 'Hosen', ['shorts', '#2E2E34', '#55555E'], 'Schwarz', 'M', 'Sommer', 30, 110),
+    item('boots', 'Winterstiefel', 'Schuhe', ['boot', '#74523A', '#3E2B1D'], 'Braun', '43', 'Winter', 120, 25),
     item('jacke', 'Leichte Jacke', 'Jacken', ['jacket', '#74523A', '#50371F'], 'Braun', 'L', 'Frühling', 80, 75),
-    item('shirt', 'Vintage Shirt', 'Oberteile', ['tee', '#7A3B46', '#5A2832'], 'Rot', 'M', 'Sommer', 12, 60, { sold: { price: 20, date: daysAgo(20) } })
+    item('parka', 'Winterparka', 'Jacken', ['parka', '#2E2E34', '#6A6A74'], 'Schwarz', 'L', 'Winter', 140, 10),
+    item('cap', 'Rote Cap', 'Extras', ['cap', '#B93038', '#7E1E25'], 'Rot', '', 'Ganzjährig', null, 14),
+    item('ringel', 'Ringelshirt', 'Oberteile', ['stripes', '#FBFAF6', '#2A47A8'], 'Bunt', 'M', 'Sommer', 18, 130, { sell: true, layer: 'under' }),
+    item('gelb', 'Gelbes T-Shirt', 'Oberteile', ['tee', '#D9A928', '#A67D12'], 'Gelb', 'M', 'Sommer', 12, 150, { sell: true, layer: 'under' }),
+    item('gruen', 'Grünes T-Shirt', 'Oberteile', ['tee', '#6B7A45', '#4A5630'], 'Grün', 'M', 'Ganzjährig', 12, 140, { sell: true, layer: 'under' }),
+    // Verkauft: Gewinn, Bundle mit Verlust, Kaufpreis unbekannt, Kaufpreis mit 0 € gerechnet
+    item('shirt', 'Vintage Shirt', 'Oberteile', ['tee', '#7A3B46', '#5A2832'], 'Rot', 'M', 'Sommer', 12, 60, sold(20, 20)),
+    item('chino', 'Schwarze Chino', 'Hosen', ['pants', '#2E2E34', '#55555E'], 'Schwarz', 'S', 'Ganzjährig', 40, 200, sold(24, 12, set)),
+    item('altejeans', 'Enge Jeans', 'Hosen', ['pants', '#3D5A87', '#263C5E'], 'Blau', 'S', 'Ganzjährig', 30, 220, sold(16, 12, set)),
+    item('pulli', 'Alter Hoodie', 'Oberteile', ['hoodie', '#6B7A45', '#4A5630'], 'Grün', 'S', 'Winter', null, 300, sold(18, 30)),
+    item('altejacke', 'Alte Jacke', 'Jacken', ['jacket', '#2E2E34', '#55555E'], 'Schwarz', 'S', 'Herbst', 0, 400, sold(15, 45))
   ];
   const outfits = [
-    outfit('schule', 'Schultag', 'Alltag', ['hoodie', 'basic', 'cargo', 'sneaker']),
-    outfit('stadion', 'Stadion', 'Sport', ['jacke', 'trikot', 'jeans', 'sneaker'])
+    outfit('schule', 'Schultag', 'Alltag', ['hoodie', 'basic', 'cargo', 'sneaker'], true),
+    outfit('winter', 'Wintertag', 'Alltag', ['parka', 'zipper', 'schwarz', 'jeans', 'boots', 'cap']),
+    outfit('stadion', 'Stadion', 'Sport', ['jacke', 'trikot', 'jeans', 'sneaker']),
+    outfit('sommer', 'Sommerfest', 'Feiern', ['basic', 'shorts', 'sneaker', 'cap'])
+  ];
+  const bundles = [
+    { id: 'example-bundle', itemIds: ['ringel', 'gelb', 'gruen'].map(i => `example-${i}`), asking: 25, condition: 'Sehr gut' }
   ];
   // createdAt gibt die Reihenfolge vor, das erste Beispiel steht oben
-  [items, outfits].forEach(list => list.forEach((entry, i) => { entry.createdAt = now - i; }));
-  return { items, outfits };
+  [items, outfits, bundles].forEach(list => list.forEach((entry, i) => { entry.createdAt = now - i; }));
+  return { items, outfits, bundles };
 }
