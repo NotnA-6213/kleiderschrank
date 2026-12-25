@@ -1,0 +1,105 @@
+/* Stile „Street“ und „Pop“. Sie tauschen Farben, Schriften und Formen, Aufbau und Größen stehen in style.css.
+   „Schlicht“ ist der Standard und braucht hier keine eigenen Regeln. */
+
+@font-face { font-family: 'Anton'; font-weight: 400 800; font-display: swap; src: url('../fonts/anton.woff2') format('woff2'); }
+@font-face { font-family: 'Baloo 2'; font-weight: 800; font-display: swap; src: url('../fonts/baloo-2-800.woff2') format('woff2'); }
+@font-face { font-family: 'Nunito'; font-weight: 400 800; font-display: swap; src: url('../fonts/nunito.woff2') format('woff2'); }
+
+/* ---------- Farben ----------
+   --nav: Navigation und große Karte, --navon: aktiver Reiter, --mark: Ausgewähltes, --signal: Akzent als Schrift */
+
+[data-look="street"] {
+  --display: 'Anton', Impact, sans-serif;
+  --bg: #ECECEE; --card: #FFFFFF; --card2: #D9DADD; --photo: #DDDEE2; --line: #0B0B0D;
+  --ink: #0B0B0D; --mute: #55565C; --acc: #C8FF00; --onacc: #0B0B0D; --navmute: #A6A7AD;
+  --nav: #0B0B0D; --onnav: #F5F5F5; --navon: #C8FF00; --navonink: #0B0B0D; --mark: #0B0B0D; --onmark: #ECECEE;
+  --signal: #0B0B0D; --error: #B3151B;
+}
+[data-look="street"][data-theme="dark"] {
+  --bg: #0B0B0D; --card: #17181B; --card2: #25262B; --photo: #4A4C55; --line: #44464E;
+  --ink: #F5F5F5; --mute: #A6A7AD; --acc: #C8FF00; --onacc: #0B0B0D; --navmute: #A6A7AD;
+  --nav: #1F2024; --mark: #C8FF00; --onmark: #0B0B0D; --signal: #C8FF00; --error: #FF8A86;
+}
+[data-look="pop"] {
+  --display: 'Baloo 2', ui-rounded, sans-serif; --text: 'Nunito', ui-rounded, sans-serif;
+  --bg: #F6F0FF; --card: #FFFFFF; --card2: #E6DCFF; --photo: #EAE3FA; --line: #DCCFFA;
+  --ink: #2D1B5A; --mute: #66588A; --acc: #D42A6C; --onacc: #FFFFFF; --navmute: #C9B9F2;
+  --nav: #2D1B5A; --onnav: #F7F1FF; --navon: #FFD23F; --navonink: #2D1B5A; --mark: #FFD23F; --onmark: #2D1B5A;
+  --signal: #C4205F; --error: #C4205F;
+}
+[data-look="pop"][data-theme="dark"] {
+  --bg: #1A1230; --card: #281D47; --card2: #382B60; --photo: #564A80; --line: #43356E;
+  --ink: #F7F1FF; --mute: #BBADDE; --acc: #FF8AB8; --onacc: #2A0A1A; --navmute: #C9B9F2;
+  --nav: #382B60; --signal: #FF8AB8; --error: #FF8AB8;
+}
+
+/* ---------- Für beide Stile ---------- */
+
+[data-look]:not([data-look="plain"]) .sell { color: var(--signal); }
+[data-look]:not([data-look="plain"]) .error { color: var(--error); }
+[data-look]:not([data-look="plain"]) .dock nav, [data-look]:not([data-look="plain"]) .hero { background: var(--nav); }
+[data-look]:not([data-look="plain"]) .hero { color: var(--onnav); }
+[data-look]:not([data-look="plain"]) .dock nav a[aria-current] { background: var(--navon); color: var(--navonink); }
+[data-look]:not([data-look="plain"]) .chip[aria-pressed="true"], [data-look]:not([data-look="plain"]) .segmented :checked + span { background: var(--mark); border-color: var(--mark); color: var(--onmark); }
+[data-look]:not([data-look="plain"]) .segmented [value="sell"]:checked + span, [data-look]:not([data-look="plain"]) .pill.primary:not(:disabled) { background: var(--acc); color: var(--onacc); }
+[data-look]:not([data-look="plain"]) .round, [data-look]:not([data-look="plain"]) .chip, [data-look]:not([data-look="plain"]) .install,
+[data-look]:not([data-look="plain"]) .search label, [data-look]:not([data-look="plain"]) .pill.secondary { border-width: 2px; }
+
+/* ---------- Street: harte Kanten ---------- */
+
+[data-look="street"] h1, [data-look="street"] h2:not(.section-title, .settings > h2) { text-transform: uppercase; letter-spacing: 0; line-height: 1.15; }
+[data-look="street"] .closet-head h1 { font-size: 50px; line-height: 1; }
+[data-look="street"] .round, [data-look="street"] .pill, [data-look="street"] .chip, [data-look="street"] .add, [data-look="street"] .install,
+[data-look="street"] .photo, [data-look="street"] .figure, [data-look="street"] .segmented, [data-look="street"] .segmented span,
+[data-look="street"] .search label, [data-look="street"] .dock nav, [data-look="street"] .dock nav a, [data-look="street"] .piece,
+[data-look="street"] .panel, [data-look="street"] .hero, [data-look="street"] .toast, [data-look="street"] .badge, [data-look="street"] .result,
+[data-look="street"] .pick, [data-look="street"] .change, [data-look="street"] .collage, [data-look="street"] .facts div,
+[data-look="street"] .field input, [data-look="street"] .field textarea, [data-look="street"] .row input[type="text"], [data-look="street"] .sketch,
+[data-look="street"] .no-photo, [data-look="street"] .lane .name, [data-look="street"] .filter-button b, [data-look="street"] .numbered li::before,
+[data-look="street"] .art { border-radius: 4px; }
+[data-look="street"] .collage .photo { border-radius: 0; }
+[data-look="street"] dialog.sheet { border-radius: 8px 8px 0 0; }
+[data-look="street"] .chip, [data-look="street"] .pill { font-size: 13px; text-transform: uppercase; letter-spacing: 0.02em; }
+[data-look="street"] .chip, [data-look="street"] .pill, [data-look="street"] .dock nav a, [data-look="street"] .segmented span,
+[data-look="street"] .tile .caption span:first-child { font-weight: 700; }
+[data-look="street"] .tile .photo, [data-look="street"] .stage .figure, [data-look="street"] .saved .figure, [data-look="street"] .detail .photo { border: 2px solid var(--line); }
+[data-look="street"] .pill.primary:not(:disabled), [data-look="street"] .add { border: 2px solid #0B0B0D; box-shadow: 4px 4px 0 var(--ink); }
+[data-look="street"] .add { margin-right: 4px; }
+[data-look="street"] .bottom-actions .pill { font-size: 12.5px; letter-spacing: 0; gap: 8px; }
+[data-look="street"] svg.icon { stroke-width: 2.2; stroke-linecap: square; stroke-linejoin: miter; }
+/* Neon ist als Schrift auf Hell nicht lesbar, darum wird aus dem Punkt ein Block */
+[data-look="street"] h1 .sell { display: inline-block; width: 13px; height: 13px; margin-left: 5px; overflow: hidden; color: transparent; background: var(--acc); border: 2px solid #0B0B0D; }
+/* Zeichnungen auf weißem Papier brauchen ein dunkleres Grün */
+[data-look="street"][data-theme="light"] .pen { --acc: #6B9E00; }
+
+/* ---------- Pop: rund und weich ---------- */
+
+[data-look="pop"] .closet-head h1 { font-size: 46px; letter-spacing: -0.02em; }
+[data-look="pop"] .tile .photo, [data-look="pop"] .figure, [data-look="pop"] .stage .figure, [data-look="pop"] .detail .photo, [data-look="pop"] .panel,
+[data-look="pop"] .hero, [data-look="pop"] .pick { border-radius: 32px; }
+[data-look="pop"] .slot .photo { border-radius: 24px; }
+[data-look="pop"] .install { border-radius: 26px; }
+[data-look="pop"] .field input, [data-look="pop"] .field textarea { border-radius: 22px; }
+[data-look="pop"] dialog.sheet { border-radius: 36px 36px 0 0; }
+[data-look="pop"] .chip, [data-look="pop"] .pill, [data-look="pop"] .dock nav a, [data-look="pop"] .segmented span,
+[data-look="pop"] .tile .caption span:first-child { font-weight: 800; }
+[data-look="pop"] svg.icon { stroke-width: 2.4; }
+[data-look="pop"] .add { box-shadow: 0 6px 16px color-mix(in srgb, var(--acc) 40%, transparent); }
+[data-look="pop"][data-theme="dark"] .pen { --paper: #281D47; --shade: #43356E; --ring: #6A5A9C; }
+
+/* ---------- Kleiderbügel passend zum Stil ---------- */
+
+.hanger-street, .hanger-pop, [data-look="street"] .hanger-plain, [data-look="pop"] .hanger-plain { display: none; }
+[data-look="street"] .hanger-street, [data-look="pop"] .hanger-pop { display: inline; }
+.hanger-street { stroke-width: 2.6; }
+.hanger-pop { stroke-width: 2.8; }
+
+/* ---------- Auswahl in den Einstellungen ---------- */
+
+.looks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.looks label { position: relative; padding: 14px 8px 10px; display: grid; justify-items: center; gap: 8px; border-radius: 22px; background: var(--card); border: 2px solid var(--line); font-size: 14px; font-weight: 600; cursor: pointer; }
+.looks input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.looks svg { width: 64px; height: 64px; border-radius: 15px; }
+.looks label:has(:checked) { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.looks label:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: 2px; }
+[data-look="street"] .looks label { border-radius: 4px; }

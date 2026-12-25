@@ -21,6 +21,8 @@ Hintergrund entfernen (iPhone ab iOS 16): Teil mit der Kamera-App fotografieren,
 
 Anleitung: fünf Bilder beim ersten Start und unter Einstellungen → „So geht’s“, ausführliche Schritte hinter „Genauer erklärt“. Läuft die App schon über das Symbol, entfällt das Bild zum Hinzufügen. Kleine Zeichnungen zum Ausschneiden (beim Einlesen) und zur Sicherung (Einstellungen) erscheinen, bis es einmal geklappt hat.
 
+Stil: Unter Einstellungen → „Stil“ wechselt man jederzeit zwischen „Schlicht“, „Street“ und „Pop“, jeweils hell oder dunkel. Das ändert nur das Aussehen. Das Symbol auf dem Home-Bildschirm bleibt, wie es beim Hinzufügen war.
+
 Outfits: Oben liegt das ganze Outfit als Bild, unten wischt man durch die Alternativen für das angetippte Teil. „Als Reihen“ zeigt stattdessen alle Plätze untereinander, jeden mit eigener Wischreihe. Die App merkt sich die gewählte Darstellung. „Shirt drunter“ legt ein T-Shirt unter Hoodie oder Pullover, es schaut unten heraus. Die Größen im Bild richten sich nach echten Kleidungslängen, am besten passt es mit Ausschnitten ohne Hintergrund. Dort misst die App Saum und Hosenbund und richtet das Oberteil danach aus. Bei Hosen und Röcken gibt man die Länge an (lang, knielang, kurz), damit kurze Teile kurz bleiben. Was wohin passt, stellt man beim Einlesen ein (Drunter, Drüber, Beides). Extras haben eine Art (Kopf, Schmuck, Tasche, Sonstiges), von jeder passt eins ins Outfit. „Festhalten“ schützt ein Teil vor dem Würfel. Der Würfel bevorzugt lange nicht Getragenes und höchstens eine kräftige Farbe. Ist das Wetter eingeschaltet, nimmt er bei Kälte oder Regen eine Jacke dazu und lässt bei Wärme den Hoodie weg.
 
 Das Vinted-Guthaben auf der Bilanz-Seite trägt man von Hand ein. „Vinted öffnen“ ist ein normaler Link, die App überträgt dabei keine Daten an Vinted.
@@ -48,11 +50,14 @@ Ohne Bibliotheken und ohne Build. `index.html` mit Live Server öffnen (per Dopp
 | `js/shape.js` | Misst Saum und Hosenbund, damit Outfits im Bild zusammenpassen |
 | `js/weather.js`, `js/share.js` | Wetter, Outfit als Bild |
 | `js/screens/` | ein Screen je Datei, `sell.js` enthält Verkaufen, Anzeige und Bilanz, `bundle.js` die Bundles |
-| `css/style.css` | Aussehen |
-| `fonts/` | Schriften Inter und Bricolage Grotesque samt Lizenzen (SIL Open Font License) |
+| `js/looks.js`, `css/looks.css` | Stile „Street“ und „Pop“: Logos, Farben, Schriften, Formen |
+| `css/style.css` | Aufbau aller Screens und der Stil „Schlicht“ |
+| `fonts/` | Schriften samt Lizenzen (SIL Open Font License) |
 | `sw.js` | legt die App für den Offline-Start auf dem Handy ab |
 
 **Vor jedem Push nach Änderungen an der App:** in `sw.js` die `VERSION` um 1 erhöhen, sonst sehen Handys weiter die alte Version. Neue Dateien dort auch in `FILES` eintragen. Welche Version auf einem Handy läuft, steht in der App unter Einstellungen → „Über die App“; daneben gibt es „Nach Update suchen“.
+
+Neue Screens in allen drei Stilen ansehen, hell und dunkel. Farben dafür immer über die Variablen (`--ink`, `--card`, `--acc` …) setzen.
 
 Auf `localhost` ist der Offline-Betrieb aus, damit Änderungen sofort sichtbar sind. Mit `?offline` in der Adresse lässt er sich testen.
 

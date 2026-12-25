@@ -2,6 +2,7 @@
 import { COLORS } from './store.js';
 import { isCutout } from './photo.js';
 import { isAndroid } from './device.js';
+import { HANGER, LOOKS } from './looks.js';
 
 export const $ = id => document.getElementById(id);
 
@@ -14,14 +15,17 @@ export function recall(key, fallback) {
   try { return JSON.parse(localStorage.getItem('schrank-' + key)) ?? fallback; } catch (e) { return fallback; }
 }
 
-// ---------- Hell und Dunkel ----------
+// ---------- Stil, Hell und Dunkel ----------
 
 const systemDark = matchMedia('(prefers-color-scheme: dark)');
+export const currentLook = () => (Object.hasOwn(LOOKS, recall('look', 'plain')) ? recall('look', 'plain') : 'plain');
 export function applyTheme() {
   const choice = recall('theme', 'system');
   const dark = choice === 'system' ? systemDark.matches : choice === 'dark';
-  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-  document.querySelector('meta[name="theme-color"]').content = dark ? '#101012' : '#F4F3EF';
+  const root = document.documentElement;
+  root.dataset.theme = dark ? 'dark' : 'light';
+  root.dataset.look = currentLook();
+  document.querySelector('meta[name="theme-color"]').content = getComputedStyle(root).getPropertyValue('--bg').trim();
 }
 systemDark.addEventListener('change', applyTheme);
 
@@ -78,7 +82,7 @@ const ICONS = {
   search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
   filter: '<path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.6"/><circle cx="8" cy="16" r="2.6"/>',
   settings: '<path d="M12 2.8l8 4.6v9.2l-8 4.6-8-4.6V7.4z"/><circle cx="12" cy="12" r="3"/>',
-  hanger: '<path d="M12 9V8c0-1.2 2-1.5 2-3.2a2 2 0 0 0-4 0M12 9L2.5 16.5c-.8.6-.4 2 .6 2h17.8c1 0 1.4-1.4.6-2z"/>',
+  hanger: HANGER,
   outfits: '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
   tag: '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8" r="1.5"/>',
   chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',

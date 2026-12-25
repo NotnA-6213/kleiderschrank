@@ -1,8 +1,9 @@
 // Einstellungen: Sicherung, Darstellung, Wetter, Hilfe
 import { addExamples, createBackup, getItems, getOutfits, getSold, hasExamples, photoBytes, readBackup, removeExamples, restoreBackup } from '../store.js';
-import { $, ago, applyTheme, attempt, countText, escapeHtml, handOver, icon, openSheet, recall, remember, showToast } from '../ui.js';
+import { $, ago, applyTheme, attempt, countText, currentLook, escapeHtml, handOver, icon, openSheet, recall, remember, showToast } from '../ui.js';
 import { markBackup } from '../reminder.js';
 import { isAndroid } from '../device.js';
+import { LOOKS } from '../looks.js';
 import { sketch } from '../sketches.js';
 import { back, refresh } from '../router.js';
 import { readyUpdate, runningVersion, searchUpdate } from '../update.js';
@@ -37,6 +38,12 @@ export function settings(root) {
       ${hasExamples()
         ? `<button class="row" id="examples-remove">${icon('trash')}<span>Alle Beispiele löschen<small>Deine eigenen Teile und Outfits bleiben</small></span></button>`
         : `<button class="row" id="examples-add">${icon('hanger')}<span>Beispiele laden<small>Teile, Outfits, ein Bundle und Verkäufe zum Ausprobieren</small></span></button>`}
+    </div>
+
+    <h2 id="look-title">Stil</h2>
+    <div class="looks" role="radiogroup" aria-labelledby="look-title">
+      ${Object.entries(LOOKS).map(([value, { name, art }]) =>
+        `<label><input type="radio" name="look" value="${value}" ${value === currentLook() ? 'checked' : ''}><svg viewBox="0 0 180 180" aria-hidden="true">${art}</svg><span>${name}</span></label>`).join('')}
     </div>
 
     <h2 id="theme-title">Darstellung</h2>
@@ -144,8 +151,8 @@ export function settings(root) {
 
   // ---------- Darstellung und Wetter ----------
 
-  document.querySelectorAll('[name="theme"]').forEach(input => {
-    input.onchange = () => { remember('theme', input.value); applyTheme(); };
+  document.querySelectorAll('[name="theme"], [name="look"]').forEach(input => {
+    input.onchange = () => { remember(input.name, input.value); applyTheme(); };
   });
   $('location').onchange = async event => {
     const box = event.target;
