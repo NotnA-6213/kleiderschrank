@@ -25,6 +25,8 @@ function drawing(kind, fill, shade) {
       <path d="M100 84 V230 M64 170 H90 V194 H64Z M110 170 H136 V194 H110Z M56 144 H144" ${line}/>`,
     shorts: `<path d="M62 70 H138 L156 176 H108 L100 128 L92 176 H44Z" fill="${fill}"/>
       <path d="M61 82 H139 M100 82 V128 M94 82 V100 M106 82 V96 M46 166 H93 M107 166 H154" ${line}/>`,
+    skirt: `<path d="M70 70 H130 L152 158 Q100 170 48 158Z" fill="${fill}"/>
+      <path d="M68 82 H133 M84 82 L76 162 M100 82 V165 M116 82 L124 162" ${line}/>`,
     boot: `<path d="M44 62 H98 L102 118 Q130 128 158 136 Q178 142 178 164 H40Z" fill="${fill}"/>
       <path d="M36 162 H180 Q184 184 168 184 H48 Q36 184 36 162Z" fill="${shade}"/>
       <path d="M44 76 H99 M84 92 H100 M86 106 H101 M92 120 L106 112 M104 128 L116 118" ${line}/>`,
@@ -50,7 +52,7 @@ function drawing(kind, fill, shade) {
   // Eng ums Motiv, so wie bei eigenen Ausschnitten: x, y, Breite, Höhe
   const tight = {
     tee: [15, 56, 170, 153], hoodie: [17, 27, 166, 182], jacket: [17, 36, 166, 173], parka: [17, 25, 166, 206],
-    pants: [49, 33, 102, 186], shorts: [43, 69, 114, 108], shoe: [19, 91, 166, 84], boot: [35, 61, 147, 124], cap: [40, 75, 153, 88],
+    pants: [49, 33, 102, 186], shorts: [43, 69, 114, 108], skirt: [47, 69, 106, 97], shoe: [19, 91, 166, 84], boot: [35, 61, 147, 124], cap: [40, 75, 153, 88],
     watch: [61, 39, 85, 162], backpack: [33, 27, 134, 182]
   };
   const box = tight[{ jersey: 'tee', stripes: 'tee', zipper: 'hoodie' }[kind] || kind];
@@ -86,7 +88,8 @@ export function createExamples() {
     item('schwarz', 'Schwarzes T-Shirt', 'Oberteile', ['tee', '#2E2E34', '#55555E'], 'Schwarz', 'M', 'Ganzjährig', 15, 8, { layer: 'under' }),
     item('trikot', 'Retro Trikot', 'Trikots', ['jersey', '#6B7A45', '#F4F3EF'], 'Grün', 'M', 'Sommer', 35, 90, { sell: true }),
     item('jeans', 'Weite Jeans', 'Hosen', ['pants', '#5E7FB1', '#3D5A87'], 'Blau', 'M', 'Ganzjährig', 60, 9),
-    item('shorts', 'Kurze Hose', 'Hosen', ['shorts', '#2E2E34', '#55555E'], 'Schwarz', 'M', 'Sommer', 30, 110),
+    item('shorts', 'Kurze Hose', 'Hosen', ['shorts', '#2E2E34', '#55555E'], 'Schwarz', 'M', 'Sommer', 30, 110, { legLength: 'short' }),
+    item('rock', 'Beiger Rock', 'Röcke', ['skirt', '#CDB891', '#9C8659'], 'Beige', 'M', 'Ganzjährig', 25, 40, { legLength: 'short' }),
     item('boots', 'Winterstiefel', 'Schuhe', ['boot', '#74523A', '#3E2B1D'], 'Braun', '43', 'Winter', 120, 25),
     item('jacke', 'Leichte Jacke', 'Jacken', ['jacket', '#74523A', '#50371F'], 'Braun', 'L', 'Frühling', 80, 75),
     item('parka', 'Winterparka', 'Jacken', ['parka', '#2E2E34', '#6A6A74'], 'Schwarz', 'L', 'Winter', 140, 10),

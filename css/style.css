@@ -507,7 +507,7 @@ button.list-row { width: 100%; text-align: left; }
 .stage .piece:focus-visible { outline: 3px solid var(--ink); }
 
 /* Reihen laufen bis zum Displayrand */
-.slot-tabs { margin: 12px -20px 0; padding: 2px 20px; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+.slot-tabs { position: relative; margin: 12px -20px 0; padding: 2px 20px; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
 .slot-tabs::-webkit-scrollbar, .slot::-webkit-scrollbar { display: none; }
 .slot-tabs .icon, .picker-head .icon { width: 16px; height: 16px; }
 .picker-head { margin-top: 12px; min-height: 44px; display: flex; align-items: center; gap: 8px; }

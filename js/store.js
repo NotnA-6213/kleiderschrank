@@ -3,10 +3,11 @@
 
 import { createExamples } from './examples.js';
 
-export const CATEGORIES = ['Oberteile', 'Trikots', 'Hosen', 'Schuhe', 'Jacken', 'Extras'];
+export const CATEGORIES = ['Oberteile', 'Trikots', 'Hosen', 'Röcke', 'Schuhe', 'Jacken', 'Extras'];
 export const SEASONS = ['Frühling', 'Sommer', 'Herbst', 'Winter', 'Ganzjährig'];
 export const CONDITIONS = ['Neu', 'Sehr gut', 'Gut', 'Getragen'];
 export const LAYERS = ['under', 'over'];   // drunter oder drüber, null = beides
+export const LEGS = { long: 'Lang', knee: 'Knielang', short: 'Kurz' };   // Länge bei Hosen und Röcken, null = App schätzt
 export const KINDS = { head: 'Kopf', jewelry: 'Schmuck', bag: 'Tasche' };   // Art bei Extras, null = Sonstiges
 export const OCCASIONS = ['Alltag', 'Sport', 'Feiern', 'Schick'];
 export const COLORS = {
@@ -238,6 +239,7 @@ async function cleanItem(raw) {
     color: oneOf(Object.keys(COLORS), raw.color, 'Bunt'),
     season: oneOf(SEASONS, raw.season, 'Ganzjährig'),
     layer: oneOf(LAYERS, raw.layer, null),
+    legLength: oneOf(Object.keys(LEGS), raw.legLength, null),
     kind: oneOf(Object.keys(KINDS), raw.kind, null),
     size: text(raw.size, 8),
     price: amount(raw.price),
@@ -289,7 +291,7 @@ async function migrateOldApp() {
 
   const now = Date.now();
   const newItems = await Promise.all(oldItems.map((old, i) =>
-    cleanItem({ ...old, photo: old.image, category: OLD_CATEGORIES[old.category], createdAt: now - i })));
+    cleanItem({ ...old, photo: old.image, category: OLD_CATEGORIES[old.category], legLength: old.category === 'Kurze Hose' ? 'short' : null, createdAt: now - i })));
   const newOutfits = oldOutfits.map((old, i) => cleanOutfit({ ...old, createdAt: now - i }));
   const rows = await pack({ items: newItems, outfits: newOutfits });
   await write(tx => {

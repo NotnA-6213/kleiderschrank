@@ -1,13 +1,13 @@
 // Misst bei Ausschnitten, wie breit Saum und Hosenbund sind und wo ihre Mitte liegt. Damit passen Oberteil und Hose im Outfit-Bild zusammen.
 import { photoUrl } from './ui.js';
 import { isCutout } from './photo.js';
-import { isTop } from './outfit.js';
+import { isBottom, isTop } from './outfit.js';
 
 const SIZE = 200;              // so klein reicht zum Messen und geht schnell
 const shapes = new WeakMap();  // Foto → Maße, null wenn es sich nicht messen lässt
 const median = list => [...list].sort((a, b) => a - b)[Math.floor(list.length / 2)];
 
-const measurable = item => isCutout(item.photo) && (isTop(item.category) || item.category === 'Hosen');
+const measurable = item => isCutout(item.photo) && (isTop(item.category) || isBottom(item.category));
 export const shapeOf = item => (item.photo && shapes.get(item.photo)) || null;
 
 async function measure(item) {

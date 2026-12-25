@@ -1,5 +1,17 @@
 # Backlog: Kleiderschrank
 
+## Als Nächstes (in dieser Reihenfolge)
+
+1. [ ] Anleitung und erster Start mit Bildern statt viel Text: gezeichnete Schritte im Sketchnote-Stil, pro Karte ein Bild und höchstens ein kurzer Satz, für iPhone und Android passend, hell und dunkel. Ausführliche Texte bleiben zum Nachlesen aufklappbar
+2. [ ] App-Name: prägnante Kurzform wie Fitly, OutFitly oder WearMe. Vorher prüfen, ob der Name in den App Stores, als Marke und als Webadresse frei ist. Betrifft App-Symbol, Startbildschirm, Anleitung und Sicherungsdatei; am besten zusammen mit dem Logo entscheiden
+3. [ ] Design-Stile für verschiedene Zielgruppen, wählbar in den Einstellungen, jeweils für hell und dunkel: „Schlicht“ (jetziges Design, einfach und selbsterklärend) und ein oder mehrere Stile für Jugendliche (Jungs und Mädchen). Aufbau und Bedienung bleiben gleich, erst Entwürfe zum Vergleichen. Das Logo (Kleiderbügel) passt sich dem Stil an; beim Symbol auf dem Home-Bildschirm erst auf iPhone und Android testen, was geht
+4. [ ] Verkaufsfotos: bei Teilen zum Verkauf mehrere eigene Fotos aufnehmen, nur unter „Verkaufen“ und in der Anzeige sichtbar, auch bei Bundles und in der Sicherung. Alle zusammen teilen oder in der Fotos-App sichern, um sie in Vinted auszuwählen. Nach dem Verkauf anbieten, sie zu löschen (Speicherplatz). Dazu Tipps mit gezeichneten Beispielbildern im Sketchnote-Stil (vorne, hinten, Etikett, Mängel)
+5. [ ] „Posen für Klamotten“: witzige gezeichnete Vorlagen, wie man Teile zum Fotografieren hinlegt (z. B. ein Ärmel in die Hüfte, der andere winkt), passend zum Kleidungsstück und zum Thema (Alltag, Sport rennend, Business elegant). Teil 1: Vorlagen beim Einlesen zeigen. Teil 2: gestrichelter Umriss im Kamerabild, braucht eine eigene Kamera in der App; vorher klären, wie der Hintergrund dann wegkommt (Ausschneiden geht bisher nur über die Fotos-App)
+6. [ ] Prüfen: Kleidung wie getragen zeigen statt flach. Stufe 1: gezeichnete Puppe hinter dem Outfit mit etwas Schatten. Stufe 2: Vorder- und Rückseite umdrehen (braucht ein Foto von hinten). Stufe 3: echter 3D-Look oder 360-Grad-Drehung, vermutlich nur mit KI-Dienst; Datenschutz, Kosten und Lizenz klären
+7. [ ] Auf einem echten Android-Handy testen (Installieren, Kamera, Galerie, Sicherung erstellen und laden, Offline, Zurück-Geste, „Vinted öffnen“, Update)
+8. [ ] Fotos freistellen, Stufe 2 (nur falls Stufe 1 zu umständlich ist): automatisch in der App per KI-Modell, braucht eine Bibliothek und etwa 40 MB Download, vorher Lizenz und Speicher auf dem iPhone prüfen
+9. [ ] Später vielleicht: Google Play Store und Apple App Store. Nötig wären Entwicklerkonten (volljährig), Datenschutzerklärung, eigener Name, feste Webadresse; Google verlangt 12 Tester für 14 Tage, Apple mehr als eine verpackte Webseite
+
 ## Neue App im Look „Atelier 2“
 
 - [x] Alle Screens gebaut: Schrank, Detail, Einlesen, Outfits, Verkaufen, Anzeige, Bilanz, Einstellungen, Anleitung
@@ -9,7 +21,6 @@
 - [x] Auf einem echten iPhone getestet (Kamera, Sicherung in „Dateien“, Abstände, Standort)
 - [x] Schriften lokal ins Projekt gelegt, statt sie von Google zu laden
 - [x] Fotos freistellen, Stufe 1: Ausschnitt aus der Fotos-App einfügen, einheitliche Fläche für hell und dunkel
-- [ ] Fotos freistellen, Stufe 2 (nur falls Stufe 1 zu umständlich ist): automatisch in der App per KI-Modell, braucht eine Bibliothek und etwa 40 MB Download, vorher Lizenz und Speicher auf dem iPhone prüfen
 - [x] An die Sicherung erinnern, wenn neue Teile noch nicht gesichert sind
 - [x] Vinted-Guthaben auf der Bilanz-Seite von Hand eintragen, auch in der Sicherung
 - [x] Wetter auch auf der Startseite (Schrank), Tipp darauf öffnet Outfits
@@ -27,8 +38,7 @@
 - [x] Outfits wahlweise „Als Bild“ oder „Als Reihen“ kombinieren
 - [x] Accessoires: Art bei Extras (Kopf, Schmuck, Tasche, Sonstiges), mehrere pro Outfit, Uhr und Rucksack als Beispiele
 - [x] Oberteil und Hose im Outfit-Bild: Saum und Bund werden gemessen, Breite und Mitte passen zusammen
-- [ ] Auf einem echten Android-Handy testen (Installieren, Kamera, Galerie, Sicherung erstellen und laden, Offline, Zurück-Geste, „Vinted öffnen“, Update)
-- [ ] Später vielleicht: Google Play Store und Apple App Store. Nötig wären Entwicklerkonten (volljährig), Datenschutzerklärung, eigener Name, feste Webadresse; Google verlangt 12 Tester für 14 Tage, Apple mehr als eine verpackte Webseite
+- [x] Länge bei Hosen und Röcken (lang, knielang, kurz), eigene Kategorie Röcke: kurze Teile bleiben im Outfit-Bild kurz, die Schuhe stehen auf Fußhöhe
 
 # Backlog der alten Oberfläche (durch die neue App ersetzt)
 

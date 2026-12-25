@@ -9,7 +9,7 @@ export const SLOTS = [
   { key: 'jacket', label: 'Jacke', categories: ['Jacken'], optional: true },
   { key: 'top', label: 'Oberteil', categories: ['Oberteile', 'Trikots'] },
   { key: 'under', label: 'Shirt drunter', categories: ['Oberteile', 'Trikots'], optional: true },
-  { key: 'pants', label: 'Hose', categories: ['Hosen'] },
+  { key: 'pants', label: 'Unterteil', categories: ['Hosen', 'Röcke'] },
   { key: 'shoes', label: 'Schuhe', categories: ['Schuhe'] },
   // Extras: ein Platz pro Art, kind null heißt Sonstiges
   ...Object.entries(KINDS).map(([kind, label]) => ({ key: kind, label, categories: ['Extras'], kind, optional: true })),
@@ -19,6 +19,9 @@ const EXTRAS = SLOTS.filter(slot => slot.categories.includes('Extras')).map(slot
 const fits = (slot, item) => slot.categories.includes(item.category) && (slot.kind === undefined || slot.kind === (item.kind ?? null));
 export const slotOf = item => SLOTS.find(slot => fits(slot, item));
 export const isTop = category => SLOTS[1].categories.includes(category);
+export const isBottom = category => ['Hosen', 'Röcke'].includes(category);
+// Ohne Angabe wird geschätzt: Was fast so breit wie lang ist, ist kurz
+export const legLength = item => item.legLength ?? (shapeOf(item)?.ratio > 0.75 ? 'short' : item.category === 'Röcke' ? 'knee' : 'long');
 
 // ---------- Was passt auf welchen Platz? ----------
 
@@ -80,6 +83,17 @@ function fitHem(spot, shape, target, [least, most], followEdge) {
   return { width: w * shape.width, center: target.center };
 }
 
+// Größe von Hose oder Rock. Kurze Teile bekommen eine passende Bundbreite, statt auf volle Beinlänge zu wachsen.
+const WAIST = 18.5;
+const LEG_HEIGHTS = { knee: [28, 36], short: [19, 31] };   // kleinste und größte Höhe
+function bottomSize(item) {
+  const heights = LEG_HEIGHTS[legLength(item)], shape = shapeOf(item);
+  if (!heights) return { w: item.category === 'Röcke' ? 40 : 29, h: 50 };
+  if (!shape) return { w: 34, h: heights[1] };
+  const h = Math.min(40 / shape.ratio, Math.max(heights[0], Math.min(heights[1], WAIST / (shape.ratio * shape.width))));
+  return { w: h * shape.ratio, h };
+}
+
 export function layout(parts) {
   const placed = place(parts);
   if (!placed) {
@@ -91,13 +105,13 @@ export function layout(parts) {
   const side = placed.jacket || extras.length;
   const body = side ? 73 : 50;      // Mitte von Oberteil, Hose und Schuhen
   const wide = side ? 50 : 70;      // Platz für ausgebreitete Ärmel
-  // Die Höhe folgt der echten Länge: 1 % sind etwa 2 cm. Nur Schuhe sind größer, sonst gehen sie unter. Breite Teile wie kurze Hosen stoßen zuerst an die Breite.
+  // Die Höhe folgt der echten Länge: 1 % sind etwa 2 cm. Nur Schuhe sind größer, sonst gehen sie unter.
   const isPlain = key => placed[key].photo && !isCutout(placed[key].photo);
   const long = placed.under || placed.top?.layer === 'over';
   const spots = {
     jacket: { center: 25, y: 3, w: 46, h: 44 },
     ...extraSpots(extras, placed.jacket),
-    pants: { center: body, y: 37, w: 29, h: 50, at: 'top' },              // der Bund steckt unter dem Oberteil
+    pants: { center: body, y: 37, ...(placed.pants && bottomSize(placed.pants)), at: 'top' },   // der Bund steckt unter dem Oberteil
     under: { center: body, y: 9.5, w: wide, h: 36, at: 'bottom', hem: true },   // schaut unten heraus
     top: { center: body, y: long ? 2 : 6, w: wide, h: long ? 40 : 36, at: 'bottom' },
     shoes: { center: body, y: 81, w: 29, h: 17.5, at: 'bottom' }
@@ -119,7 +133,7 @@ export function layout(parts) {
     const factor = Math.max(0.88, Math.min(1, hem.width / (1.06 * waist.width)));
     const h = Math.min(spots.pants.h, spots.pants.w / pants.ratio) * factor, w = h * pants.ratio;
     Object.assign(spots.pants, { w, h, center: waist.center + w * (0.5 - pants.center) });
-    if (h / factor > 45) spots.shoes.y -= h / factor - h;   // bei langen Hosen rücken die Schuhe mit
+    if (legLength(placed.pants) === 'long') spots.shoes.y -= h / factor - h;   // bei langen Hosen rücken die Schuhe mit
   } else if (top) {
     const w = Math.min(spots.top.w, spots.top.h * top.ratio);
     hem = { width: w * top.width, center: body + w * (top.center - 0.5) };
@@ -136,7 +150,7 @@ export const figure = (parts, tag = 'span', attributes = () => '') => `<span cla
 // ---------- Würfel ----------
 
 const CALM = ['Schwarz', 'Grau', 'Weiß', 'Beige', 'Braun'];
-const isCalm = item => CALM.includes(item.color) || (item.category === 'Hosen' && item.color === 'Blau');   // Jeans passen zu allem
+const isCalm = item => CALM.includes(item.color) || (isBottom(item.category) && item.color === 'Blau');   // Jeans passen zu allem
 const anyOf = list => list[Math.floor(Math.random() * list.length)];
 let recent = [];   // zuletzt gewürfelte Outfits, damit nicht dauernd dasselbe kommt
 

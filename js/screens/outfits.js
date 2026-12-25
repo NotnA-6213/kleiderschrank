@@ -78,7 +78,7 @@ export function outfits(root) {
       </div>` : `
       <div class="empty">
         <h2>Noch zu wenig zum Kombinieren</h2>
-        <p>Lies mindestens zwei Teile ein, zum Beispiel ein Oberteil und eine Hose.</p>
+        <p>Lies mindestens zwei Teile ein, zum Beispiel ein Oberteil und eine Hose oder einen Rock.</p>
         <a class="pill primary" href="#/neu">${icon('plus')}Teil einlesen</a>
       </div>`}
     </section>

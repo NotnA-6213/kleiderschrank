@@ -1,6 +1,6 @@
 // Legt die App fest auf dem Handy ab, damit sie ohne Internet startet.
 // WICHTIG: Nach jeder Änderung an der App die VERSION erhöhen, sonst bekommen Handys sie nicht.
-const VERSION = 21;
+const VERSION = 22;
 const CACHE = `schrank-v${VERSION}`;
 const FILES = [
   './', 'manifest.webmanifest', 'css/style.css', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png',
