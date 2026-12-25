@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Entwurf: Anleitung mit Zeichnungen</title>
+<link rel="stylesheet" href="../../css/style.css">
+<style>
+  body { margin: 0; }
+  .guide { max-width: 430px; margin: 0 auto; }
+  .guide-head { justify-content: space-between; align-items: center; gap: 8px; }
+  .try { display: flex; gap: 6px; }
+  .try button { min-height: 44px; padding: 0 14px; border: 1px dashed var(--mute); border-radius: 999px; background: none; color: var(--mute); font: 600 13px var(--text); }
+  .art { height: clamp(230px, 50dvh, 420px); background: var(--card); border: 1px solid var(--line); }
+  .art > svg { width: 100%; height: 100%; }
+  .slide h2 { font-size: 30px; line-height: 1.1; }
+  .slide > p { font-size: 17px; }
+  details { margin-top: 14px; }
+  summary { min-height: 44px; display: flex; align-items: center; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  details ol { margin: 0; padding-left: 22px; display: grid; gap: 8px; }
+
+  /* Zeichnungen: Farben kommen aus dem Stil der App */
+  .art path { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  .art .line { stroke: var(--ink); stroke-width: 2.6; }
+  .art .again { stroke: var(--ink); stroke-width: 1.2; opacity: 0.45; }
+  .art .thin { stroke-width: 1.7; }
+  .art .faint { stroke: var(--mute); opacity: 0.45; stroke-width: 1.4; }
+  .art .light { stroke: var(--bg); stroke-width: 5; }
+  .art .fill-acc { fill: var(--acc); }
+  .art .fill-soft { fill: var(--photo); }
+  .art .fill-ink { fill: var(--ink); }
+  .art .fill-card { fill: var(--card); }
+  .art text { fill: var(--ink); font: 700 17px Noteworthy, 'Bradley Hand', 'Segoe Print', 'Comic Neue', cursive; }
+  .art .badge-text { fill: var(--onacc); font: 700 14px var(--text); text-anchor: middle; }
+  .art .on-acc { fill: var(--onacc); }
+  [data-device="iphone"] .android, [data-device="android"] .iphone { display: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .tap { animation: tap 1.8s ease-in-out infinite; }
+    .shake { animation: shake 2.4s ease-in-out infinite; transform-origin: 246px 172px; }
+    .wave { animation: wave 1.6s ease-in-out infinite; }
+  }
+  @keyframes tap { 0%, 60%, 100% { transform: translate(5px, 7px); } 75% { transform: none; } }
+  @keyframes shake { 0%, 70%, 100% { transform: none; } 78% { transform: rotate(-9deg); } 88% { transform: rotate(8deg); } }
+  @keyframes wave { 50% { opacity: 0.2; } }
+  @media (max-height: 640px) { .art { height: 40dvh; } .slide h2 { margin-top: 12px; } details { margin-top: 4px; } .slide h2 { font-size: 24px; } .slide > p { font-size: 15px; } }
+</style>
+</head>
+<body>
+<div class="guide">
+  <div class="guide-head">
+    <div class="try" aria-label="Nur im Entwurf"><button id="device"></button><button id="theme"></button></div>
+    <a class="text-button" href="../index.html">Zurück</a>
+  </div>
+
+  <div class="slides" id="slides" tabindex="0" aria-label="Anleitung in vier Bildern">
+
+    <section class="slide" aria-label="Bild 1 von 4">
+      <div class="art"><svg viewBox="0 0 340 320" role="img" aria-label="Im Browser das Menü antippen, dann liegt das App-Symbol auf dem Handy">
+        <path data-fill="soft" d="M50 38 H130 Q148 38 148 56 V252 Q148 270 130 270 H50 Q32 270 32 252 V56 Q32 38 50 38Z"/>
+        <path class="thin" d="M78 50 H102"/>
+        <path class="faint" d="M50 92 H130 M50 110 H112 M50 128 H122 M50 146 H98"/>
+        <g class="iphone">
+          <path class="thin" d="M34 226 H146"/>
+          <path data-fill="card" d="M80 240 H76 V260 H104 V240 H100 M90 252 V232 M84 238 L90 231 L96 238"/>
+          <g class="tap"><path data-fill="card" d="M95 257 Q89 247 97 243 Q105 240 110 249 L122 270 Q138 264 146 278 L158 312 L124 318 L113 292 Z"/></g>
+          <path class="thin wave" d="M72 232 L64 225 M70 246 L60 246 M108 234 L114 227"/>
+          <g class="num"><circle cx="176" cy="238" r="12" class="fill-acc"/><text class="badge-text" x="176" y="243">1</text><text x="194" y="244">Teilen</text></g>
+          <path d="M160 176 Q176 118 210 126 M200 114 L212 126 L200 138"/>
+        </g>
+        <g class="android">
+          <path class="thin" d="M34 78 H146"/>
+          <path stroke-width="6" class="dot" d="M132 60 V60.5 M132 66 V66.5 M132 72 V72.5"/>
+          <g class="tap" ><g transform="translate(38 -174)"><path data-fill="card" d="M95 257 Q89 247 97 243 Q105 240 110 249 L122 270 Q138 264 146 278 L158 312 L124 318 L113 292 Z"/></g></g>
+          <g class="num"><circle cx="176" cy="48" r="12" class="fill-acc"/><text class="badge-text" x="176" y="53">1</text><text x="194" y="54">Menü</text></g>
+          <path d="M160 214 Q188 226 212 192 M198 194 L213 190 L214 206"/>
+        </g>
+        <path data-fill="ink" d="M240 90 H292 Q314 90 314 112 V164 Q314 186 292 186 H240 Q218 186 218 164 V112 Q218 90 240 90Z"/>
+        <path class="light plain" d="M255 116 Q255 106 266 106 Q277 107 275 117 Q273 124 266 126 V134 L236 160 H296 L266 134"/>
+        <circle cx="297" cy="107" r="6" class="fill-acc"/>
+        <path class="thin wave" d="M212 84 L204 76 M226 78 L222 66 M320 84 L328 75"/>
+        <g class="num"><circle cx="196" cy="212" r="0"/><g class="iphone"><circle cx="204" cy="52" r="12" class="fill-acc"/><text class="badge-text" x="204" y="57">2</text><text x="222" y="46">Zum Home-</text><text x="222" y="68">Bildschirm</text></g>
+        <g class="android"><circle cx="214" cy="222" r="12" class="fill-acc"/><text class="badge-text" x="214" y="227">2</text><text x="232" y="219">Zum Start-</text><text x="232" y="241">bildschirm</text></g></g>
+      </svg></div>
+      <h2>Hol dir die App aufs Handy</h2>
+      <p class="iphone"><strong>Danach nur noch über das Symbol öffnen.</strong> Sonst fehlen deine Teile.</p>
+      <p class="android">Danach startest du sie über das Symbol.</p>
+      <details><summary>Genauer erklärt</summary>
+        <ol class="iphone"><li>In Safari auf „Teilen“ tippen, je nach iOS erst auf „…“</li><li>„Zum Home-Bildschirm“ wählen</li><li>Safari und das Symbol haben getrennte Speicher, also immer das Symbol nehmen</li></ol>
+        <ol class="android"><li>In Chrome oben rechts auf „⋮“ tippen</li><li>„Zum Startbildschirm hinzufügen“ oder „App installieren“ wählen</li></ol>
+      </details>
+    </section>
+
+    <section class="slide" aria-label="Bild 2 von 4">
+      <div class="art"><svg viewBox="0 0 340 320" role="img" aria-label="Ein winkender Hoodie liegt auf dem Boden und wird mit dem Handy fotografiert">
+        <path class="faint" d="M8 128 H226 M8 176 H228 M8 224 H228 M8 280 H332 M20 152 Q28 148 36 152 M196 204 Q206 200 216 204 M30 256 Q42 251 54 256 M172 298 Q186 293 200 298"/>
+        <path data-fill="acc" d="M98 142 Q74 150 62 168 L42 198 Q40 208 48 211 L82 232 L90 217 L68 201 L88 180 V262 Q120 268 153 262 V180 Q166 192 178 190 L196 180 Q206 172 207 162 L210 114 L191 112 L187 152 L176 162 Q164 150 142 142Z"/>
+        <path data-fill="soft" d="M98 143 Q88 100 120 98 Q152 100 142 143 Q120 160 98 143Z"/>
+        <path class="thin" d="M106 137 Q104 112 120 112 Q136 112 134 137 Q120 147 106 137Z M101 226 H140 L147 251 H94Z M88 254 Q120 260 153 254 M191 122 L209 124 M78 229 L87 215"/>
+        <path d="M110 176 V181 M131 176 V181 M108 194 Q120 206 133 194"/>
+        <path class="thin wave" d="M218 104 Q224 112 220 122 M228 98 Q237 112 230 128 M184 104 Q178 112 181 120"/>
+        <path d="M52 40 Q66 40 66 54 Q66 68 52 68 Q38 68 38 54 Q38 40 52 40Z" data-fill="soft"/>
+        <path class="thin" d="M52 30 V22 M52 78 V86 M28 54 H20 M76 54 H84 M35 37 L29 31 M69 37 L75 31 M35 71 L29 77 M69 71 L75 77"/>
+        <text x="94" y="60">Tageslicht</text>
+        <path data-fill="card" d="M252 124 H308 Q322 124 322 138 V254 Q322 268 308 268 H252 Q238 268 238 254 V138 Q238 124 252 124Z"/>
+        <path class="thin" d="M250 146 V138 H258 M302 138 H310 V146 M310 214 V222 H302 M258 222 H250 V214"/>
+        <g transform="translate(243 122) scale(.31)"><path data-fill="acc" class="thin" d="M98 142 Q74 150 62 168 L42 198 Q40 208 48 211 L82 232 L90 217 L68 201 L88 180 V262 Q120 268 153 262 V180 Q166 192 178 190 L196 180 Q206 172 207 162 L210 114 L191 112 L187 152 L176 162 Q164 150 142 142 Q152 100 120 98 Q88 100 98 142Z"/></g>
+        <path data-fill="soft" d="M280 236 Q290 236 290 246 Q290 256 280 256 Q270 256 270 246 Q270 236 280 236Z"/>
+        <text x="256" y="98">klick!</text>
+        <path class="thin wave" d="M250 112 L242 104 M280 112 V106 M308 112 L316 103"/>
+      </svg></div>
+      <h2>Hinlegen, knipsen, fertig</h2>
+      <p>Den Rest zeigt dir die App beim Einlesen.</p>
+      <details><summary>Genauer erklärt</summary>
+        <ol><li>Bei Tageslicht glatt auf den Boden legen, Saum frei lassen</li><li>Von oben knipsen oder ein vorhandenes Foto nehmen</li><li>Hintergrund weg: In der <span class="iphone">Fotos-App</span><span class="android">Galerie</span> Finger aufs Teil halten, „Kopieren“, dann „Ausschnitt einfügen“</li></ol>
+      </details>
+    </section>
+
+    <section class="slide" aria-label="Bild 3 von 4">
+      <div class="art"><svg viewBox="0 0 340 320" role="img" aria-label="Ein Würfel stellt ein Outfit aus Hoodie, Hose und Schuhen zusammen">
+        <g transform="translate(34 142) scale(.7)"><path data-fill="soft" d="M66 20 H134 L150 206 H112 L100 90 L88 206 H50Z"/><path class="thin" d="M65 34 H135 M100 34 V90"/></g>
+        <g transform="translate(24 2) scale(.8)"><path data-fill="acc" d="M70 64 L46 76 L18 182 L46 190 L59 134 L58 208 L142 208 L141 134 L154 190 L182 182 L154 76 L130 64 Q100 84 70 64Z"/>
+          <path data-fill="soft" d="M66 70 Q62 30 100 28 Q138 30 134 70 Q100 100 66 70Z"/><path class="thin" d="M78 64 Q80 42 100 42 Q120 42 122 64 Q100 82 78 64Z M74 158 H126 L134 190 H66Z M90 84 V110 M110 84 V106"/></g>
+        <g transform="translate(58 230) scale(.42)"><path data-fill="card" d="M24 154 L27 104 Q44 116 60 98 Q68 90 80 94 L112 122 Q134 132 160 137 Q180 142 183 156 Q186 174 170 174 H34 Q20 174 24 154Z"/><path class="thin" d="M24 154 H183 M80 116 L92 104 M94 128 L104 114"/></g>
+        <g class="shake"><g transform="rotate(-12 246 172)"><path data-fill="acc" d="M222 132 H270 Q286 132 286 148 V196 Q286 212 270 212 H222 Q206 212 206 196 V148 Q206 132 222 132Z"/>
+          <g class="on-acc"><circle cx="226" cy="152" r="6"/><circle cx="266" cy="152" r="6"/><circle cx="246" cy="172" r="6"/><circle cx="226" cy="192" r="6"/><circle cx="266" cy="192" r="6"/></g></g></g>
+        <path class="thin wave" d="M196 126 Q190 136 192 148 M302 190 Q306 202 298 214 M306 176 Q316 196 306 220"/>
+        <path d="M232 238 Q206 276 160 262 M172 252 L158 262 L170 274"/>
+        <text x="196" y="84">Überrasch</text><text x="222" y="106">mich!</text>
+      </svg></div>
+      <h2>Würfel dir dein Outfit</h2>
+      <p>Oder wisch dir selbst eins zusammen.</p>
+      <details><summary>Genauer erklärt</summary>
+        <ol><li>Unter „Outfits“ auf den Würfel tippen</li><li>Gefällt dir ein Teil, halt es fest und würfle den Rest</li><li>Mit „Outfit merken“ speicherst du es</li></ol>
+      </details>
+    </section>
+
+    <section class="slide" aria-label="Bild 4 von 4">
+      <div class="art"><svg viewBox="0 0 340 320" role="img" aria-label="Ein zu kleines T-Shirt mit Preisschild wird zu Geld">
+        <g transform="translate(-2 36) scale(.92)"><path data-fill="soft" d="M72 60 L44 72 L16 118 L46 136 L57 120 L56 204 Q100 210 144 204 L143 120 L154 136 L184 118 L156 72 L128 60 Q100 82 72 60Z"/>
+          <path class="thin" d="M78 60 Q100 74 122 60 M60 194 Q100 200 140 194"/><path d="M88 122 V127 M112 122 V127 M88 146 Q100 136 112 146"/></g>
+        <path class="thin" d="M128 150 Q146 152 150 172"/>
+        <path data-fill="acc" d="M150 168 L172 184 L166 238 L120 232 L126 178Z"/>
+        <circle cx="149" cy="182" r="3.5" class="fill-card"/>
+        <text class="on-acc" x="126" y="217" transform="rotate(6 146 212)">15 €</text>
+        <text x="34" y="56">zu klein?</text>
+        <path class="thin" d="M66 66 Q66 80 78 88 M68 88 L79 89 L77 78"/>
+        <path d="M186 172 Q208 130 238 150 M224 140 L239 151 L224 160"/>
+        <g><path data-fill="acc" d="M232 246 V260 Q264 274 298 260 V246 Q264 260 232 246Z"/><path data-fill="acc" d="M232 230 V244 Q264 258 298 244 V230 Q264 244 232 230Z"/><path data-fill="acc" d="M232 214 V228 Q264 242 298 228 V214 Q264 228 232 214Z"/>
+          <path data-fill="card" d="M265 200 Q298 200 298 212 Q298 226 265 226 Q232 226 232 212 Q232 200 265 200Z"/></g>
+        <text x="257" y="219">€</text>
+        <text x="246" y="112">+ 15 €</text>
+        <path class="thin wave" d="M256 186 V174 M276 186 L282 175 M236 190 L228 180 M296 192 L305 184"/>
+      </svg></div>
+      <h2>Zu klein? Verkauf es</h2>
+      <p>Der Text für die Anzeige ist schon fertig.</p>
+      <details><summary>Genauer erklärt</summary>
+        <ol><li>Beim Teil auf „Verkaufen“ tippen und den Preis einstellen</li><li>Alles kopieren und in deine Verkaufs-App einfügen</li><li>Verkauft? Trag den Preis ein, die Bilanz rechnet mit</li></ol>
+      </details>
+    </section>
+  </div>
+
+  <div class="guide-foot">
+    <div class="dots" id="dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div>
+    <button class="pill primary" id="next">Weiter</button>
+  </div>
+</div>
+<script src="sketch.js"></script>
+</body>
+</html>

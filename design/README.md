@@ -104,6 +104,10 @@ nach dem Start über das Symbol), `anleitung.html?karte=2`,
 - Icons als Linien-SVG, keine Emojis
 - Keine Vereinslogos oder Markennamen im Design (Markenrecht)
 
+## Entwurf: Anleitung mit Zeichnungen
+
+Ordner `anleitung/`: vier Karten im Sketchnote-Stil als Vorschlag für die neue Anleitung. `sketch.js` macht aus sauberen Linien lockere Handzeichnungen. Die Farben kommen aus `css/style.css` der App, passen sich also an Hell, Dunkel und spätere Stile an.
+
 ## So nutzt du das mit Copilot
 
 1. Screenshot aus `screenshots/` in den Copilot-Chat ziehen.
