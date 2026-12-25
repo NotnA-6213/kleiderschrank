@@ -19,6 +19,8 @@ Beim ersten Start liegen Beispiele im Schrank: 19 Teile, vier Outfits, ein Bundl
 
 Hintergrund entfernen (iPhone ab iOS 16): Teil mit der Kamera-App fotografieren, in der Fotos-App den Finger darauf halten und „Kopieren“ wählen, dann in der App beim Einlesen auf „Ausschnitt einfügen“ tippen. Mit „Foto aufnehmen“ in der App geht das nicht, weil das Foto nicht in der Fotos-App landet. Ein durchsichtiges Bild lässt sich auch über „Aus Fotos wählen“ nehmen.
 
+Anleitung: fünf Bilder beim ersten Start und unter Einstellungen → „So geht’s“, ausführliche Schritte hinter „Genauer erklärt“. Läuft die App schon über das Symbol, entfällt das Bild zum Hinzufügen. Kleine Zeichnungen zum Ausschneiden (beim Einlesen) und zur Sicherung (Einstellungen) erscheinen, bis es einmal geklappt hat.
+
 Outfits: Oben liegt das ganze Outfit als Bild, unten wischt man durch die Alternativen für das angetippte Teil. „Als Reihen“ zeigt stattdessen alle Plätze untereinander, jeden mit eigener Wischreihe. Die App merkt sich die gewählte Darstellung. „Shirt drunter“ legt ein T-Shirt unter Hoodie oder Pullover, es schaut unten heraus. Die Größen im Bild richten sich nach echten Kleidungslängen, am besten passt es mit Ausschnitten ohne Hintergrund. Dort misst die App Saum und Hosenbund und richtet das Oberteil danach aus. Bei Hosen und Röcken gibt man die Länge an (lang, knielang, kurz), damit kurze Teile kurz bleiben. Was wohin passt, stellt man beim Einlesen ein (Drunter, Drüber, Beides). Extras haben eine Art (Kopf, Schmuck, Tasche, Sonstiges), von jeder passt eins ins Outfit. „Festhalten“ schützt ein Teil vor dem Würfel. Der Würfel bevorzugt lange nicht Getragenes und höchstens eine kräftige Farbe. Ist das Wetter eingeschaltet, nimmt er bei Kälte oder Regen eine Jacke dazu und lässt bei Wärme den Hoodie weg.
 
 Das Vinted-Guthaben auf der Bilanz-Seite trägt man von Hand ein. „Vinted öffnen“ ist ein normaler Link, die App überträgt dabei keine Daten an Vinted.
@@ -38,6 +40,7 @@ Ohne Bibliotheken und ohne Build. `index.html` mit Live Server öffnen (per Dopp
 | `js/examples.js` | Beispielteile und -outfits für den ersten Start |
 | `js/photo.js` | Fotos verkleinern, Ausschnitte erkennen und einfügen |
 | `js/device.js` | erkennt iPhone oder Android, für passende Texte und Links |
+| `js/sketches.js` | Zeichnungen für Anleitung und Hilfen: Begrüßung im Buntstift-Stil, sonst klare Sketchnotes |
 | `js/reminder.js` | Erinnerung an die Sicherung |
 | `js/outfit.js` | Regeln für Outfits: Lagen, Anordnung im Bild, Würfel |
 | `js/offer.js` | Bausteine für Anzeigen: Preisregler, Zustand, Texte zum Kopieren |

@@ -3,6 +3,7 @@ import { addExamples, createBackup, getItems, getOutfits, getSold, hasExamples, 
 import { $, ago, applyTheme, attempt, countText, escapeHtml, handOver, icon, openSheet, recall, remember, showToast } from '../ui.js';
 import { markBackup } from '../reminder.js';
 import { isAndroid } from '../device.js';
+import { sketch } from '../sketches.js';
 import { back, refresh } from '../router.js';
 import { readyUpdate, runningVersion, searchUpdate } from '../update.js';
 import { getPlace, useCity, useLocation, weatherOff } from '../weather.js';
@@ -24,6 +25,7 @@ export function settings(root) {
   <div class="settings">
     <section class="panel backup">
       <h2>Sicherung</h2>
+      ${lastBackup ? '' : sketch('save', 'strip')}
       <p>Alle Teile, Fotos und Outfits in einer Datei. ${isAndroid ? 'Sie landet in „Downloads“. Kopier sie am besten in Google Drive. Nur auf dem Handy' : 'Leg sie in „Dateien“ ab, am besten in iCloud Drive. Nur auf dem iPhone'} wäre sie mit weg, wenn es verloren geht.</p>
       <p class="status">${icon(lastBackup ? 'check' : 'save')}<span>${lastBackup ? `Letzte Sicherung ${ago(lastBackup)}` : 'Noch keine Sicherung'}</span></p>
       <button class="pill primary" id="backup" ${count ? '' : 'disabled'}>Sicherung erstellen</button>

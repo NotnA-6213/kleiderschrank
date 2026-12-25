@@ -1,11 +1,11 @@
 // Legt die App fest auf dem Handy ab, damit sie ohne Internet startet.
 // WICHTIG: Nach jeder Änderung an der App die VERSION erhöhen, sonst bekommen Handys sie nicht.
-const VERSION = 22;
+const VERSION = 23;
 const CACHE = `schrank-v${VERSION}`;
 const FILES = [
   './', 'manifest.webmanifest', 'css/style.css', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png',
   'fonts/bricolage-grotesque-800.woff2', 'fonts/inter.woff2',
-  'js/app.js', 'js/device.js', 'js/examples.js', 'js/offer.js', 'js/outfit.js', 'js/photo.js', 'js/reminder.js', 'js/router.js', 'js/shape.js', 'js/share.js', 'js/store.js', 'js/ui.js', 'js/update.js', 'js/weather.js',
+  'js/app.js', 'js/device.js', 'js/examples.js', 'js/offer.js', 'js/outfit.js', 'js/photo.js', 'js/reminder.js', 'js/router.js', 'js/shape.js', 'js/share.js', 'js/sketches.js', 'js/store.js', 'js/ui.js', 'js/update.js', 'js/weather.js',
   'js/screens/bundle.js', 'js/screens/closet.js', 'js/screens/detail.js', 'js/screens/edit.js', 'js/screens/guide.js',
   'js/screens/outfits.js', 'js/screens/sell.js', 'js/screens/settings.js'
 ];

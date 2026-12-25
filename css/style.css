@@ -255,16 +255,52 @@ dialog.sheet::backdrop { background: rgba(0, 0, 0, 0.5); }
 .slides { flex: 1; min-height: 0; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .slides::-webkit-scrollbar { display: none; }
 .slide { flex: 0 0 100%; scroll-snap-align: center; scroll-snap-stop: always; overflow-y: auto; padding: 8px 20px 16px; }
-.art { height: clamp(150px, 34dvh, 300px); border-radius: 28px; background: var(--photo); display: grid; place-items: center; overflow: hidden; }
-.art > svg { height: 88%; }
-.art img { width: 112px; height: 112px; border-radius: 26px; box-shadow: 0 14px 30px rgba(0, 0, 0, 0.25); }
-.art figure { margin: 0; text-align: center; font-size: 13px; font-weight: 500; }
-.art figcaption { margin-top: 10px; }
-.slide h2 { margin-top: 24px; font-size: 30px; }
-.slide > p { margin-top: 10px; color: var(--mute); }
+.art { height: clamp(230px, 54dvh, 460px); border-radius: 28px; }
+.slide h2 { margin-top: 18px; font-size: 28px; line-height: 1.1; }
+.slide > p { margin-top: 8px; color: var(--mute); }
 .steps { margin: 18px 0 0; padding: 0; list-style: none; display: grid; gap: 12px; }
 .steps li { display: flex; align-items: center; gap: 12px; font-weight: 500; }
-.steps .icon { width: 40px; height: 40px; padding: 9px; border-radius: 13px; background: var(--card); border: 1px solid var(--line); }
+.more { margin-top: 6px; }
+.more summary { min-height: 44px; display: flex; align-items: center; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; list-style: none; }
+.more summary::-webkit-details-marker { display: none; }
+.more ol { margin: 0 0 12px; padding-left: 22px; display: grid; gap: 8px; }
+
+/* Zeichnungen (js/sketches.js) */
+.sketch { border: 1px solid var(--line); overflow: hidden; }
+.sketch > svg { display: block; width: 100%; height: 100%; }
+.sketch path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.sketch.strip { margin-bottom: 12px; padding: 8px; border-radius: 20px; }
+[data-device="iphone"] .android, [data-device="android"] .iphone { display: none; }
+
+/* Klare Sketchnotes */
+.pen { --paper: #FFFFFF; --pen: #111114; --shade: #DEDEDE; --ring: #C9C9C9; background: var(--paper); }
+[data-theme="dark"] .pen { --paper: #1C1C21; --pen: #F4F3EF; --shade: #37373F; --ring: #55555F; }
+.pen path { stroke: var(--pen); stroke-width: 3; }
+.pen .fine { stroke-width: 2.2; }
+.pen .body { fill: var(--paper); }
+.pen .shade { fill: var(--shade); stroke: var(--shade); }
+.pen .ring { stroke: var(--ring); }
+.pen .arrow { stroke: var(--acc); stroke-width: 4.5; }
+.pen .fill-acc { fill: var(--acc); }
+.pen .letter { stroke-width: 3.2; }
+
+/* Buntstift */
+.crayon { --paper: #EEF8EC; --cloth: #2F7F93; --hoodie: #E8632B; --pencil: #1D1A1A; background: var(--paper); }
+[data-theme="dark"] .crayon { --paper: #16241E; --cloth: #6FC0D2; --hoodie: #FF8650; --pencil: #F0E9DF; }
+.crayon path { stroke-width: 4; }
+.crayon .cloth { stroke: var(--cloth); }
+.crayon .hoodie { stroke: var(--hoodie); }
+.crayon .pencil { stroke: var(--pencil); }
+.crayon .skin { fill: #A9694A; stroke: #A9694A; stroke-width: 1; }
+.crayon .edge { stroke: #6E3B26; stroke-width: 2.4; }
+.crayon .finger-edge { stroke: #6E3B26; stroke-width: 15; }
+.crayon .finger { stroke: #A9694A; stroke-width: 11; }
+.crayon .hair { fill: #241817; }
+[data-theme="dark"] .crayon .hair { fill: #4A332B; }
+.crayon .face { stroke: #241817; stroke-width: 3; }
+.pen .price path { stroke: var(--onacc); stroke-width: 2.8; }
+.pen .thick { stroke-width: 5; }
+
 .guide-foot { padding: 8px 20px calc(16px + var(--safe-bottom)); }
 .dots { display: flex; justify-content: center; gap: 6px; margin-bottom: 16px; }
 .dots i { width: 8px; height: 8px; border-radius: 9px; background: var(--mute); opacity: 0.35; transition: width 0.2s, opacity 0.2s; }
@@ -278,6 +314,8 @@ dialog.sheet::backdrop { background: rgba(0, 0, 0, 0.5); }
 .panel { border-radius: 22px; background: var(--card); border: 1px solid var(--line); overflow: hidden; }
 .backup { padding: 20px; margin-top: 6px; }
 .backup h2 { font-size: 24px; }
+.backup .strip { margin-top: 12px; }
+#cut .more { margin: -6px 0 6px; }
 .backup p { margin: 8px 0 16px; color: var(--mute); }
 .backup .status { margin: 0 0 16px; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--ink); }
 .backup .pill { width: 100%; margin-top: 8px; }
@@ -316,10 +354,9 @@ dialog.sheet::backdrop { background: rgba(0, 0, 0, 0.5); }
   .bottom-actions .pill, .sheet .pill { font-size: 14px; padding-inline: 16px; }
 }
 @media (max-height: 640px) {
-  .art { height: 110px; border-radius: 22px; }
-  .art img { width: 64px; height: 64px; border-radius: 15px; }
-  .art figcaption { margin-top: 4px; }
-  .slide h2 { margin-top: 16px; font-size: 24px; }
+  .art { height: 44dvh; border-radius: 22px; }
+  .slide h2 { margin-top: 10px; font-size: 22px; }
+  .slide > p { margin-top: 4px; font-size: 14px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
