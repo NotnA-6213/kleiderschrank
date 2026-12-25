@@ -106,7 +106,7 @@ nach dem Start über das Symbol), `anleitung.html?karte=2`,
 
 ## Entwurf: Anleitung mit Zeichnungen
 
-Ordner `anleitung/`: vier Karten im Sketchnote-Stil als Vorschlag für die neue Anleitung. `sketch.js` macht aus sauberen Linien lockere Handzeichnungen. Die Farben kommen aus `css/style.css` der App, passen sich also an Hell, Dunkel und spätere Stile an.
+Ordner `anleitung/`: Vorschlag für die neue Anleitung mit einem Begrüßungsbild im Buntstift-Stil und vier klaren Sketchnotes (saubere Linien, grauer Schatten, Rot nur für Wichtiges). `sketch.js` zeichnet Buchstaben und Schatten und bedient die Karten. `stile.html` zeigt den Vergleich der beiden Zeichenstile. Der Akzent kommt aus `css/style.css` der App.
 
 ## So nutzt du das mit Copilot
 

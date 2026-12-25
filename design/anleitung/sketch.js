@@ -1,52 +1,35 @@
-// Entwurf: macht aus sauberen Pfaden lockere Handzeichnungen und bedient die Karten
+// Entwurf: gezeichnete Buchstaben, Schatten und Bedienung der Karten
 
-// Zufall mit festem Start, damit jede Zeichnung immer gleich aussieht
-function random(seed) {
-  return () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647 - 0.5; };
-}
+// Buchstaben aus Strichen (10 breit, 14 hoch), dadurch ist keine Schrift nötig
+const GLYPHS = {
+  A: 'M0 14L5 0L10 14M2 9H8', E: 'M8 0H1V14H8M1 7H7', F: 'M8 0H1V14M1 7H7', G: 'M9 2Q1 -3 1 7Q1 16 9 13V8H5', H: 'M1 0V14M9 0L8 14M1 7H9',
+  I: 'M3 0V14', K: 'M1 0V14M8 0L1 8L9 14', L: 'M1 0V14H8', M: 'M0 14L2 0L6 9L10 0L12 14', N: 'M1 14V0L8 14V0', O: 'M5 0Q0 0 0 7Q0 14 5 14Q10 14 10 7Q10 0 5 0Z',
+  P: 'M1 14V0Q9 -1 9 4Q9 8 1 8', R: 'M1 14V0Q9 -1 9 4Q8 8 1 8L9 14', S: 'M8 1Q1 -2 1 3Q1 6 5 7Q9 8 8 11Q7 16 0 13', T: 'M0 0H10M5 0V14', U: 'M1 0V9Q1 14 5 14Q9 14 9 9V0',
+  V: 'M0 0L5 14L10 0', W: 'M0 0L3 14L6 5L9 14L12 0', Z: 'M1 0H9L0 14H9', '1': 'M1 4L5 0V14', '5': 'M8 0H2L1 6Q9 4 9 9Q8 15 0 13', '€': 'M10 2Q3 -2 3 7Q3 16 10 12M0 5H8M0 9H7',
+  '!': 'M3 0V9M3 13.8V14', '?': 'M1 3Q2 -1 6 0Q10 2 7 6Q5 8 5 10M5 13.8V14',
+};
+GLYPHS['Ü'] = GLYPHS.U + 'M3 -4.5V-4.4M7 -4.5V-4.4';
+GLYPHS['Ö'] = GLYPHS.O + 'M3 -4.5V-4.4M7 -4.5V-4.4';
+const WIDTHS = { I: 8, M: 16, W: 16, ' ': 8, '!': 7, '1': 9 };
 
-// Tastet den Pfad ab und verschiebt jeden Punkt ein wenig
-function wobble(path, d, amount, next) {
-  return d.split(/(?=M)/).map(part => {
-    path.setAttribute('d', part);
-    const total = path.getTotalLength(), count = Math.max(2, Math.round(total / 6));
-    const closed = /Z\s*$/i.test(part);
-    const points = Array.from({ length: closed ? count : count + 1 }, (_, i) => {
-      const { x, y } = path.getPointAtLength(total * i / count);
-      return [x + next() * amount, y + next() * amount];
-    });
-    const middle = (a, b) => `${((a[0] + b[0]) / 2).toFixed(1)} ${((a[1] + b[1]) / 2).toFixed(1)}`;
-    const text = point => point.map(value => value.toFixed(1)).join(' ');
-    if (closed) return `M${middle(points.at(-1), points[0])}${points.map((p, i) => `Q${text(p)} ${middle(p, points[(i + 1) % points.length])}`).join('')}Z`;
-    return `M${text(points[0])}${points.slice(1, -1).map((p, i) => `Q${text(p)} ${middle(p, points[i + 2])}`).join('')}L${text(points.at(-1))}`;
+document.querySelectorAll('[data-word]').forEach(group => {
+  const [x, y, size, tilt] = group.dataset.at.split(' ');
+  let left = 0;
+  group.setAttribute('transform', `translate(${x} ${y}) rotate(${tilt}) scale(${size})`);
+  group.innerHTML = [...group.dataset.word].map((char, i) => {
+    const path = char === ' ' ? '' : `<path class="letter" d="${GLYPHS[char]}" transform="translate(${left} ${i % 2 ? 1 : -0.5}) rotate(${i % 3 * 3 - 3})"/>`;
+    left += WIDTHS[char] ?? 13;
+    return path;
   }).join('');
-}
+});
 
-document.querySelectorAll('.art path').forEach((path, index) => {
-  if (path.matches('.dot')) { path.classList.add('line'); path.style.strokeWidth = 6; return; }
-  const d = path.getAttribute('d'), next = random(index * 97 + 11);
-  const again = path.cloneNode();
-  const lines = wobble(path, d, 1.8, next), second = wobble(path, d, 2.6, next);
-  path.setAttribute('d', lines);
-  if (path.matches('.light')) return;
-  if (path.dataset.fill) {
-    // Farbe sitzt leicht versetzt, wie mit dem Marker ausgemalt
-    const color = again.cloneNode();
-    color.setAttribute('d', second);
-    color.setAttribute('class', `fill-${path.dataset.fill}`);
-    if (path.dataset.fill !== 'ink') color.setAttribute('transform', 'translate(3 3)');
-    path.before(color);
-    const cover = again.cloneNode();   // verdeckt, was dahinter liegt
-    cover.setAttribute('d', lines);
-    cover.setAttribute('class', 'fill-card');
-    color.before(cover);
-  }
-  path.classList.add('line');
-  if (!path.matches('.faint, .thin')) {
-    again.setAttribute('d', second);
-    again.setAttribute('class', 'again');
-    path.after(again);
-  }
+// Grauer Schatten, leicht versetzt hinter der Zeichnung
+document.querySelectorAll('.a .s').forEach(path => {
+  const shade = path.cloneNode();
+  shade.removeAttribute('style');
+  shade.setAttribute('class', 'shade');
+  shade.setAttribute('transform', 'translate(8 6)');
+  path.before(shade);
 });
 
 // ---------- Bedienung ----------

@@ -11,39 +11,45 @@
   .guide-head { justify-content: space-between; align-items: center; gap: 8px; }
   .try { display: flex; gap: 6px; }
   .try button { min-height: 44px; padding: 0 14px; border: 1px dashed var(--mute); border-radius: 999px; background: none; color: var(--mute); font: 600 13px var(--text); }
-  .art { height: clamp(230px, 50dvh, 420px); background: var(--card); border: 1px solid var(--line); }
+  .art { height: clamp(230px, 54dvh, 460px); border: 1px solid var(--line); }
   .art > svg { width: 100%; height: 100%; }
-  .slide h2 { font-size: 30px; line-height: 1.1; }
-  .slide > p { font-size: 17px; }
-  details { margin-top: 14px; }
+  .slide h2 { margin-top: 18px; font-size: 28px; line-height: 1.1; }
+  .slide > p { margin-top: 8px; font-size: 16px; }
+  details { margin-top: 6px; }
   summary { min-height: 44px; display: flex; align-items: center; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; list-style: none; }
   summary::-webkit-details-marker { display: none; }
   details ol { margin: 0; padding-left: 22px; display: grid; gap: 8px; }
-
-  /* Zeichnungen: Farben kommen aus dem Stil der App */
-  .art path { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-  .art .line { stroke: var(--ink); stroke-width: 2.6; }
-  .art .again { stroke: var(--ink); stroke-width: 1.2; opacity: 0.45; }
-  .art .thin { stroke-width: 1.7; }
-  .art .faint { stroke: var(--mute); opacity: 0.45; stroke-width: 1.4; }
-  .art .light { stroke: var(--bg); stroke-width: 5; }
-  .art .fill-acc { fill: var(--acc); }
-  .art .fill-soft { fill: var(--photo); }
-  .art .fill-ink { fill: var(--ink); }
-  .art .fill-card { fill: var(--card); }
-  .art text { fill: var(--ink); font: 700 17px Noteworthy, 'Bradley Hand', 'Segoe Print', 'Comic Neue', cursive; }
-  .art .badge-text { fill: var(--onacc); font: 700 14px var(--text); text-anchor: middle; }
-  .art .on-acc { fill: var(--onacc); }
+  .art path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
   [data-device="iphone"] .android, [data-device="android"] .iphone { display: none; }
-  @media (prefers-reduced-motion: no-preference) {
-    .tap { animation: tap 1.8s ease-in-out infinite; }
-    .shake { animation: shake 2.4s ease-in-out infinite; transform-origin: 246px 172px; }
-    .wave { animation: wave 1.6s ease-in-out infinite; }
-  }
-  @keyframes tap { 0%, 60%, 100% { transform: translate(5px, 7px); } 75% { transform: none; } }
-  @keyframes shake { 0%, 70%, 100% { transform: none; } 78% { transform: rotate(-9deg); } 88% { transform: rotate(8deg); } }
-  @keyframes wave { 50% { opacity: 0.2; } }
-  @media (max-height: 640px) { .art { height: 40dvh; } .slide h2 { margin-top: 12px; } details { margin-top: 4px; } .slide h2 { font-size: 24px; } .slide > p { font-size: 15px; } }
+
+  /* A: klare Sketchnotes */
+  .a { --paper: #FFFFFF; --pen: #111114; --shade: #DEDEDE; --ring: #C9C9C9; background: var(--paper); }
+  [data-theme="dark"] .a { --paper: #1C1C21; --pen: #F4F3EF; --shade: #37373F; --ring: #55555F; }
+  .a path { stroke: var(--pen); stroke-width: 3; }
+  .a .fine { stroke-width: 2.2; }
+  .a .body { fill: var(--paper); }
+  .a .shade { fill: var(--shade); stroke: var(--shade); }
+  .a .ring { stroke: var(--ring); }
+  .a .arrow { stroke: var(--acc); stroke-width: 4.5; }
+  .a .fill-acc { fill: var(--acc); }
+  .a .letter { stroke-width: 3.2; }
+
+  /* B: Buntstift mit Person */
+  .b { --paper: #EEF8EC; --cloth: #2F7F93; --hoodie: #E8632B; --pencil: #1D1A1A; background: var(--paper); }
+  [data-theme="dark"] .b { --paper: #16241E; --cloth: #6FC0D2; --hoodie: #FF8650; --pencil: #F0E9DF; }
+  .b path { stroke-width: 4; }
+  .b .cloth { stroke: var(--cloth); }
+  .b .hoodie { stroke: var(--hoodie); }
+  .b .pencil { stroke: var(--pencil); }
+  .b .skin { fill: #A9694A; stroke: #A9694A; stroke-width: 1; }
+  .b .edge { stroke: #6E3B26; stroke-width: 2.4; }
+  .b .finger-edge { stroke: #6E3B26; stroke-width: 15; }
+  .b .finger { stroke: #A9694A; stroke-width: 11; }
+  .b .hair { fill: #241817; }
+  [data-theme="dark"] .b .hair { fill: #4A332B; }
+  .b .face { stroke: #241817; stroke-width: 3; }
+  .a .price path { stroke: var(--onacc); stroke-width: 2.8; }
+  @media (max-height: 640px) { .art { height: 44dvh; } .slide h2 { margin-top: 10px; font-size: 22px; } .slide > p { margin-top: 4px; font-size: 14px; } details { margin-top: 0; } }
 </style>
 </head>
 <body>
@@ -52,116 +58,137 @@
     <div class="try" aria-label="Nur im Entwurf"><button id="device"></button><button id="theme"></button></div>
     <a class="text-button" href="../index.html">Zurück</a>
   </div>
+  <div class="slides" id="slides" tabindex="0" aria-label="Anleitung in fünf Bildern">
+    <section class="slide" aria-label="Bild 1 von 5">
+      <div class="art b"><svg viewBox="0 0 340 400" role="img" aria-label="Eine Person schaut lächelnd auf ihr Handy, um sie herum schweben Kleidungsstücke">
+        <defs><filter id="crayon" x="-5%" y="-5%" width="110%" height="110%">
+          <feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="4" result="big"/>
+          <feDisplacementMap in="SourceGraphic" in2="big" scale="3.2" result="rough"/>
+          <feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="9"/>
+          <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -9 6.1" result="grain"/>
+          <feComposite in="rough" in2="grain" operator="in" result="dry"/>
+          <feComponentTransfer in="rough" result="under"><feFuncA type="linear" slope=".72"/></feComponentTransfer>
+          <feMerge><feMergeNode in="under"/><feMergeNode in="dry"/></feMerge>
+        </filter></defs>
+        <g filter="url(#crayon)">
+          <g transform="translate(0 62)"><path class="cloth" d="M136 148 Q104 156 88 172 Q70 200 62 244 Q60 262 78 264 Q98 262 122 250 M204 148 Q236 156 252 172 Q270 200 278 244 Q280 262 262 264 Q242 262 218 250 M100 206 Q98 222 92 234 M240 206 Q242 222 248 234 M114 226 Q120 238 122 252 M226 226 Q220 238 218 252 M94 238 Q104 232 114 226 M246 238 Q236 232 226 226"/>
+          <path class="skin" d="M152 120 V148 Q170 172 188 148 V120Z"/>
+          <path class="cloth" d="M150 144 Q136 146 134 154 Q150 178 170 180 Q190 178 206 154 Q204 146 190 144 M150 146 Q170 178 190 146"/>
+          <g transform="rotate(5 170 90)">
+            <path class="skin" d="M134 66 Q130 104 146 122 Q170 146 194 122 Q210 104 206 66 Q170 40 134 66Z"/>
+            <path class="skin" d="M136 82 Q124 78 125 90 Q127 104 138 102Z M204 82 Q216 78 215 90 Q213 104 202 102Z"/>
+            <path class="hair" d="M131 84 Q118 74 124 60 Q116 46 130 40 Q132 24 148 28 Q156 14 170 22 Q184 12 194 26 Q210 24 210 40 Q224 46 216 60 Q222 74 209 84 Q208 68 198 64 Q190 70 182 62 Q172 70 162 62 Q152 70 144 63 Q133 68 131 84Z"/>
+            <path class="face" d="M145 85 Q152 80 161 84 M179 84 Q188 80 195 85 M147 95 Q154 102 162 96 M178 96 Q186 102 193 95 M149 99 L146 102 M191 99 L194 102"/>
+            <path class="edge" d="M171 97 Q165 108 173 110"/>
+            <path d="M156 116 Q170 134 185 116 Q170 121 156 116Z" fill="#fff" class="edge" style="fill:#fff"/>
+          </g>
+          <path class="skin" d="M122 226 Q114 240 122 254 Q136 262 146 252 V214 Q132 212 122 226Z M218 226 Q226 240 218 254 Q204 262 194 252 V214 Q208 212 218 226Z"/>
+          <path class="edge" d="M146 213 Q130 212 122 226 M122 253 Q134 262 146 254 M194 213 Q210 212 218 226 M218 253 Q206 262 194 254"/>
+          <path d="M150 178 H190 Q200 178 200 188 V262 Q200 272 190 272 H150 Q140 272 140 262 V188 Q140 178 150 178Z" style="fill:var(--pencil)"/>
+          <path d="M150 186 H164 Q168 186 168 190 V204 Q168 208 164 208 H150 Q146 208 146 204 V190 Q146 186 150 186Z" style="fill:var(--paper)"/>
+          <path d="M157 192 V192.1 M157 202 V202.1" class="pencil" stroke-width="6"/>
+          <path class="finger-edge" d="M138 222 H152 M136 236 H155 M138 250 H152 M202 222 H188 M204 236 H185 M202 250 H188"/>
+          <path class="finger" d="M134 222 H152 M132 236 H155 M134 250 H152 M206 222 H188 M208 236 H185 M206 250 H188"/>
+          </g>
+          <g transform="translate(18 26) rotate(-10 45 45) scale(.86)"><path style="fill:#E3B23C;stroke:#E3B23C" d="M34 6 L18 13 L2 40 L18 50 L25 42 V96 Q50 101 75 96 V42 L82 50 L98 40 L82 13 L66 6 Q50 20 34 6Z"/><path style="stroke:var(--paper)" d="M36 12 Q50 26 64 12 M30 88 H70"/></g>
+          <g transform="translate(252 20) rotate(9 40 60) scale(.8)"><path style="fill:var(--cloth);stroke:var(--cloth)" d="M22 4 H78 L88 118 H60 L50 46 L40 118 H12Z"/><path style="stroke:var(--paper)" d="M22 16 H78 M50 16 V40"/></g>
+          <g transform="translate(8 338) rotate(-6 50 30) scale(.84)"><path class="pencil" style="fill:var(--paper)" d="M4 40 L6 8 Q18 16 28 4 Q34 -1 41 4 L60 22 Q74 28 90 30 Q104 34 105 44 Q105 54 96 54 H12 Q3 54 4 40Z"/><path class="pencil" d="M5 42 H104 M44 18 L54 10 M54 26 L64 17"/></g>
+          <g transform="translate(214 250) scale(.54)"><path class="hoodie" style="fill:var(--hoodie)" stroke-width="6" d="M98 142 Q76 150 64 168 L42 199 Q40 207 47 211 L82 232 L90 217 L68 201 L88 180 V258 Q120 265 153 258 V180 Q166 192 179 189 L197 179 Q206 173 207 162 L210 114 L191 112 L187 152 L176 160 Q162 148 142 142Z"/><path style="fill:var(--paper)" class="hoodie" d="M98 143 Q86 100 120 98 Q154 100 142 143 Q120 160 98 143Z"/><path style="stroke:var(--paper)" d="M100 226 H141 L147 250 M100 226 L94 250 M111 164 V180 M129 164 V176"/></g>
+          <path class="hoodie" d="M114 32 Q122 22 134 20 M24 150 Q14 160 16 174 M322 148 Q330 160 326 174"/>
+          <path class="pencil" stroke-width="3" d="M34 318 L28 308 M56 314 V303 M78 318 L85 309"/>
+        </g></svg></div>
+      <h2>Dein Schrank in der Hosentasche</h2>
+      <p>Alles sehen, neu kombinieren, Altes verkaufen.</p>
 
-  <div class="slides" id="slides" tabindex="0" aria-label="Anleitung in vier Bildern">
-
-    <section class="slide" aria-label="Bild 1 von 4">
-      <div class="art"><svg viewBox="0 0 340 320" role="img" aria-label="Im Browser das Menü antippen, dann liegt das App-Symbol auf dem Handy">
-        <path data-fill="soft" d="M50 38 H130 Q148 38 148 56 V252 Q148 270 130 270 H50 Q32 270 32 252 V56 Q32 38 50 38Z"/>
-        <path class="thin" d="M78 50 H102"/>
-        <path class="faint" d="M50 92 H130 M50 110 H112 M50 128 H122 M50 146 H98"/>
-        <g class="iphone">
-          <path class="thin" d="M34 226 H146"/>
-          <path data-fill="card" d="M80 240 H76 V260 H104 V240 H100 M90 252 V232 M84 238 L90 231 L96 238"/>
-          <g class="tap"><path data-fill="card" d="M95 257 Q89 247 97 243 Q105 240 110 249 L122 270 Q138 264 146 278 L158 312 L124 318 L113 292 Z"/></g>
-          <path class="thin wave" d="M72 232 L64 225 M70 246 L60 246 M108 234 L114 227"/>
-          <g class="num"><circle cx="176" cy="238" r="12" class="fill-acc"/><text class="badge-text" x="176" y="243">1</text><text x="194" y="244">Teilen</text></g>
-          <path d="M160 176 Q176 118 210 126 M200 114 L212 126 L200 138"/>
-        </g>
-        <g class="android">
-          <path class="thin" d="M34 78 H146"/>
-          <path stroke-width="6" class="dot" d="M132 60 V60.5 M132 66 V66.5 M132 72 V72.5"/>
-          <g class="tap" ><g transform="translate(38 -174)"><path data-fill="card" d="M95 257 Q89 247 97 243 Q105 240 110 249 L122 270 Q138 264 146 278 L158 312 L124 318 L113 292 Z"/></g></g>
-          <g class="num"><circle cx="176" cy="48" r="12" class="fill-acc"/><text class="badge-text" x="176" y="53">1</text><text x="194" y="54">Menü</text></g>
-          <path d="M160 214 Q188 226 212 192 M198 194 L213 190 L214 206"/>
-        </g>
-        <path data-fill="ink" d="M240 90 H292 Q314 90 314 112 V164 Q314 186 292 186 H240 Q218 186 218 164 V112 Q218 90 240 90Z"/>
-        <path class="light plain" d="M255 116 Q255 106 266 106 Q277 107 275 117 Q273 124 266 126 V134 L236 160 H296 L266 134"/>
-        <circle cx="297" cy="107" r="6" class="fill-acc"/>
-        <path class="thin wave" d="M212 84 L204 76 M226 78 L222 66 M320 84 L328 75"/>
-        <g class="num"><circle cx="196" cy="212" r="0"/><g class="iphone"><circle cx="204" cy="52" r="12" class="fill-acc"/><text class="badge-text" x="204" y="57">2</text><text x="222" y="46">Zum Home-</text><text x="222" y="68">Bildschirm</text></g>
-        <g class="android"><circle cx="214" cy="222" r="12" class="fill-acc"/><text class="badge-text" x="214" y="227">2</text><text x="232" y="219">Zum Start-</text><text x="232" y="241">bildschirm</text></g></g>
+    </section>
+    <section class="slide" aria-label="Bild 2 von 5">
+      <div class="art a"><svg viewBox="0 0 340 400" role="img" aria-label="Im Browser-Menü die App zum Startbildschirm hinzufügen und danach nur über das Symbol öffnen">
+        <path class="ring" d="M30 72 A74 74 0 1 0 130 76"/><path class="ring" d="M206 92 A72 72 0 1 0 312 96"/>
+        <g transform="translate(34 54)"><path class="body s" d="M14 0 H76 Q90 0 90 14 V136 Q90 150 76 150 H14 Q0 150 0 136 V14 Q0 0 14 0Z"/><path class="fine" d="M14 40 H70 M14 54 H58 M14 68 H66"/>
+          <g class="iphone"><path class="fine" d="M0 118 H90"/><path style="stroke:var(--acc)" d="M38 131 H34 V145 H56 V131 H52 M45 138 V123 M39 129 L45 122 L51 129"/><g transform="translate(58 146)"><path class="body fine" d="M0 6 Q-5 -4 4 -8 Q12 -10 16 0 L26 20 Q42 14 50 28 L60 56 L28 64 L18 40Z"/></g></g>
+          <g class="android"><path class="fine" d="M0 26 H90"/><path style="stroke:var(--acc);stroke-width:5.5" d="M77 7.5 V7.6 M77 14 V14.1 M77 20.5 V20.6"/><g transform="translate(84 24)"><path class="body fine" d="M0 6 Q-5 -4 4 -8 Q12 -10 16 0 L26 20 Q42 14 50 28 L60 56 L28 64 L18 40Z"/></g></g></g>
+        <path class="arrow iphone" d="M150 128 Q172 104 198 120 M183 123 L200 121 L195 105"/><path class="arrow android" d="M146 186 Q174 196 200 168 M185 169 L202 166 L203 183"/>
+        <g transform="translate(216 72) rotate(5 45 75) scale(.92)"><path class="body s" d="M14 0 H76 Q90 0 90 14 V136 Q90 150 76 150 H14 Q0 150 0 136 V14 Q0 0 14 0Z"/>
+          <path class="fine" d="M14 18 H28 V32 H14Z M38 18 H52 V32 H38Z M62 18 H76 V32 H62Z M14 46 H28 V60 H14Z M62 46 H76 V60 H62Z"/><path class="fill-acc fine" d="M35 43 H55 V63 H35Z"/><path class="fine" d="M34 142 H56"/></g>
+        <path class="arrow" d="M262 238 Q258 280 212 296 M219 281 L209 297 L227 302"/>
+        <g transform="translate(92 268) scale(1.02)"><path class="s" style="fill:var(--pen)" d="M22 0 H78 Q100 0 100 22 V78 Q100 100 78 100 H22 Q0 100 0 78 V22 Q0 0 22 0Z"/><path style="stroke:var(--paper);stroke-width:6" d="M39 32 Q38 20 50 20 Q62 21 60 32 Q58 40 50 43 V51 L20 76 H80 L50 51"/><circle cx="82" cy="20" r="6" class="fill-acc"/></g><g transform="translate(166 346) scale(.9)"><path class="body fine" d="M0 6 Q-5 -4 4 -8 Q12 -10 16 0 L26 20 Q42 14 50 28 L60 56 L28 64 L18 40Z"/></g>
+        <path class="ring" d="M78 282 L66 276 M74 318 H60 M78 352 L67 359 M116 254 L111 243 M142 250 V239 M168 254 L173 243"/>
+        <g class="iphone" data-word="TEILEN" data-at="22 22 1.35 -4"></g><g class="android" data-word="MENÜ" data-at="22 22 1.35 -4"></g>
+        <g data-word="HINZUFÜGEN" data-at="174 40 1.12 4"></g>
+        <g data-word="NUR HIER" data-at="226 324 1 -4"></g><g data-word="ÖFFNEN" data-at="234 350 1 -4"></g>
       </svg></div>
       <h2>Hol dir die App aufs Handy</h2>
-      <p class="iphone"><strong>Danach nur noch über das Symbol öffnen.</strong> Sonst fehlen deine Teile.</p>
-      <p class="android">Danach startest du sie über das Symbol.</p>
-      <details><summary>Genauer erklärt</summary>
-        <ol class="iphone"><li>In Safari auf „Teilen“ tippen, je nach iOS erst auf „…“</li><li>„Zum Home-Bildschirm“ wählen</li><li>Safari und das Symbol haben getrennte Speicher, also immer das Symbol nehmen</li></ol>
-        <ol class="android"><li>In Chrome oben rechts auf „⋮“ tippen</li><li>„Zum Startbildschirm hinzufügen“ oder „App installieren“ wählen</li></ol>
-      </details>
+      <p class="iphone"><strong>Danach nur noch über das Symbol öffnen.</strong> Sonst fehlen deine Teile.</p><p class="android">Danach startest du sie über das Symbol.</p>
+      <details><summary>Genauer erklärt</summary><ol class="iphone"><li>In Safari auf „Teilen“ tippen, je nach iOS erst auf „…“</li><li>„Zum Home-Bildschirm“ wählen</li><li>Safari und das Symbol haben getrennte Speicher, also immer das Symbol nehmen</li></ol><ol class="android"><li>In Chrome oben rechts auf „⋮“ tippen</li><li>„Zum Startbildschirm hinzufügen“ oder „App installieren“ wählen</li></ol></details>
     </section>
-
-    <section class="slide" aria-label="Bild 2 von 4">
-      <div class="art"><svg viewBox="0 0 340 320" role="img" aria-label="Ein winkender Hoodie liegt auf dem Boden und wird mit dem Handy fotografiert">
-        <path class="faint" d="M8 128 H226 M8 176 H228 M8 224 H228 M8 280 H332 M20 152 Q28 148 36 152 M196 204 Q206 200 216 204 M30 256 Q42 251 54 256 M172 298 Q186 293 200 298"/>
-        <path data-fill="acc" d="M98 142 Q74 150 62 168 L42 198 Q40 208 48 211 L82 232 L90 217 L68 201 L88 180 V262 Q120 268 153 262 V180 Q166 192 178 190 L196 180 Q206 172 207 162 L210 114 L191 112 L187 152 L176 162 Q164 150 142 142Z"/>
-        <path data-fill="soft" d="M98 143 Q88 100 120 98 Q152 100 142 143 Q120 160 98 143Z"/>
-        <path class="thin" d="M106 137 Q104 112 120 112 Q136 112 134 137 Q120 147 106 137Z M101 226 H140 L147 251 H94Z M88 254 Q120 260 153 254 M191 122 L209 124 M78 229 L87 215"/>
-        <path d="M110 176 V181 M131 176 V181 M108 194 Q120 206 133 194"/>
-        <path class="thin wave" d="M218 104 Q224 112 220 122 M228 98 Q237 112 230 128 M184 104 Q178 112 181 120"/>
-        <path d="M52 40 Q66 40 66 54 Q66 68 52 68 Q38 68 38 54 Q38 40 52 40Z" data-fill="soft"/>
-        <path class="thin" d="M52 30 V22 M52 78 V86 M28 54 H20 M76 54 H84 M35 37 L29 31 M69 37 L75 31 M35 71 L29 77 M69 71 L75 77"/>
-        <text x="94" y="60">Tageslicht</text>
-        <path data-fill="card" d="M252 124 H308 Q322 124 322 138 V254 Q322 268 308 268 H252 Q238 268 238 254 V138 Q238 124 252 124Z"/>
-        <path class="thin" d="M250 146 V138 H258 M302 138 H310 V146 M310 214 V222 H302 M258 222 H250 V214"/>
-        <g transform="translate(243 122) scale(.31)"><path data-fill="acc" class="thin" d="M98 142 Q74 150 62 168 L42 198 Q40 208 48 211 L82 232 L90 217 L68 201 L88 180 V262 Q120 268 153 262 V180 Q166 192 178 190 L196 180 Q206 172 207 162 L210 114 L191 112 L187 152 L176 162 Q164 150 142 142 Q152 100 120 98 Q88 100 98 142Z"/></g>
-        <path data-fill="soft" d="M280 236 Q290 236 290 246 Q290 256 280 256 Q270 256 270 246 Q270 236 280 236Z"/>
-        <text x="256" y="98">klick!</text>
-        <path class="thin wave" d="M250 112 L242 104 M280 112 V106 M308 112 L316 103"/>
+    <section class="slide" aria-label="Bild 3 von 5">
+      <div class="art a"><svg viewBox="0 0 340 400" role="img" aria-label="Hoodie hinlegen, mit dem Handy knipsen, fertig im Schrank">
+        <path class="ring" d="M42 50 A76 76 0 1 0 140 58"/>
+        <path class="ring" d="M206 84 A66 66 0 1 0 294 86"/>
+        <g transform="translate(-9 -8) scale(.82)">
+          <path class="body s" d="M98 142 Q76 150 64 168 L42 199 Q40 207 47 211 L82 232 L90 217 L68 201 L88 180 V258 Q120 265 153 258 V180 Q166 192 179 189 L197 179 Q206 173 207 162 L210 114 L191 112 L187 152 L176 160 Q162 148 142 142Z"/>
+          <path class="body" d="M98 143 Q86 100 120 98 Q154 100 142 143 Q120 160 98 143Z"/>
+          <path class="fine" d="M106 137 Q102 112 120 112 Q138 112 134 137 Q120 147 106 137Z M101 226 H140 L146 246 H95Z M112 154 V170 M128 154 V166 M191 122 L209 124 M78 229 L87 215"/>
+        </g>
+        <g transform="rotate(7 252 146)">
+          <path class="body s" d="M232 98 H272 Q282 98 282 108 V186 Q282 196 272 196 H232 Q222 196 222 186 V108 Q222 98 232 98Z"/>
+          <path class="fine" d="M222 176 H282 M229 116 V108 H237 M267 108 H275 V116 M275 160 V168 H267 M237 168 H229 V160 M252 182 A4 4 0 1 0 252.1 182"/>
+          <g transform="translate(219 98) scale(.265)"><path class="body" vector-effect="non-scaling-stroke" style="fill:var(--acc);stroke-width:2.2" d="M98 142 Q76 150 64 168 L42 199 Q40 207 47 211 L82 232 L90 217 L68 201 L88 180 V258 Q120 265 153 258 V180 Q166 192 179 189 L197 179 Q206 173 207 162 L210 114 L191 112 L187 152 L176 160 Q162 148 142 142 Q154 100 120 98 Q86 100 98 142Z"/></g>
+        </g>
+        <path class="arrow" d="M170 98 Q188 82 206 96 M193 98 L208 98 L205 84"/>
+        <path class="arrow" d="M258 226 Q258 268 226 288 M228 273 L225 289 L241 290"/>
+        <path class="body s" d="M92 262 H210 V376 H92Z"/>
+        <path d="M92 262 L66 274 V388 L92 376 M100 376 V384 M202 376 V384"/>
+        <path class="fine" d="M74 326 V336 M98 278 H204"/>
+        <g class="fine"><path class="fine" d="M121 278 V284 L108 293 M121 284 L134 293 M151 278 V284 L138 293 M151 284 L164 293 M181 278 V284 L168 293 M181 284 L194 293"/>
+          <path class="body fine" d="M108 293 L104 312 L110 314 V338 H132 V314 L138 312 L134 293 Q121 301 108 293Z"/>
+          <path class="body fine" d="M168 293 L163 330 L169 331 V346 H193 V331 L199 330 L194 293 Q181 301 168 293Z"/>
+          <path class="fill-acc fine" d="M138 293 L133 326 L139 328 V344 H163 V328 L169 326 L164 293 Q151 301 138 293Z"/></g>
+        <path class="ring" d="M52 268 L40 260 M48 296 H34 M50 322 L38 330 M106 248 L100 238 M150 246 V234 M194 248 L200 238"/>
+        <g data-word="HINLEGEN" data-at="14 26 1.35 -5"></g><g data-word="KNIPSEN" data-at="212 42 1.3 5"></g><g data-word="FERTIG" data-at="236 332 1.3 -4"></g>
       </svg></div>
       <h2>Hinlegen, knipsen, fertig</h2>
       <p>Den Rest zeigt dir die App beim Einlesen.</p>
-      <details><summary>Genauer erklärt</summary>
-        <ol><li>Bei Tageslicht glatt auf den Boden legen, Saum frei lassen</li><li>Von oben knipsen oder ein vorhandenes Foto nehmen</li><li>Hintergrund weg: In der <span class="iphone">Fotos-App</span><span class="android">Galerie</span> Finger aufs Teil halten, „Kopieren“, dann „Ausschnitt einfügen“</li></ol>
-      </details>
+      <details><summary>Genauer erklärt</summary><ol><li>Bei Tageslicht glatt auf den Boden legen, Saum frei lassen</li><li>Von oben knipsen oder ein vorhandenes Foto nehmen</li><li>Hintergrund weg: In der <span class="iphone">Fotos-App</span><span class="android">Galerie</span> Finger aufs Teil halten, „Kopieren“, dann „Ausschnitt einfügen“</li></ol></details>
     </section>
-
-    <section class="slide" aria-label="Bild 3 von 4">
-      <div class="art"><svg viewBox="0 0 340 320" role="img" aria-label="Ein Würfel stellt ein Outfit aus Hoodie, Hose und Schuhen zusammen">
-        <g transform="translate(34 142) scale(.7)"><path data-fill="soft" d="M66 20 H134 L150 206 H112 L100 90 L88 206 H50Z"/><path class="thin" d="M65 34 H135 M100 34 V90"/></g>
-        <g transform="translate(24 2) scale(.8)"><path data-fill="acc" d="M70 64 L46 76 L18 182 L46 190 L59 134 L58 208 L142 208 L141 134 L154 190 L182 182 L154 76 L130 64 Q100 84 70 64Z"/>
-          <path data-fill="soft" d="M66 70 Q62 30 100 28 Q138 30 134 70 Q100 100 66 70Z"/><path class="thin" d="M78 64 Q80 42 100 42 Q120 42 122 64 Q100 82 78 64Z M74 158 H126 L134 190 H66Z M90 84 V110 M110 84 V106"/></g>
-        <g transform="translate(58 230) scale(.42)"><path data-fill="card" d="M24 154 L27 104 Q44 116 60 98 Q68 90 80 94 L112 122 Q134 132 160 137 Q180 142 183 156 Q186 174 170 174 H34 Q20 174 24 154Z"/><path class="thin" d="M24 154 H183 M80 116 L92 104 M94 128 L104 114"/></g>
-        <g class="shake"><g transform="rotate(-12 246 172)"><path data-fill="acc" d="M222 132 H270 Q286 132 286 148 V196 Q286 212 270 212 H222 Q206 212 206 196 V148 Q206 132 222 132Z"/>
-          <g class="on-acc"><circle cx="226" cy="152" r="6"/><circle cx="266" cy="152" r="6"/><circle cx="246" cy="172" r="6"/><circle cx="226" cy="192" r="6"/><circle cx="266" cy="192" r="6"/></g></g></g>
-        <path class="thin wave" d="M196 126 Q190 136 192 148 M302 190 Q306 202 298 214 M306 176 Q316 196 306 220"/>
-        <path d="M232 238 Q206 276 160 262 M172 252 L158 262 L170 274"/>
-        <text x="196" y="84">Überrasch</text><text x="222" y="106">mich!</text>
+    <section class="slide" aria-label="Bild 4 von 5">
+      <div class="art a"><svg viewBox="0 0 340 400" role="img" aria-label="Würfeln, ein Outfit aus Hoodie, Hose und Schuhen erscheint, dann merken">
+        <path class="ring" d="M22 66 A72 72 0 1 0 128 70"/><path class="ring" d="M190 62 A150 150 0 0 0 190 300 M318 84 A150 150 0 0 1 318 290"/>
+        <g transform="rotate(-12 76 118)"><path class="body s" d="M50 80 H102 Q116 80 116 94 V142 Q116 156 102 156 H50 Q36 156 36 142 V94 Q36 80 50 80Z"/><g class="fill-acc"><circle cx="56" cy="99" r="6.5"/><circle cx="96" cy="99" r="6.5"/><circle cx="76" cy="118" r="6.5"/><circle cx="56" cy="137" r="6.5"/><circle cx="96" cy="137" r="6.5"/></g></g>
+        <path class="ring" d="M22 98 Q14 112 20 128 M130 92 Q140 106 136 124"/>
+        <path class="arrow" d="M142 92 Q164 74 190 92 M176 95 L192 93 L188 78"/>
+        <g transform="translate(198 166) scale(.95 1.15)"><path class="body s" d="M22 4 H78 L88 118 H60 L50 46 L40 118 H12Z"/><path class="fine" d="M50 18 V46"/></g>
+        <g transform="translate(133 -30) scale(.93)"><path class="s fill-acc" d="M98 142 Q76 150 64 168 L42 199 Q40 207 47 211 L82 232 L90 217 L68 201 L88 180 V258 Q120 265 153 258 V180 Q166 192 179 189 L197 179 Q206 173 207 162 L210 114 L191 112 L187 152 L176 160 Q162 148 142 142Z"/><path class="body" d="M98 143 Q86 100 120 98 Q154 100 142 143 Q120 160 98 143Z"/><path class="fine" d="M106 137 Q102 112 120 112 Q138 112 134 137 Q120 147 106 137Z M101 226 H140 L146 246 H95Z M112 154 V170 M128 154 V166 M191 122 L209 124"/></g>
+        <g transform="translate(198 290) scale(.8)"><path class="body s" d="M4 40 L6 8 Q18 16 28 4 Q34 -1 41 4 L60 22 Q74 28 90 30 Q104 34 105 44 Q105 54 96 54 H12 Q3 54 4 40Z"/><path class="fine" d="M5 42 H104 M44 18 L54 10 M54 26 L64 17"/></g>
+        <path class="arrow" d="M196 290 Q172 318 144 312 M156 300 L142 312 L156 323"/>
+        <g transform="translate(46 246) scale(.86)"><path class="body s" d="M14 0 H76 Q90 0 90 14 V136 Q90 150 76 150 H14 Q0 150 0 136 V14 Q0 0 14 0Z"/><path class="fill-acc" d="M45 92 Q14 70 24 52 Q36 40 45 56 Q54 40 66 52 Q76 70 45 92Z"/><path class="fine" d="M30 112 H60"/></g>
+        <path class="ring" d="M34 268 L23 261 M30 304 H17 M34 340 L24 347"/>
+        <g data-word="WÜRFELN" data-at="14 26 1.25 -4"></g><g data-word="OUTFIT" data-at="222 22 1.3 3"></g><g data-word="MERKEN" data-at="136 352 1.25 -3"></g>
       </svg></div>
       <h2>Würfel dir dein Outfit</h2>
       <p>Oder wisch dir selbst eins zusammen.</p>
-      <details><summary>Genauer erklärt</summary>
-        <ol><li>Unter „Outfits“ auf den Würfel tippen</li><li>Gefällt dir ein Teil, halt es fest und würfle den Rest</li><li>Mit „Outfit merken“ speicherst du es</li></ol>
-      </details>
+      <details><summary>Genauer erklärt</summary><ol><li>Unter „Outfits“ auf den Würfel tippen</li><li>Gefällt dir ein Teil, halt es fest und würfle den Rest</li><li>Mit „Outfit merken“ speicherst du es</li></ol></details>
     </section>
-
-    <section class="slide" aria-label="Bild 4 von 4">
-      <div class="art"><svg viewBox="0 0 340 320" role="img" aria-label="Ein zu kleines T-Shirt mit Preisschild wird zu Geld">
-        <g transform="translate(-2 36) scale(.92)"><path data-fill="soft" d="M72 60 L44 72 L16 118 L46 136 L57 120 L56 204 Q100 210 144 204 L143 120 L154 136 L184 118 L156 72 L128 60 Q100 82 72 60Z"/>
-          <path class="thin" d="M78 60 Q100 74 122 60 M60 194 Q100 200 140 194"/><path d="M88 122 V127 M112 122 V127 M88 146 Q100 136 112 146"/></g>
-        <path class="thin" d="M128 150 Q146 152 150 172"/>
-        <path data-fill="acc" d="M150 168 L172 184 L166 238 L120 232 L126 178Z"/>
-        <circle cx="149" cy="182" r="3.5" class="fill-card"/>
-        <text class="on-acc" x="126" y="217" transform="rotate(6 146 212)">15 €</text>
-        <text x="34" y="56">zu klein?</text>
-        <path class="thin" d="M66 66 Q66 80 78 88 M68 88 L79 89 L77 78"/>
-        <path d="M186 172 Q208 130 238 150 M224 140 L239 151 L224 160"/>
-        <g><path data-fill="acc" d="M232 246 V260 Q264 274 298 260 V246 Q264 260 232 246Z"/><path data-fill="acc" d="M232 230 V244 Q264 258 298 244 V230 Q264 244 232 230Z"/><path data-fill="acc" d="M232 214 V228 Q264 242 298 228 V214 Q264 228 232 214Z"/>
-          <path data-fill="card" d="M265 200 Q298 200 298 212 Q298 226 265 226 Q232 226 232 212 Q232 200 265 200Z"/></g>
-        <text x="257" y="219">€</text>
-        <text x="246" y="112">+ 15 €</text>
-        <path class="thin wave" d="M256 186 V174 M276 186 L282 175 M236 190 L228 180 M296 192 L305 184"/>
+    <section class="slide" aria-label="Bild 5 von 5">
+      <div class="art a"><svg viewBox="0 0 340 400" role="img" aria-label="Ein zu kleines T-Shirt bekommt ein Preisschild, wird als Anzeige eingestellt und verkauft">
+        <path class="ring" d="M28 62 A78 78 0 1 0 134 60"/><path class="ring" d="M210 88 A70 70 0 1 0 312 92"/>
+        <g transform="translate(20 62) scale(1.18)"><path class="body s" d="M34 6 L18 13 L2 40 L18 50 L25 42 V96 Q50 101 75 96 V42 L82 50 L98 40 L82 13 L66 6 Q50 20 34 6Z"/><path class="fine" d="M36 12 Q50 26 64 12 M26 88 Q50 93 74 88"/><path d="M41 46 V49 M59 46 V49 M41 68 Q50 59 59 68"/></g>
+        <path class="fine" d="M106 122 Q118 124 122 136"/><path class="fill-acc s" d="M122 130 L140 142 V178 H104 V142Z"/><circle cx="122" cy="142" r="3.2" style="fill:var(--paper)"/>
+        <g class="price" data-word="15€" data-at="107 155 .8 0"></g>
+        <path class="arrow" d="M160 112 Q180 94 204 108 M189 111 L206 109 L202 94"/>
+        <g transform="translate(222 70) rotate(5 45 75) scale(.92)"><path class="body s" d="M14 0 H76 Q90 0 90 14 V136 Q90 150 76 150 H14 Q0 150 0 136 V14 Q0 0 14 0Z"/><path class="fine" d="M14 16 H76 V76 H14Z M14 90 H64 M14 102 H72 M14 114 H50"/><g transform="translate(22 22) scale(.46)"><path class="body" style="stroke-width:5" d="M34 6 L18 13 L2 40 L18 50 L25 42 V96 Q50 101 75 96 V42 L82 50 L98 40 L82 13 L66 6 Q50 20 34 6Z"/></g><path class="fill-acc fine" d="M22 126 H68 V140 H22Z"/></g>
+        <path class="arrow" d="M264 238 Q262 278 226 298 M230 283 L223 299 L241 303"/>
+        <g><path class="fill-acc s" d="M92 352 V368 Q140 388 190 368 V352Z"/><path class="fill-acc s" d="M96 332 V348 Q144 368 194 348 V332Z"/><path class="fill-acc s" d="M90 312 V328 Q138 348 188 328 V312Z"/><path class="body" d="M139 294 Q188 295 188 312 Q188 330 139 331 Q90 330 90 312 Q90 295 139 294Z"/><path d="M148 305 Q132 301 131 312 Q132 324 148 320 M125 310 H141 M125 315 H140"/></g>
+        <path class="ring" d="M76 296 L65 288 M72 326 H58 M76 356 L65 363 M112 280 L106 269 M139 276 V264 M166 280 L172 269"/>
+        <g data-word="ZU KLEIN?" data-at="14 24 1.2 -4"></g><g data-word="ANZEIGE" data-at="208 40 1.2 4"></g><g data-word="VERKAUFT!" data-at="208 346 .98 -4"></g>
       </svg></div>
       <h2>Zu klein? Verkauf es</h2>
       <p>Der Text für die Anzeige ist schon fertig.</p>
-      <details><summary>Genauer erklärt</summary>
-        <ol><li>Beim Teil auf „Verkaufen“ tippen und den Preis einstellen</li><li>Alles kopieren und in deine Verkaufs-App einfügen</li><li>Verkauft? Trag den Preis ein, die Bilanz rechnet mit</li></ol>
-      </details>
+      <details><summary>Genauer erklärt</summary><ol><li>Beim Teil auf „Verkaufen“ tippen und den Preis einstellen</li><li>Alles kopieren und in deine Verkaufs-App einfügen</li><li>Verkauft? Trag den Preis ein, die Bilanz rechnet mit</li></ol></details>
     </section>
   </div>
-
   <div class="guide-foot">
-    <div class="dots" id="dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div>
+    <div class="dots" id="dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div>
     <button class="pill primary" id="next">Weiter</button>
   </div>
 </div>
