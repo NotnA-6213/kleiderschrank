@@ -1,0 +1,86 @@
+/* Entwurf: „Street“ und „Pop“ tauschen vor allem Farben, Schriften und Rundungen.
+   Aufbau und Größen kommen unverändert aus css/style.css der App. */
+
+:root { --nav: var(--ink); --navon: var(--bg); --navonink: var(--ink); --mark: var(--ink); --onmark: var(--bg); --edge: 1px; }
+
+/* ---------- Street: harte Kanten, Schwarz-Weiß, eine Neonfarbe ---------- */
+
+[data-style="street"] {
+  --display: 'Anton', Impact, sans-serif;
+  --bg: #ECECEE; --card: #FFFFFF; --card2: #D9DADD; --photo: #DDDEE2; --line: #0B0B0D;
+  --ink: #0B0B0D; --mute: #55565C; --acc: #C8FF00; --onacc: #0B0B0D; --navmute: #A6A7AD;
+  --nav: #0B0B0D; --navon: #C8FF00; --navonink: #0B0B0D; --edge: 2px;
+}
+[data-style="street"][data-theme="dark"] {
+  --bg: #0B0B0D; --card: #17181B; --card2: #25262B; --photo: #4A4C55; --line: #44464E;
+  --ink: #F5F5F5; --mute: #A6A7AD; --acc: #C8FF00; --onacc: #0B0B0D; --navmute: #A6A7AD; --nav: #1F2024; --mark: #C8FF00; --onmark: #0B0B0D;
+}
+[data-style="street"] :is(h1, h2) { font-weight: 400; text-transform: uppercase; letter-spacing: 0; }
+[data-style="street"] .closet-head h1 { font-size: 50px; letter-spacing: -0.005em; }
+[data-style="street"] :is(.round, .pill, .chip, .add, .install, .photo, .figure, .segmented, .segmented span, .search label, .dock nav, .dock nav a, .piece) { border-radius: 4px; }
+[data-style="street"] :is(.round, .chip, .install, .search label) { border-width: var(--edge); }
+[data-style="street"] :is(.chip, .pill, .dock nav a, .segmented span) { font-weight: 700; }
+[data-style="street"] .chip, [data-style="street"] .pill { text-transform: uppercase; letter-spacing: 0.02em; font-size: 13px; }
+[data-style="street"] .tile .caption span:first-child { font-weight: 700; }
+[data-style="street"] .tile .photo, [data-style="street"] .stage .figure { border: 2px solid var(--line); }
+[data-style="street"] .pill.primary, [data-style="street"] .add { background: var(--acc); color: var(--onacc); border: 2px solid #0B0B0D; box-shadow: 4px 4px 0 var(--ink); }
+[data-style="street"] .add { margin-right: 4px; }
+[data-style="street"] svg.icon { stroke-width: 2.2; stroke-linecap: square; stroke-linejoin: miter; }
+/* Neon ist als Schrift auf Hell nicht lesbar, darum wird aus dem Punkt ein Block */
+[data-style="street"] h1 .sell { display: inline-block; width: 13px; height: 13px; margin-left: 5px; overflow: hidden; color: transparent; background: var(--acc); border: 2px solid #0B0B0D; }
+
+/* ---------- Pop: rund, weich, mehrere fröhliche Farben ---------- */
+
+[data-style="pop"] {
+  --display: 'Baloo 2', ui-rounded, sans-serif; --text: 'Nunito', ui-rounded, sans-serif;
+  --bg: #F6F0FF; --card: #FFFFFF; --card2: #E6DCFF; --photo: #EAE3FA; --line: #DCCFFA;
+  --ink: #2D1B5A; --mute: #66588A; --acc: #D42A6C; --onacc: #FFFFFF; --navmute: #C9B9F2;
+  --nav: #2D1B5A; --navon: #FFD23F; --navonink: #2D1B5A; --mark: #FFD23F; --onmark: #2D1B5A; --edge: 2px;
+}
+[data-style="pop"][data-theme="dark"] {
+  --bg: #1A1230; --card: #281D47; --card2: #382B60; --photo: #564A80; --line: #43356E;
+  --ink: #F7F1FF; --mute: #BBADDE; --acc: #FF8AB8; --onacc: #2A0A1A; --navmute: #C9B9F2; --nav: #382B60;
+}
+[data-style="pop"] .closet-head h1 { font-size: 46px; letter-spacing: -0.02em; }
+[data-style="pop"] :is(.photo, .stage .figure, .figure) { border-radius: 32px; }
+[data-style="pop"] .slot .photo { border-radius: 24px; }
+[data-style="pop"] .install { border-radius: 26px; }
+[data-style="pop"] :is(.chip, .pill, .dock nav a, .segmented span, .tile .caption span:first-child) { font-weight: 800; }
+[data-style="pop"] :is(.round, .chip, .install, .search label) { border-width: var(--edge); }
+[data-style="pop"] svg.icon { stroke-width: 2.4; }
+[data-style="pop"] .pill.primary { background: var(--acc); color: var(--onacc); }
+[data-style="pop"] .add { box-shadow: 0 6px 16px color-mix(in srgb, var(--acc) 40%, transparent); }
+
+/* ---------- Gemeinsam: Navigation und Auswahl ---------- */
+
+.dock nav { background: var(--nav); }
+.dock nav a[aria-current] { background: var(--navon); color: var(--navonink); }
+.chip[aria-pressed="true"], .segmented :checked + span { background: var(--mark); border-color: var(--mark); color: var(--onmark); }
+
+/* ---------- Kleiderbügel und App-Symbol ---------- */
+
+.logo-page { padding: 20px 20px 60px; }
+.logo-page h2 { margin: 28px 0 12px; font-size: 22px; }
+.logo-page p { color: var(--mute); }
+.app-icon { display: block; width: 100%; aspect-ratio: 1; border-radius: 22.5%; overflow: hidden; }
+.app-icon svg { display: block; width: 100%; height: 100%; }
+.big-icon { width: 180px; margin: 20px auto 0; }
+.big-icon .app-icon { box-shadow: 0 0 0 1px rgba(127, 127, 127, 0.5); }
+.home { padding: 24px 18px 18px; border-radius: 28px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; background: linear-gradient(160deg, #7C8DA6, #3C4659); }
+.home button { display: grid; justify-items: center; gap: 6px; color: #fff; font: 500 12px system-ui, sans-serif; }
+.home button > span:first-child { width: 64px; }
+.home button[aria-pressed="true"] { text-decoration: underline; text-underline-offset: 4px; }
+.sizes { display: flex; align-items: center; gap: 24px; }
+.sizes svg.icon { width: 22px; height: 22px; }
+.sizes svg.icon:nth-child(2) { width: 44px; height: 44px; }
+.sizes svg.icon:nth-child(3) { width: 88px; height: 88px; }
+.swatches { display: flex; gap: 8px; }
+.swatches i { flex: 1; height: 48px; border-radius: 12px; border: 1px solid rgba(127, 127, 127, 0.4); }
+[data-style="street"] .swatches i { border-radius: 4px; }
+
+/* ---------- Bedienleiste ---------- */
+
+.bar { position: sticky; top: 0; z-index: 30; display: flex; gap: 4px; padding: calc(6px + var(--safe-top)) 8px 6px; background: #26262B; font: 600 13px system-ui, sans-serif; color: #fff; }
+.bar button { flex: 1; min-width: 0; min-height: 44px; border-radius: 8px; }
+.bar button[aria-pressed="true"] { background: #fff; color: #16161A; }
+#mode { border: 1px solid #6B6B75; }

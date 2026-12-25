@@ -104,6 +104,15 @@ nach dem Start über das Symbol), `anleitung.html?karte=2`,
 - Icons als Linien-SVG, keine Emojis
 - Keine Vereinslogos oder Markennamen im Design (Markenrecht)
 
+## Entwurf: Design-Stile „Street“ und „Pop“
+
+Ordner `stile/`: Schrank, Outfits, Kleiderbügel und App-Symbol in drei Stilen, jeweils hell und dunkel.
+
+- `stile.css` überschreibt nur Farben, Schriften, Rahmen und Rundungen, der Rest kommt aus `css/style.css` der App.
+- `screens.js` ist eine Momentaufnahme der App mit den Beispielen. Wechselt die App ihr Aussehen, ändert sich der Aufbau hier nicht mit.
+- Schriften: „Street“ nutzt Anton, „Pop“ Baloo 2 und Nunito. Im Entwurf kommen sie von Google, in der App müssen sie nach `fonts/`.
+- Neon ist auf hellem Grund als Schrift nicht lesbar, deshalb steht es dort nur als Fläche.
+
 ## Entwurf: Anleitung mit Zeichnungen
 
 Ordner `anleitung/`: Vorschlag für die neue Anleitung mit einem Begrüßungsbild im Buntstift-Stil und vier klaren Sketchnotes (saubere Linien, grauer Schatten, Rot nur für Wichtiges). `sketch.js` zeichnet Buchstaben und Schatten und bedient die Karten. `stile.html` zeigt den Vergleich der beiden Zeichenstile. Der Akzent kommt aus `css/style.css` der App.

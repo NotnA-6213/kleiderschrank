@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="de" data-style="street" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Entwurf: Design-Stile</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Baloo+2:wght@800&family=Nunito:wght@400..800&display=swap">
+<link rel="stylesheet" href="../../css/style.css">
+<link rel="stylesheet" href="stile.css">
+</head>
+<body>
+<!-- Bedienleiste gehört nur zum Entwurf, nicht zur App -->
+<div class="bar" role="group" aria-label="Entwurf umschalten">
+  <button data-set="style" data-to="schlicht">Schlicht</button>
+  <button data-set="style" data-to="street">Street</button>
+  <button data-set="style" data-to="pop">Pop</button>
+  <button id="mode" aria-label="Hell oder Dunkel">Dunkel</button>
+  <button data-set="screen" data-to="logo">Logo</button>
+</div>
+<div id="view"></div>
+<script src="screens.js"></script>
+<script src="stile.js"></script>
+</body>
+</html>
