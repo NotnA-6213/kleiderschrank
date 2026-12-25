@@ -12,11 +12,13 @@ let installClosed = false;
 let examplesClosed = false;
 
 export const resetFilters = () => { state = EMPTY(); };
+const FAVORITES = 'Favoriten';   // steht bei den Kategorien, sobald es Lieblingsteile gibt
+const inCategory = (item, name) => name === 'Alle' || (name === FAVORITES ? item.favorite : item.category === name);
 const sellLabel = item => (item.sell ? 'Zu verkaufen' : 'Behalten');
 
 function matches(item) {
   const text = [item.name, item.category, item.color, item.size, item.season].join(' ').toLowerCase();
-  return (state.category === 'Alle' || item.category === state.category)
+  return inCategory(item, state.category)
     && state.query.toLowerCase().split(/\s+/).every(word => text.includes(word))
     && (!state.color.length || state.color.includes(item.color))
     && (!state.season.length || state.season.includes(item.season))
@@ -102,7 +104,7 @@ export function closet(root) {
   $('examples-close').onclick = () => { examplesClosed = true; $('examples').hidden = true; };
   if (!items.length) return;
   // Kategorie kann nach dem Löschen oder Verkaufen leer sein
-  if (!items.some(item => item.category === state.category)) state.category = 'Alle';
+  if (!items.some(item => inCategory(item, state.category))) state.category = 'Alle';
 
   function toggle(key, value) {
     state[key] = state[key].includes(value) ? state[key].filter(v => v !== value) : [...state[key], value];
@@ -112,9 +114,9 @@ export function closet(root) {
   function render() {
     const shown = items.filter(matches);
 
-    fill($('categories'), ['Alle', ...new Set(items.map(i => i.category))].map(name => {
-      const count = name === 'Alle' ? items.length : items.filter(i => i.category === name).length;
-      const button = chip(name, name === state.category, () => { state.category = name; render(); });
+    fill($('categories'), ['Alle', ...(items.some(i => i.favorite) ? [FAVORITES] : []), ...new Set(items.map(i => i.category))].map(name => {
+      const count = items.filter(i => inCategory(i, name)).length;
+      const button = chip(name, name === state.category, () => { state.category = name; render(); }, name === FAVORITES ? icon('heart') : '');
       button.insertAdjacentHTML('beforeend', `<small>${count}</small>`);
       return button;
     }));
@@ -143,7 +145,7 @@ export function closet(root) {
     $('empty').hidden = shown.length > 0;
     $('grid').innerHTML = shown.map(item => `
       <a class="tile" href="#/teil/${encodeURIComponent(item.id)}" data-id="${escapeHtml(item.id)}">
-        <div class="photo"${item.id === lastId ? ' style="view-transition-name:piece"' : ''}>${picture(item)}${item.sell ? '<span class="badge">Verkaufen</span>' : ''}</div>
+        <div class="photo"${item.id === lastId ? ' style="view-transition-name:piece"' : ''}>${picture(item)}${item.sell ? '<span class="badge">Verkaufen</span>' : ''}${item.favorite ? `<span class="heart">${icon('heart')}<span class="visually-hidden">Favorit</span></span>` : ''}</div>
         <div class="caption"><span>${escapeHtml(item.name)}</span><span>${escapeHtml(item.size)}</span></div>
       </a>`).join('');
   }

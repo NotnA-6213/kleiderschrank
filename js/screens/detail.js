@@ -5,7 +5,7 @@ import { back, go, refresh } from '../router.js';
 import { combineWith } from './outfits.js';
 
 export function detail(root, id) {
-  const item = getItem(id);
+  let item = getItem(id);
   if (!item) { go('schrank', { replace: true }); return; }
   const bundle = item.sell && bundleOf(id);
   const wornToday = item.lastWorn === today();
@@ -18,7 +18,8 @@ export function detail(root, id) {
     <a class="round" href="#/bearbeiten/${encodeURIComponent(id)}" aria-label="Bearbeiten">${icon('edit')}</a>
   </header>
   <div class="detail">
-    <div class="photo" style="view-transition-name: piece">${picture(item)}${item.sell ? '<span class="badge">Verkaufen</span>' : ''}</div>
+    <div class="photo" style="view-transition-name: piece">${picture(item)}${item.sell ? '<span class="badge">Verkaufen</span>' : ''}
+      <button class="round" id="favorite" aria-label="Lieblingsteil" aria-pressed="${!!item.favorite}">${icon('heart')}</button></div>
     <div class="title">
       <div><h2>${escapeHtml(item.name)}</h2><p>${item.example ? 'Beispiel · ' : ''}${wornText(item)}</p></div>
       <span class="price${item.price === null ? ' none' : ''}">${item.price === null ? '–' : euro(item.price)}<small>Kaufpreis</small></span>
@@ -33,6 +34,12 @@ export function detail(root, id) {
   </div>`;
 
   const undo = async () => { if (await attempt(saveItems([item]))) refresh(); };
+  $('favorite').onclick = async () => {
+    if (!await attempt(updateItem(item, { favorite: !item.favorite }))) return;
+    item = getItem(id);
+    $('favorite')?.setAttribute('aria-pressed', item.favorite);
+    showToast(item.favorite ? 'Zu den Favoriten gelegt' : 'Kein Favorit mehr');
+  };
   $('back').onclick = () => back('schrank');
   $('combine').onclick = () => { combineWith([item]); go('outfits'); };
   $('sell').onclick = async () => {

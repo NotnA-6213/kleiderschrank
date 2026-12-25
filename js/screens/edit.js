@@ -13,7 +13,7 @@ export function edit(root, id) {
   if (id && !existing) { go('schrank', { replace: true }); return; }
   const draft = existing ? { ...existing } : {
     id: newId(), category: 'Oberteile', color: 'Schwarz', season: 'Ganzjährig', layer: null, kind: null, legLength: null, photo: null,
-    condition: null, asking: null, lastWorn: null, sold: null, example: false
+    condition: null, asking: null, lastWorn: null, sold: null, favorite: false, measures: null, example: false
   };
 
   root.innerHTML = `

@@ -1,5 +1,5 @@
 // Bausteine für Anzeigen: Preisregler, Zustand, Titel und Text zum Kopieren. Für einzelne Teile und Bundles.
-import { CONDITIONS } from './store.js';
+import { CONDITIONS, MEASURES, MEASURES_OF } from './store.js';
 import { isAndroid } from './device.js';
 import { $, chip, escapeHtml, euro, fill, icon, openSheet, parseEuro, resultBadge, showToast } from './ui.js';
 
@@ -16,8 +16,8 @@ export const vintedLinks = `<div class="vinted-links">
   <a class="text-button" href="${STORE[1]}" target="_blank" rel="noopener">Noch keine App? Im ${STORE[0]} laden</a>
 </div>`;
 
-// start: Preis am Anfang, cost: Kaufpreis oder null, lastStep: letzter Punkt der Anleitung
-export function offerForm({ start, cost, lastStep }) {
+// start: Preis am Anfang, cost: Kaufpreis oder null, lastStep: letzter Punkt der Anleitung, extra: weitere Felder
+export function offerForm({ start, cost, lastStep, extra = '' }) {
   const max = Math.max(20, Math.ceil((cost || 60) * 1.5), Math.ceil(start));
   return `<div class="hero">
       <div class="hero-line">
@@ -28,12 +28,13 @@ export function offerForm({ start, cost, lastStep }) {
       <div class="scale"><span>${euro(1)}</span><span>${cost === null ? 'Kaufpreis fehlt' : `Gekauft für ${euro(cost)}`}</span><span>${euro(max)}</span></div>
     </div>
     <section><h3>Zustand</h3><div class="wrap" id="conditions"></div></section>
+    ${extra}
     <div class="copy-field">
       <label class="field">Titel<input id="title" autocomplete="off"></label>
       <button data-copy="title" aria-label="Titel kopieren">${icon('copy')}</button>
     </div>
     <div class="copy-field">
-      <label class="field">Beschreibung<textarea id="text" rows="5"></textarea></label>
+      <label class="field">Beschreibung<textarea id="text" rows="6"></textarea></label>
       <button data-copy="text" aria-label="Beschreibung kopieren">${icon('copy')}</button>
     </div>
     <section>
@@ -83,6 +84,45 @@ export function connectOffer({ cost, condition, title, text, change }) {
     button.onclick = () => copy($(button.dataset.copy).value, button.dataset.copy === 'title' ? 'Titel kopiert' : 'Beschreibung kopiert');
   });
   $('copy-all').onclick = () => copy(`${$('title').value}\n\n${$('text').value}\n\nPreis: ${euro(Number(range.value))}`, 'Titel, Text und Preis kopiert');
+
+  // Tauscht eine Zeile in der Beschreibung aus. Selbst geschriebener Text bleibt dabei stehen.
+  return function replaceLine(before, after) {
+    const field = $('text');
+    if (!edited.text) field.value = text(condition.toLowerCase());
+    else if (before && field.value.includes(before)) field.value = field.value.replace(after ? before : new RegExp(`\\n?${before.replace(/[.()]/g, '\\$&')}`), () => after);
+    else if (after) field.value = `${field.value.trimEnd()}\n${after}`.trimStart();
+  };
+}
+
+// ---------- Maße ----------
+
+const knownMeasures = item => MEASURES_OF[item.category].filter(key => item.measures?.[key]);
+const centimeters = value => value.toLocaleString('de-DE');
+// "Brustweite 52 cm, Länge 70 cm" oder leer
+export const measureText = item => knownMeasures(item).map(key => `${MEASURES[key]} ${centimeters(item.measures[key])} cm`).join(', ');
+export const measureLine = item => (measureText(item) ? `Maße${['Schuhe', 'Extras'].includes(item.category) ? '' : ' (flach gemessen)'}: ${measureText(item)}.` : '');
+
+export const measureFields = item => `<section id="measures">
+    <h3>Maße in cm, freiwillig</h3>
+    <div class="pair">${MEASURES_OF[item.category].map(key => `<label class="field">${MEASURES[key]}<input data-key="${key}" inputmode="decimal" autocomplete="off" maxlength="6" value="${item.measures?.[key] ? centimeters(item.measures[key]) : ''}"></label>`).join('')}</div>
+    <p class="error" id="measure-error" role="alert"></p>
+    <p class="lead">${['Schuhe', 'Extras'].includes(item.category) ? '' : 'Leg das Teil flach hin und miss gerade von Kante zu Kante. '}Die Maße kommen von selbst in die Beschreibung.</p>
+  </section>`;
+
+// onChange bekommt alle Maße, sobald sich eins ändert. Beim Tippen, weil das iPhone das Ende der Eingabe nicht immer meldet.
+export function connectMeasures(item, onChange) {
+  const measures = { ...item.measures };
+  const inputs = [...$('measures').querySelectorAll('input')];
+  const valid = input => /^(\d{1,3}([.,]\d?)?)?$/.test(input.value.trim());
+  inputs.forEach(input => {
+    input.oninput = () => {
+      $('measure-error').textContent = inputs.every(valid) ? '' : 'Bitte nur Zahlen eintragen, zum Beispiel 52 oder 52,5.';
+      if (!valid(input)) return;
+      const value = parseFloat(input.value.replace(',', '.'));
+      if (value) measures[input.dataset.key] = value; else delete measures[input.dataset.key];
+      onChange(Object.keys(measures).length ? { ...measures } : null);
+    };
+  });
 }
 
 // ---------- Fehlender Kaufpreis ----------

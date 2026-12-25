@@ -71,7 +71,7 @@ export function createExamples() {
   const now = Date.now();
   const item = (id, name, category, art, color, size, season, price, worn, more = {}) => ({
     id: `example-${id}`, name, category, color, season, size, price, photo: drawing(...art), sell: false, condition: null,
-    asking: null, lastWorn: daysAgo(worn), sold: null, example: true, ...more
+    asking: null, lastWorn: daysAgo(worn), sold: null, favorite: false, measures: null, example: true, ...more
   });
   const outfit = (id, name, occasion, ids, favorite = false) => ({
     id: `example-${id}`, name, occasion, favorite, example: true, itemIds: ids.map(i => `example-${i}`)
@@ -80,13 +80,13 @@ export function createExamples() {
   const set = { bundle: 'example-verkauft' };   // zwei Hosen, zusammen für 40 € verkauft
   // Zeigt möglichst alles: Lagen, jede Saison, Extras, Einzelverkauf, Bundle und jede Art von Verkauf in der Bilanz
   const items = [
-    item('hoodie', 'Oversize Hoodie', 'Oberteile', ['hoodie', '#2A47A8', '#1C3180'], 'Blau', 'L', 'Herbst', 45, 10, { layer: 'over' }),
+    item('hoodie', 'Oversize Hoodie', 'Oberteile', ['hoodie', '#2A47A8', '#1C3180'], 'Blau', 'L', 'Herbst', 45, 10, { layer: 'over', favorite: true }),
     item('basic', 'Basic T-Shirt', 'Oberteile', ['tee', '#FBFAF6', '#C9C5BA'], 'Weiß', 'M', 'Ganzjährig', 15, 4, { layer: 'under' }),
     item('cargo', 'Cargo Hose', 'Hosen', ['pants', '#CDB891', '#9C8659'], 'Beige', 'M', 'Ganzjährig', 50, 5),
-    item('sneaker', 'Weiße Sneaker', 'Schuhe', ['shoe', '#FBFAF6', '#C9C5BA'], 'Weiß', '43', 'Ganzjährig', 90, 1),
+    item('sneaker', 'Weiße Sneaker', 'Schuhe', ['shoe', '#FBFAF6', '#C9C5BA'], 'Weiß', '43', 'Ganzjährig', 90, 1, { favorite: true }),
     item('zipper', 'Grauer Zipper', 'Oberteile', ['zipper', '#8C8C94', '#5F5F68'], 'Grau', 'L', 'Ganzjährig', 55, 12, { layer: 'over' }),
     item('schwarz', 'Schwarzes T-Shirt', 'Oberteile', ['tee', '#2E2E34', '#55555E'], 'Schwarz', 'M', 'Ganzjährig', 15, 8, { layer: 'under' }),
-    item('trikot', 'Retro Trikot', 'Trikots', ['jersey', '#6B7A45', '#F4F3EF'], 'Grün', 'M', 'Sommer', 35, 90, { sell: true }),
+    item('trikot', 'Retro Trikot', 'Trikots', ['jersey', '#6B7A45', '#F4F3EF'], 'Grün', 'M', 'Sommer', 35, 90, { sell: true, measures: { chest: 52, length: 70 } }),
     item('jeans', 'Weite Jeans', 'Hosen', ['pants', '#5E7FB1', '#3D5A87'], 'Blau', 'M', 'Ganzjährig', 60, 9),
     item('shorts', 'Kurze Hose', 'Hosen', ['shorts', '#2E2E34', '#55555E'], 'Schwarz', 'M', 'Sommer', 30, 110, { legLength: 'short' }),
     item('rock', 'Beiger Rock', 'Röcke', ['skirt', '#CDB891', '#9C8659'], 'Beige', 'M', 'Ganzjährig', 25, 40, { legLength: 'short' }),
@@ -96,7 +96,7 @@ export function createExamples() {
     item('cap', 'Rote Cap', 'Extras', ['cap', '#B93038', '#7E1E25'], 'Rot', '', 'Ganzjährig', null, 14, { kind: 'head' }),
     item('uhr', 'Silberne Uhr', 'Extras', ['watch', '#8C8C94', '#2E2E34'], 'Grau', '', 'Ganzjährig', 70, 2, { kind: 'jewelry' }),
     item('rucksack', 'Blauer Rucksack', 'Extras', ['backpack', '#3D5A87', '#263C5E'], 'Blau', '', 'Ganzjährig', 45, 3, { kind: 'bag' }),
-    item('ringel', 'Ringelshirt', 'Oberteile', ['stripes', '#FBFAF6', '#2A47A8'], 'Bunt', 'M', 'Sommer', 18, 130, { sell: true, layer: 'under' }),
+    item('ringel', 'Ringelshirt', 'Oberteile', ['stripes', '#FBFAF6', '#2A47A8'], 'Bunt', 'M', 'Sommer', 18, 130, { sell: true, layer: 'under', measures: { chest: 50, length: 68 } }),
     item('gelb', 'Gelbes T-Shirt', 'Oberteile', ['tee', '#D9A928', '#A67D12'], 'Gelb', 'M', 'Sommer', 12, 150, { sell: true, layer: 'under' }),
     item('gruen', 'Grünes T-Shirt', 'Oberteile', ['tee', '#6B7A45', '#4A5630'], 'Grün', 'M', 'Ganzjährig', 12, 140, { sell: true, layer: 'under' }),
     // Verkauft: Gewinn, Bundle mit Verlust, Kaufpreis unbekannt, Kaufpreis mit 0 € gerechnet

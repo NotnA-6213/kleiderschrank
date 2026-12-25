@@ -117,6 +117,11 @@ svg.icon { width: 22px; height: 22px; flex: none; fill: none; stroke: currentCol
   background: var(--acc); color: var(--onacc); font-size: 11px; font-weight: 700;
 }
 
+.heart { position: absolute; top: 10px; right: 10px; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: var(--card); }
+.heart .icon { width: 16px; height: 16px; fill: currentColor; }
+.detail .photo > .round { position: absolute; right: 12px; bottom: 12px; }
+.detail .photo > .round[aria-pressed="true"] .icon { fill: currentColor; }
+
 .toast {
   position: fixed; z-index: 20; left: 50%; translate: -50% 0;
   bottom: calc(100px + var(--safe-bottom));
@@ -442,7 +447,7 @@ label:has(input[type="file"]:focus-visible) { outline: 3px solid var(--ink); out
 .change { position: absolute; right: 12px; bottom: 12px; min-height: 44px; padding: 0 16px; border-radius: 999px; background: var(--card); display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }
 .segmented.two { grid-template-columns: 1fr 1fr; }
 .segmented.three { grid-template-columns: repeat(3, 1fr); }
-.segmented + .lead { margin-top: 8px; }
+.segmented + .lead, #measures .lead { margin-top: 8px; }
 .segmented [value="sell"]:checked + span { background: var(--acc); color: var(--onacc); }
 .bottom-actions.single { grid-template-columns: 1fr; }
 .error { color: var(--acc); font-size: 14px; font-weight: 600; }

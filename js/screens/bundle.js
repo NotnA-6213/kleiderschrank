@@ -1,7 +1,7 @@
 // Bundles: mehrere Teile zusammenstellen und als eine Anzeige anbieten
 import { CATEGORIES, CONDITIONS, bundleOf, bundleParts, getBundle, getItems, newId, removeBundle, saveBundle, saveItems, today } from '../store.js';
 import { $, attempt, chip, countText, escapeHtml, euro, fill, icon, picture, showToast } from '../ui.js';
-import { asking, connectOffer, connectSold, copyAllButton, offerForm, soldButton, soldSheet, sum } from '../offer.js';
+import { asking, connectOffer, connectSold, copyAllButton, measureText, offerForm, soldButton, soldSheet, sum } from '../offer.js';
 import { back, go, refresh } from '../router.js';
 
 // Eigener Preis gilt nur, solange noch alle Teile dabei sind. Sonst die Summe der Einzelpreise,
@@ -123,6 +123,7 @@ export function bundleListing(root, id) {
       <div class="panel">${parts.map(item => `<a class="list-row" href="#/anzeige/${encodeURIComponent(item.id)}">
         <span class="photo">${picture(item)}</span>
         <span><strong>${escapeHtml(item.name)}</strong><small>${asking(item) === null ? 'Preis offen' : `Einzeln ${euro(asking(item))}`}</small></span>${icon('next')}</a>`).join('')}</div>
+      <p class="lead" style="margin-top: 8px">Maße trägst du beim einzelnen Teil ein.</p>
     </section>
     <button class="text-button" id="dissolve">Bundle auflösen</button>
   </div>
@@ -134,7 +135,7 @@ export function bundleListing(root, id) {
     condition: bundle.condition || CONDITIONS[worst] || 'Sehr gut',
     title: condition => [`Bundle: ${name}`, size && `Größe ${size}`, condition].filter(Boolean).join(' · '),
     text: condition => `${countText(parts.length, 'Teil', 'Teile')} zusammen als Bundle:\n${parts.map(item =>
-      `- ${item.name}${item.size ? `, Größe ${item.size}` : ''}, Farbe ${item.color}`).join('\n')}\nZustand: ${condition}.\nBei Fragen einfach schreiben.`,
+      `- ${item.name}${item.size ? `, Größe ${item.size}` : ''}, Farbe ${item.color}${measureText(item) && `, ${measureText(item)}`}`).join('\n')}\nZustand: ${condition}.\nBei Fragen einfach schreiben.`,
     // Sofort merken, damit zwei schnelle Änderungen sich nicht überschreiben
     change: patch => {
       const itemIds = parts.map(item => item.id);

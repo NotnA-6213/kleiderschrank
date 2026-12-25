@@ -1,7 +1,7 @@
 // Verkaufen: Übersicht, Anzeige für ein Teil und Bilanz
 import { bundleOf, bundleParts, getBundles, getItem, getItems, getSold, getVinted, removeItems, saveItems, saveVinted, today, updateItem } from '../store.js';
 import { $, ago, attempt, countText, daysSince, escapeHtml, euro, icon, openSheet, parseEuro, picture, resultBadge, showToast, signedEuro } from '../ui.js';
-import { NO_NUMBER, asking, connectCosts, connectOffer, connectSold, copyAllButton, costFields, offerForm, readCosts, soldButton, soldSheet, sum, vintedLinks } from '../offer.js';
+import { NO_NUMBER, asking, connectCosts, connectMeasures, connectOffer, connectSold, copyAllButton, costFields, measureFields, measureLine, offerForm, readCosts, soldButton, soldSheet, sum, vintedLinks } from '../offer.js';
 import { bundleAsking, bundleName, collage } from './bundle.js';
 import { back, go, refresh } from '../router.js';
 
@@ -74,7 +74,7 @@ export function listing(root, id) {
       <div class="photo">${picture(item)}</div>
       <div><h2>${escapeHtml(item.name)}</h2><p>${[item.size && `Größe ${escapeHtml(item.size)}`, item.lastWorn ? `getragen ${ago(item.lastWorn)}` : '', bundleOf(id) ? 'steckt in einem Bundle' : ''].filter(Boolean).join(' · ')}</p></div>
     </div>
-    ${offerForm({ start, cost: item.price, lastStep: 'Nach dem Verkauf hier den Preis eintragen' })}
+    ${offerForm({ start, cost: item.price, lastStep: 'Nach dem Verkauf hier den Preis eintragen', extra: measureFields(item) })}
     <button class="text-button" id="keep">Doch behalten</button>
   </div>
   <div class="bottom-actions">
@@ -88,12 +88,17 @@ export function listing(root, id) {
     item = { ...item, ...patch };
     attempt(saveItems([item]));
   }
-  connectOffer({
+  const replaceLine = connectOffer({
     cost: item.price,
     condition: item.condition || 'Sehr gut',
     title: condition => [item.name, item.size && `Größe ${item.size}`, condition].filter(Boolean).join(' · '),
-    text: condition => `${item.name}${item.size ? ` in Größe ${item.size}` : ''}, Farbe ${item.color}.\nZustand: ${condition}.\nBei Fragen einfach schreiben. Kombiversand gern möglich.`,
+    text: condition => `${item.name}${item.size ? ` in Größe ${item.size}` : ''}, Farbe ${item.color}.\nZustand: ${condition}.\n${measureLine(item) && `${measureLine(item)}\n`}Bei Fragen einfach schreiben. Kombiversand gern möglich.`,
     change
+  });
+  connectMeasures(item, measures => {
+    const before = measureLine(item);
+    change({ measures });
+    replaceLine(before, measureLine(item));
   });
 
   $('back').onclick = () => back('verkaufen');

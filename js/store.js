@@ -9,6 +9,15 @@ export const CONDITIONS = ['Neu', 'Sehr gut', 'Gut', 'Getragen'];
 export const LAYERS = ['under', 'over'];   // drunter oder drüber, null = beides
 export const LEGS = { long: 'Lang', knee: 'Knielang', short: 'Kurz' };   // Länge bei Hosen und Röcken, null = App schätzt
 export const KINDS = { head: 'Kopf', jewelry: 'Schmuck', bag: 'Tasche' };   // Art bei Extras, null = Sonstiges
+// Freiwillige Maße in cm für die Anzeige, je Kategorie nur die passenden
+export const MEASURES = {
+  chest: 'Brustweite', waist: 'Bundweite', length: 'Länge', sleeve: 'Ärmellänge', inseam: 'Innenbeinlänge',
+  insole: 'Innensohle', width: 'Breite', height: 'Höhe'
+};
+const TOP = ['chest', 'length', 'sleeve'];
+export const MEASURES_OF = {
+  Oberteile: TOP, Trikots: TOP, Jacken: TOP, Hosen: ['waist', 'inseam', 'length'], 'Röcke': ['waist', 'length'], Schuhe: ['insole'], Extras: ['width', 'height']
+};
 export const OCCASIONS = ['Alltag', 'Sport', 'Feiern', 'Schick'];
 export const COLORS = {
   Schwarz: '#2E2E34', Grau: '#8C8C94', 'Weiß': '#FBFAF6', Beige: '#CDB891', Braun: '#74523A',
@@ -231,6 +240,11 @@ async function dataUrlToBlob(url) {
   try { return await (await fetch(url)).blob(); } catch (e) { return null; }
 }
 
+function cleanMeasures(raw) {
+  const known = Object.keys(MEASURES).filter(key => amount(raw?.[key]) && raw[key] < 1000).map(key => [key, raw[key]]);
+  return known.length ? Object.fromEntries(known) : null;
+}
+
 async function cleanItem(raw) {
   return {
     id: text(raw.id, 60) || newId(),
@@ -245,6 +259,8 @@ async function cleanItem(raw) {
     price: amount(raw.price),
     photo: await dataUrlToBlob(raw.photo),
     sell: raw.sell === true,
+    favorite: raw.favorite === true,
+    measures: cleanMeasures(raw.measures),
     example: raw.example === true,
     condition: oneOf(CONDITIONS, raw.condition, null),
     asking: amount(raw.asking),
