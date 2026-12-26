@@ -128,3 +128,6 @@ Ordner `anleitung/`: Vorschlag für die neue Anleitung mit einem Begrüßungsbil
 
 Tipp: In `.github/copilot-instructions.md` eine Zeile ergänzen:
 `Design-Vorgaben stehen in design/README.md, verwende den Look „Atelier“.`
+
+## Startbildschirm (Entwurf)
+Ordner `start/`: kurze Animation beim Öffnen (1,3 Sekunden, Tippen überspringt) in allen drei Stilen. Adresse: `?stil=schlicht|street|pop&modus=light|dark`, mit `&halt=1` bleibt das fertige Bild stehen. Farben und Schriften kommen aus dem CSS der App. Bei „Bewegung reduzieren“ erscheint ein ruhiges Bild.
