@@ -2,7 +2,7 @@
 import { addExamples, createBackup, getItems, getOutfits, getSold, hasExamples, photoBytes, readBackup, removeExamples, restoreBackup } from '../store.js';
 import { $, ago, applyTheme, attempt, countText, currentLook, escapeHtml, handOver, icon, openSheet, recall, remember, showToast } from '../ui.js';
 import { markBackup } from '../reminder.js';
-import { isAndroid } from '../device.js';
+import { APP_NAME, isAndroid } from '../device.js';
 import { LOOKS } from '../looks.js';
 import { sketch } from '../sketches.js';
 import { back, refresh } from '../router.js';
@@ -63,7 +63,7 @@ export function settings(root) {
     <p class="credit">Freiwillig. An den Wetterdienst gehen nur der Ort oder der ungefähre Standort und wie bei jeder Webseite die IP-Adresse. Fotos und Kleidung sind nie dabei. Tipp: Die nächste größere Stadt reicht.</p>
     <p class="credit"><a href="https://open-meteo.com/" target="_blank" rel="noopener">Wetterdaten von Open-Meteo.com</a></p>
 
-    <h2>Über die App</h2>
+    <h2>Über ${APP_NAME}</h2>
     <div class="panel">
       <a class="row" href="#/anleitung">${icon('help')}<span>So geht’s</span>${icon('next')}</a>
       <div class="row">${icon('phone')}<span>Speicher</span><span class="value">${countText(count, 'Teil', 'Teile')} · ${megabytes} MB</span></div>
@@ -98,7 +98,7 @@ export function settings(root) {
     event.target.value = '';
     if (!file) return;
     let backup;
-    try { backup = await readBackup(file); } catch (e) { showToast('Das ist keine Kleiderschrank-Sicherung'); return; }
+    try { backup = await readBackup(file); } catch (e) { showToast(`Das ist keine ${APP_NAME}-Sicherung`); return; }
     if (!$('restore-sheet')) return;
     $('restore-text').textContent = `In der Datei${backup.createdAt ? ` (${ago(backup.createdAt)} erstellt)` : ''}: ${contents(backup.items.length, backup.outfits.length)}. `
       + (count || getOutfits().length ? `Sie ersetzt alles, was jetzt da ist: ${contents(count, getOutfits().length)}.` : 'Dein Schrank ist noch leer.');

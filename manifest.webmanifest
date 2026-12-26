@@ -1,6 +1,6 @@
 {
-  "name": "Kleiderschrank",
-  "short_name": "Schrank",
+  "name": "WearMe",
+  "short_name": "WearMe",
   "description": "Digitaler Kleiderschrank: Teile einlesen, Outfits kombinieren, verkaufen",
   "lang": "de",
   "id": "./",

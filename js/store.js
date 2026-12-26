@@ -3,6 +3,7 @@
 
 import { createExamples } from './examples.js';
 import { preparePhoto } from './photo.js';
+import { APP_NAME } from './device.js';
 
 export const CATEGORIES = ['Oberteile', 'Trikots', 'Hosen', 'Röcke', 'Schuhe', 'Jacken', 'Extras'];
 export const SEASONS = ['Frühling', 'Sommer', 'Herbst', 'Winter', 'Ganzjährig'];
@@ -354,14 +355,14 @@ export async function createBackup() {
   const rows = [];
   for (const item of items) rows.push(JSON.stringify({ ...item, photo: item.photo && await blobToDataUrl(item.photo) }));
   const json = `{"app":"kleiderschrank","version":1,"createdAt":"${today()}","vinted":${JSON.stringify(vinted)},"bundles":${JSON.stringify(bundles)},"outfits":${JSON.stringify(outfits)},"items":[${rows.join(',\n')}]}`;
-  return new File([json], `kleiderschrank-${today()}.json`, { type: 'application/json' });
+  return new File([json], `${APP_NAME.toLowerCase()}-${today()}.json`, { type: 'application/json' });
 }
 
 // Liest und prüft die Datei, ändert aber noch nichts
 export async function readBackup(file) {
   const data = JSON.parse(await file.text());
   if (data?.app !== 'kleiderschrank' || data.version !== 1 || !Array.isArray(data.items) || !Array.isArray(data.outfits)) {
-    throw new Error('Keine Kleiderschrank-Sicherung');
+    throw new Error('Keine Sicherung dieser App');
   }
   return {
     createdAt: date(data.createdAt),

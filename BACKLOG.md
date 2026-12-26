@@ -2,16 +2,16 @@
 
 ## Als Nächstes (in dieser Reihenfolge)
 
-1. [ ] App-Name: prägnante Kurzform wie Fitly, OutFitly oder WearMe. Vorher prüfen, ob der Name in den App Stores, als Marke und als Webadresse frei ist. Betrifft App-Symbol, Startbildschirm, Anleitung und Sicherungsdatei; am besten zusammen mit dem Logo entscheiden. Kommt nach den Stilen, muss aber feststehen, bevor die App an viele weitergegeben wird
-2. [ ] Startbildschirm bei jedem Öffnen: kurze gezeichnete Animation im Sketchnote-Stil (etwa 1 Sekunde, Tippen überspringt), Logo und Farben passend zum Stil, mit dem App-Namen. Als Zeichnung in der App statt als Videodatei, damit sie offline und ohne Ladezeit läuft. „Bewegung reduzieren“ am Handy beachten
-3. [ ] Verkaufsfotos: bei Teilen zum Verkauf mehrere eigene Fotos aufnehmen, nur unter „Verkaufen“ und in der Anzeige sichtbar, auch bei Bundles und in der Sicherung. Alle zusammen teilen oder in der Fotos-App sichern, um sie in Vinted auszuwählen. Nach dem Verkauf anbieten, sie zu löschen (Speicherplatz). Dazu Tipps mit gezeichneten Beispielbildern im Sketchnote-Stil (vorne, hinten, Etikett, Mängel)
-4. [ ] „Posen für Klamotten“: witzige gezeichnete Vorlagen, wie man Teile zum Fotografieren hinlegt (z. B. ein Ärmel in die Hüfte, der andere winkt), passend zum Kleidungsstück und zum Thema (Alltag, Sport rennend, Business elegant). Teil 1: Vorlagen beim Einlesen zeigen. Teil 2: gestrichelter Umriss im Kamerabild, braucht eine eigene Kamera in der App; vorher klären, wie der Hintergrund dann wegkommt (Ausschneiden geht bisher nur über die Fotos-App)
-5. [ ] Prüfen: Kleidung wie getragen zeigen statt flach. Stufe 1: gezeichnete Puppe hinter dem Outfit mit etwas Schatten. Stufe 2: Vorder- und Rückseite umdrehen (braucht ein Foto von hinten). Stufe 3: echter 3D-Look oder 360-Grad-Drehung, vermutlich nur mit KI-Dienst; Datenschutz, Kosten und Lizenz klären
-6. [ ] Auf einem echten Android-Handy testen (Installieren, Kamera, Galerie, Sicherung erstellen und laden, Offline, Zurück-Geste, „Vinted öffnen“, Update)
-7. [ ] Fotos freistellen, Stufe 2 (nur falls Stufe 1 zu umständlich ist): automatisch in der App per KI-Modell, braucht eine Bibliothek und etwa 40 MB Download, vorher Lizenz und Speicher auf dem iPhone prüfen
-8. [ ] Shopping-Modus: in der Umkleide ein Teil fotografieren, ausschneiden und mit dem eigenen Schrank kombinieren, ohne es fest einzulesen. Danach „Gekauft“ (kommt in den Schrank) oder „Verwerfen“. Zuerst mit „Ausschnitt einfügen“; schneller wird es mit dem automatischen Freistellen
-9. [ ] Urheberrecht prüfen: Code, Schriften, Zeichnungen, Wetterdienst (Nennung, Nutzungsbedingungen), Name und Links von Vinted, alte Entwürfe in design/. Eigene Lizenz fürs Repo festlegen. Vor den App Stores erledigen
-10. [ ] Sicherheit, zweite Runde ganz am Ende: die fertige App noch einmal komplett prüfen, erst danach ist sie bereit für die App Stores
+1. [ ] Startbildschirm bei jedem Öffnen: kurze gezeichnete Animation im Sketchnote-Stil (etwa 1 Sekunde, Tippen überspringt), Logo und Farben passend zum Stil, mit dem App-Namen. Als Zeichnung in der App statt als Videodatei, damit sie offline und ohne Ladezeit läuft. „Bewegung reduzieren“ am Handy beachten
+2. [ ] Verkaufsfotos: bei Teilen zum Verkauf mehrere eigene Fotos aufnehmen, nur unter „Verkaufen“ und in der Anzeige sichtbar, auch bei Bundles und in der Sicherung. Alle zusammen teilen oder in der Fotos-App sichern, um sie in Vinted auszuwählen. Nach dem Verkauf anbieten, sie zu löschen (Speicherplatz). Dazu Tipps mit gezeichneten Beispielbildern im Sketchnote-Stil (vorne, hinten, Etikett, Mängel)
+3. [ ] „Posen für Klamotten“: witzige gezeichnete Vorlagen, wie man Teile zum Fotografieren hinlegt (z. B. ein Ärmel in die Hüfte, der andere winkt), passend zum Kleidungsstück und zum Thema (Alltag, Sport rennend, Business elegant). Teil 1: Vorlagen beim Einlesen zeigen. Teil 2: gestrichelter Umriss im Kamerabild, braucht eine eigene Kamera in der App; vorher klären, wie der Hintergrund dann wegkommt (Ausschneiden geht bisher nur über die Fotos-App)
+4. [ ] Prüfen: Kleidung wie getragen zeigen statt flach. Stufe 1: gezeichnete Puppe hinter dem Outfit mit etwas Schatten. Stufe 2: Vorder- und Rückseite umdrehen (braucht ein Foto von hinten). Stufe 3: echter 3D-Look oder 360-Grad-Drehung, vermutlich nur mit KI-Dienst; Datenschutz, Kosten und Lizenz klären
+5. [ ] Auf einem echten Android-Handy testen (Installieren, Kamera, Galerie, Sicherung erstellen und laden, Offline, Zurück-Geste, „Vinted öffnen“, Update)
+6. [ ] Fotos freistellen, Stufe 2 (nur falls Stufe 1 zu umständlich ist): automatisch in der App per KI-Modell, braucht eine Bibliothek und etwa 40 MB Download, vorher Lizenz und Speicher auf dem iPhone prüfen
+7. [ ] Shopping-Modus: in der Umkleide ein Teil fotografieren, ausschneiden und mit dem eigenen Schrank kombinieren, ohne es fest einzulesen. Danach „Gekauft“ (kommt in den Schrank) oder „Verwerfen“. Zuerst mit „Ausschnitt einfügen“; schneller wird es mit dem automatischen Freistellen
+8. [ ] Urheberrecht prüfen: Code, Schriften, Zeichnungen, Wetterdienst (Nennung, Nutzungsbedingungen), Name und Links von Vinted, alte Entwürfe in design/. Eigene Lizenz fürs Repo festlegen. Vor den App Stores erledigen
+9. [ ] Sicherheit, zweite Runde ganz am Ende: die fertige App noch einmal komplett prüfen, erst danach ist sie bereit für die App Stores
+10. [ ] Endgültiger App-Name: vorläufig heißt die App „WearMe“, im App Store gibt es den Namen aber schon. Vor einer Veröffentlichung Stores, Marken und Webadresse prüfen; Ersatz ohne Treffer war bisher „WearShuffle“
 11. [ ] Später vielleicht: Google Play Store und Apple App Store. Nötig wären Entwicklerkonten (volljährig), Datenschutzerklärung, eigener Name, feste Webadresse; Google verlangt 12 Tester für 14 Tage, Apple mehr als eine verpackte Webseite. Eine echte iPhone-App könnte Apple Wetter statt Open-Meteo nutzen
 
 ## Neue App im Look „Atelier 2“
@@ -47,6 +47,7 @@
 - [x] Maße für den Verkauf: freiwillige Felder in der Anzeige, kommen von selbst in die Beschreibung, auch bei Bundles
 - [x] Sicherheit, erste Runde: Schutzregel gegen fremde Skripte, manipulierte Sicherungsdateien und Adressen abgefangen, Datenverbindungen geprüft
 - [x] Wetter und Datenschutz: Stadtname vor Standort, klarer Hinweis, was gesendet wird
+- [x] Vorläufiger App-Name „WearMe“ (steht in `js/device.js`, `index.html` und `manifest.webmanifest`)
 - [ ] Symbol auf dem Home-Bildschirm passend zum Stil: auf iPhone und Android testen, was beim Hinzufügen geht
 
 # Backlog der alten Oberfläche (durch die neue App ersetzt)

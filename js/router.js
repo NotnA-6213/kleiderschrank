@@ -1,5 +1,6 @@
 // Wechselt zwischen den Screens. Die Adresse steht hinter dem #, z. B. #/teil/abc
 import { $, icon } from './ui.js';
+import { APP_NAME } from './device.js';
 
 const TABS = [['schrank', 'hanger', 'Schrank'], ['outfits', 'outfits', 'Outfits'], ['verkaufen', 'tag', 'Verkaufen'], ['bilanz', 'chart', 'Bilanz']];
 const screens = {};
@@ -37,7 +38,7 @@ function draw() {
     `<a href="#/${tab}"${tab === name ? ' aria-current="page"' : ''}>${icon(symbol)}${label}</a>`).join('')}</nav>
     <a class="add" href="#/neu" aria-label="Neues Teil einlesen">${icon('plus')}</a>`;
   const heading = root.querySelector('h1');
-  document.title = heading && name !== 'schrank' ? `${heading.textContent.replace(/\.$/, '')} · Schrank` : 'Schrank';
+  document.title = heading && name !== 'schrank' ? `${heading.textContent.replace(/\.$/, '')} · ${APP_NAME}` : APP_NAME;
 }
 
 // Aktuellen Screen neu zeichnen, z. B. nach „Rückgängig“

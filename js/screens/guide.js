@@ -1,11 +1,11 @@
 // Anleitung in Bildern, erscheint beim ersten Start und unter „So geht’s“
 import { $, remember } from '../ui.js';
-import { inBrowser, isAndroid } from '../device.js';
+import { APP_NAME, inBrowser, isAndroid } from '../device.js';
 import { back } from '../router.js';
 import { sketch } from '../sketches.js';
 
 const CARDS = [
-  { art: 'welcome', title: 'Dein Schrank in der Hosentasche', text: 'Alles sehen, neu kombinieren, Altes verkaufen.' },
+  { art: 'welcome', title: APP_NAME, text: 'Dein Schrank in der Hosentasche. Kombinieren, würfeln, verkaufen.' },
   isAndroid ? {
     art: 'install', title: 'Hol dir die App aufs Handy', text: 'Danach startest du sie über das Symbol.',
     steps: ['In Chrome oben rechts auf „⋮“ tippen', '„Zum Startbildschirm hinzufügen“ oder „App installieren“ wählen']
