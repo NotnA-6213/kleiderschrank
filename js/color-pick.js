@@ -42,6 +42,28 @@ export function colorAt(canvas, x, y) {
   return [0, 1, 2].map(channel => pixels.map(pixel => pixel[channel]).sort((p, q) => p - q)[pixels.length >> 1]);
 }
 
+async function drawPhoto(canvas, photo) {
+  const image = new Image();
+  image.src = photoUrl(photo);
+  await image.decode();
+  const [width, height] = [image.naturalWidth || 400, image.naturalHeight || 400], scale = 600 / Math.max(width, height);
+  canvas.width = Math.round(width * scale);
+  canvas.height = Math.round(height * scale);
+  canvas.getContext('2d', { willReadFrequently: true }).drawImage(image, 0, 0, canvas.width, canvas.height);
+}
+
+// Schätzt die Farbe ohne Antippen: die häufigste an mehreren Stellen in der Mitte
+export async function guessColor(photo) {
+  const canvas = document.createElement('canvas'), votes = {};
+  await drawPhoto(canvas, photo);
+  const spots = [0.3, 0.4, 0.5, 0.6, 0.7];
+  for (const x of spots) for (const y of spots) {
+    const rgb = colorAt(canvas, x, y);
+    if (rgb) { const [name] = similarColors(rgb); votes[name] = (votes[name] ?? 0) + 1; }
+  }
+  return Object.keys(votes).sort((a, b) => votes[b] - votes[a])[0] ?? 'Bunt';
+}
+
 export const colorSheet = `<dialog class="sheet" id="color-sheet" aria-labelledby="color-title">
     <div class="grip"></div>
     <div class="sale-head"><h2 id="color-title">Farbe vom Foto</h2><button type="button" class="round" id="color-close" aria-label="Schließen">${icon('close')}</button></div>
@@ -52,15 +74,9 @@ export const colorSheet = `<dialog class="sheet" id="color-sheet" aria-labelledb
   </dialog>`;
 
 export async function pickColor(photo, onTake) {
-  const image = new Image();
-  image.src = photoUrl(photo);
-  await image.decode();
   const canvas = $('color-canvas');
-  if (!canvas) return;   // Screen inzwischen verlassen
-  const [width, height] = [image.naturalWidth || 400, image.naturalHeight || 400], scale = 600 / Math.max(width, height);
-  canvas.width = Math.round(width * scale);
-  canvas.height = Math.round(height * scale);
-  canvas.getContext('2d', { willReadFrequently: true }).drawImage(image, 0, 0, canvas.width, canvas.height);
+  await drawPhoto(canvas, photo);
+  if (!canvas.isConnected) return;   // Screen inzwischen verlassen
 
   let chosen = null;
   function show(names, text) {

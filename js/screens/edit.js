@@ -1,12 +1,12 @@
 // Neues Teil einlesen oder ein vorhandenes bearbeiten
 import { CATEGORIES, COLORS, KINDS, LEGS, getItem, newId, saveItems } from '../store.js';
 import { $, attempt, chip, escapeHtml, fill, icon, parseEuro, picture, recall, remember, showToast, swatch } from '../ui.js';
-import { isCutout, pasteImage, preparePhoto } from '../photo.js';
+import { isCutout, preparePhoto } from '../photo.js';
+import { cutSteps, pasteCopied } from '../photo-input.js';
 import { isBottom, legLength } from '../outfit.js';
 import { ALL_YEAR, SEASONS, isAllYear, toggleSeason } from '../seasons.js';
 import { colorSheet, pickColor } from '../color-pick.js';
 import { layerText, typesOf } from '../types.js';
-import { isAndroid } from '../device.js';
 import { back, go } from '../router.js';
 import { sketch } from '../sketches.js';
 import { connectPoses, poseButton, poseSheet } from '../poses.js';
@@ -33,6 +33,7 @@ export function edit(root, id) {
         <input class="visually-hidden" type="file" accept="image/*" capture="environment"></label>
       <label class="pill secondary">${icon('image')}Aus Fotos wählen
         <input class="visually-hidden" type="file" accept="image/*"></label>
+      <a class="text-link" href="#/anprobe">Noch nicht gekauft? Zur Anprobe</a>
     </div>
     ${poseSheet}
     ${colorSheet}
@@ -44,9 +45,7 @@ export function edit(root, id) {
       <h3>Hintergrund entfernen</h3>
       <p class="lead" id="shoe-hint">Beide Schuhe müssen sich berühren, sonst wird nur einer ausgeschnitten.</p>
       ${recall('cut-learned', false) ? '' : sketch('cut', 'strip')}
-      <details class="more"><summary>Genauer erklärt</summary><ol>${(isAndroid
-        ? ['Geht nicht auf jedem Handy: In der Galerie-App den Finger auf das Teil halten', '„Kopieren“ wählen', 'Zurück in die App und „Ausschnitt einfügen“ antippen. Gespeicherte Ausschnitte gehen auch über „Aus Fotos wählen“']
-        : ['Mit der Kamera-App knipsen', 'In der Fotos-App den Finger auf das Teil halten und „Kopieren“ wählen', 'Zurück in die App und „Ausschnitt einfügen“ antippen']).map(step => `<li>${step}</li>`).join('')}</ol></details>
+      ${cutSteps}
       <button type="button" class="pill secondary wide" id="paste">${icon('copy')}Ausschnitt einfügen</button>
     </section>
     <label class="field">Name<input id="name" maxlength="40" autocomplete="off" placeholder="z. B. Oversize Hoodie" value="${escapeHtml(draft.name ?? '')}"></label>
@@ -62,7 +61,7 @@ export function edit(root, id) {
     <section><h3>Farbe</h3><div class="wrap" id="colors"></div>
       <button type="button" class="pill secondary wide" id="pick-color">${icon('drop')}Farbe vom Foto nehmen</button></section>
     <section><h3>Jahreszeit, mehrere möglich</h3><div class="wrap" id="seasons"></div></section>
-    <section>
+    <section ${draft.trying ? 'hidden' : ''}>
       <h3 id="status-title">Was passiert damit?</h3>
       <div class="segmented two" role="radiogroup" aria-labelledby="status-title">
         <label><input type="radio" name="status" value="keep" ${draft.sell ? '' : 'checked'}><span>Behalten</span></label>
@@ -128,14 +127,8 @@ export function edit(root, id) {
 
   $('paste').onclick = async () => {
     const { photo, example } = draft;
-    let image;
-    try { image = await pasteImage(); } catch (e) {
-      console.error(e);
-      showToast(`Nichts eingefügt. Tippe noch einmal und bestätige mit ${isAndroid ? '„Zulassen“' : '„Einsetzen“'}.`);
-      return;
-    }
-    if (!image) { showToast(`Kein Bild kopiert. Kopiere das Teil erst in der ${isAndroid ? 'Galerie' : 'Fotos-App'}.`); return; }
-    if (!form.isConnected || !await usePhoto(image)) return;
+    const image = await pasteCopied();
+    if (!image || !form.isConnected || !await usePhoto(image)) return;
     if (isCutout(draft.photo)) remember('cut-learned', true);   // die Zeichnung ist dann nicht mehr nötig
     const text = isCutout(draft.photo) ? 'Ausschnitt eingefügt' : 'Bild eingefügt, es hat noch einen Hintergrund';
     const undo = () => { if (form.isConnected) { Object.assign(draft, { photo, example }); showPicture(); } };

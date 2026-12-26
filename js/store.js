@@ -123,7 +123,9 @@ const sortOldTops = () => write(tx => {
 
 // ---------- Lesen ----------
 
-export const getItems = () => items.filter(item => !item.sold);
+// trying: Teile in der Anprobe gehören noch nicht zum Schrank
+export const getItems = () => items.filter(item => !item.sold && !item.trying);
+export const getTrying = () => items.filter(item => item.trying && !item.sold);
 export const getSold = () => items.filter(item => item.sold).sort((a, b) => b.sold.date.localeCompare(a.sold.date));
 export const getItem = id => items.find(item => item.id === id && !item.sold);
 export const getOutfits = () => outfits;
@@ -311,6 +313,7 @@ async function cleanItem(input) {
     measures: cleanMeasures(raw.measures),
     salePhotos: await mapSalePhotos(raw.salePhotos, cleanImage),   // fehlen in älteren Sicherungen
     example: raw.example === true,
+    trying: raw.trying === true && !raw.sold,
     condition: oneOf(CONDITIONS, raw.condition, null),
     asking: amount(raw.asking),
     lastWorn: date(raw.lastWorn),

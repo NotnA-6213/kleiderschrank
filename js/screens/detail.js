@@ -8,6 +8,7 @@ import { combineWith } from './outfits.js';
 export function detail(root, id) {
   let item = getItem(id);
   if (!item) { go('schrank', { replace: true }); return; }
+  if (item.trying) { go('anprobe', { replace: true }); return; }
   const bundle = item.sell && bundleOf(id);
   const wornToday = item.lastWorn === today();
   const facts = [['Größe', escapeHtml(item.size) || '–'], ['Farbe', swatch(item.color) + item.color], ['Jahreszeit', seasonText(item)], ['Status', bundle ? 'Im Bundle' : item.sell ? 'Zu verkaufen' : 'Behalten']];

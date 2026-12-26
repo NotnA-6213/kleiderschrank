@@ -106,7 +106,7 @@ export function settings(root) {
     let backup;
     try { backup = await readBackup(file); } catch (e) { showToast(`Das ist keine ${APP_NAME}-Sicherung`); return; }
     if (!$('restore-sheet')) return;
-    $('restore-text').textContent = `In der Datei${backup.createdAt ? ` (${ago(backup.createdAt)} erstellt)` : ''}: ${contents(backup.items.length, backup.outfits.length)}. `
+    $('restore-text').textContent = `In der Datei${backup.createdAt ? ` (${ago(backup.createdAt)} erstellt)` : ''}: ${contents(backup.items.filter(item => !item.trying).length, backup.outfits.length)}. `
       + (count || getOutfits().length ? `Sie ersetzt alles, was jetzt da ist: ${contents(count, getOutfits().length)}.` : 'Dein Schrank ist noch leer.');
     openSheet($('restore-sheet'));
     $('restore-ok').onclick = async () => {

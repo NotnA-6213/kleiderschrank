@@ -28,6 +28,8 @@ Hintergrund entfernen (iPhone ab iOS 16): Teil mit der Kamera-App fotografieren,
 
 Anleitung: fünf Bilder beim ersten Start und unter Einstellungen → „So geht’s“, ausführliche Schritte hinter „Genauer erklärt“. Läuft die App schon über das Symbol, entfällt das Bild zum Hinzufügen. Kleine Zeichnungen zum Ausschneiden (beim Einlesen) und zur Sicherung (Einstellungen) erscheinen, bis es einmal geklappt hat.
 
+Anprobe: Für Teile im Laden, die man noch nicht gekauft hat (Outfits → „Anprobe“ oder beim Einlesen „Noch nicht gekauft?“). Foto oder Ausschnitt, Kategorie und auf Wunsch der Preis reichen, die Farbe erkennt die App. Beim Kombinieren ist das Teil festgehalten, der Würfel sucht den Rest aus dem Schrank. „Gekauft“ legt es in den Schrank, „Verwerfen“ löscht es. Bis dahin steht `trying: true` am Teil: Es fehlt in Schrank, Verkaufen und Bilanz, und Outfits damit lassen sich noch nicht merken. In der Sicherung ist es dabei.
+
 Funktionen und Ideen: Einstellungen → „Funktionen und Ideen“ zeigt, was neu ist, was die App kann, häufige Fragen und was noch kommen könnte.
 
 Stil: Unter Einstellungen → „Stil“ wechselt man jederzeit zwischen „Schlicht“, „Street“ und „Pop“, jeweils hell oder dunkel. Das ändert nur das Aussehen. Das Symbol auf dem Home-Bildschirm bleibt, wie es beim Hinzufügen war.
@@ -60,6 +62,7 @@ Ohne Bibliotheken und ohne Build. `index.html` mit Live Server öffnen (per Dopp
 | `js/device.js` | erkennt iPhone oder Android, für passende Texte und Links |
 | `js/poses.js` | Posen-Vorlagen beim Einlesen: Zeichnungen, Knopf und Panel |
 | `js/sketches.js` | Zeichnungen für Anleitung und Hilfen: Begrüßung im Buntstift-Stil, sonst klare Sketchnotes |
+| `js/photo-input.js` | Ausschnitt einfügen, für Einlesen und Anprobe |
 | `js/reminder.js` | Erinnerung an die Sicherung |
 | `js/outfit.js` | Regeln für Outfits: Lagen, Anordnung im Bild, Würfel |
 | `js/types.js` | Arten von Shirts und Pullis, drunter oder drüber, Einsortieren alter Teile |
@@ -72,7 +75,7 @@ Ohne Bibliotheken und ohne Build. `index.html` mit Live Server öffnen (per Dopp
 | `js/shape.js` | Misst Saum und Hosenbund, damit Outfits im Bild zusammenpassen |
 | `js/weather.js`, `js/share.js` | Wetter, Outfit als Bild |
 | `js/doll.js`, `js/doll-measure.js` | Puppe zeichnen, Hals, Ärmel und Beine im Ausschnitt finden |
-| `js/screens/` | ein Screen je Datei, `sell.js` enthält Verkaufen, Anzeige und Bilanz, `bundle.js` die Bundles |
+| `js/screens/` | ein Screen je Datei, `sell.js` enthält Verkaufen, Anzeige und Bilanz, `bundle.js` die Bundles, `tryon.js` die Anprobe |
 | `js/looks.js`, `css/looks.css` | Stile „Street“ und „Pop“: Logos, Farben, Schriften, Formen |
 | `css/style.css` | Aufbau aller Screens und der Stil „Schlicht“ |
 | `fonts/` | Schriften samt Lizenzen (SIL Open Font License) |

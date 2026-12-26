@@ -466,10 +466,10 @@ dialog.sheet::backdrop { background: rgba(0, 0, 0, 0.5); }
 .sheet .actions:has(#pose-take) { grid-template-columns: 1fr; z-index: 1; }
 span.sketch { display: block; }
 label:has(input[type="file"]:focus-visible) { outline: 3px solid var(--ink); outline-offset: 2px; }
-.form > .photo { aspect-ratio: 1 / 0.85; border-radius: 28px; }
+.form > .photo, .form-body > .photo { aspect-ratio: 1 / 0.85; border-radius: 28px; }
 #sorting > .photo { aspect-ratio: 1 / 0.6; }
-.form > .photo > svg { width: auto; height: 92%; }
-.form > .photo > img { object-fit: contain; }
+.form > .photo > svg, .form-body > .photo > svg { width: auto; height: 92%; }
+.form > .photo > img, .form-body > .photo > img { object-fit: contain; }
 .change { position: absolute; right: 12px; bottom: 12px; min-height: 44px; padding: 0 16px; border-radius: 999px; background: var(--card); display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }
 .segmented.two { grid-template-columns: 1fr 1fr; }
 .segmented.three { grid-template-columns: repeat(3, 1fr); }
@@ -650,6 +650,24 @@ button.list-row { width: 100%; text-align: left; }
 .news h3 { margin: 16px 0 6px; }
 .news ul { padding-bottom: 14px; color: var(--mute); }
 .news ul + h3 { margin-top: 0; }
+.text-link { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; font-size: 15px; font-weight: 600; color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+.trial { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px 10px; margin: 12px 0; padding: 12px 14px; border-radius: 20px; background: var(--card); border: 1px solid var(--line); }
+.trial p { min-width: 0; font-size: 14px; color: var(--mute); overflow-wrap: anywhere; }
+.trial strong { display: block; font-size: 15px; color: var(--ink); }
+.trial > div { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.trial .chip, .trial-card .chip { justify-content: center; min-width: 0; padding-inline: 6px; }
+.try-chip { min-height: 48px; padding: 0 4px; display: flex; align-items: center; gap: 6px; font-weight: 600; }
+@media (max-width: 350px) { .trial-card .pill .icon { display: none; } }
+@media (max-width: 350px) { .try-chip span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+.form-body { display: grid; gap: 18px; }
+.form-body > * { min-width: 0; }
+.trials { display: grid; gap: 12px; }
+.trial-card { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 12px; border-radius: 22px; background: var(--card); border: 1px solid var(--line); }
+.trial-card .photo { height: 130px; border-radius: 16px; }
+.trial-card > div { display: grid; gap: 8px; align-content: center; min-width: 0; }
+.trial-card .pill { width: 100%; padding-inline: 8px; }
+#color .dot { display: inline-block; margin: 0 2px; vertical-align: -2px; }
+.trial-card strong { overflow-wrap: anywhere; }
 .sale-head { display: flex; align-items: center; justify-content: space-between; }
 .sale-view { height: min(32vh, 300px); margin-top: 14px; }
 .sale-view > img { display: block; width: 100%; height: 100%; object-fit: contain; }

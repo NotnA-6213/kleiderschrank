@@ -6,11 +6,10 @@
 2. [ ] Kleidung wie getragen, nächste Stufen: Vorder- und Rückseite umdrehen (braucht ein Foto von hinten); 3D-Look mit 360 Grad nur, wenn es ohne fremden KI-Dienst geht
 3. [ ] Auf einem echten Android-Handy testen (Installieren, Kamera, Galerie, Sicherung erstellen und laden, Offline, Zurück-Geste, „Vinted öffnen“, Update)
 4. [ ] Fotos freistellen, Stufe 2 (nur falls Stufe 1 zu umständlich ist): automatisch in der App per KI-Modell, braucht eine Bibliothek und etwa 40 MB Download, vorher Lizenz und Speicher auf dem iPhone prüfen
-5. [ ] Shopping-Modus: in der Umkleide ein Teil fotografieren, ausschneiden und mit dem eigenen Schrank kombinieren, ohne es fest einzulesen. Danach „Gekauft“ (kommt in den Schrank) oder „Verwerfen“. Zuerst mit „Ausschnitt einfügen“; schneller wird es mit dem automatischen Freistellen
-6. [ ] Urheberrecht prüfen: Code, Schriften, Zeichnungen, Wetterdienst (Nennung, Nutzungsbedingungen), Name und Links von Vinted, alte Entwürfe in design/. Eigene Lizenz fürs Repo festlegen. Vor den App Stores erledigen
-7. [ ] Sicherheit, zweite Runde ganz am Ende: die fertige App noch einmal komplett prüfen, erst danach ist sie bereit für die App Stores
-8. [ ] Endgültiger App-Name: vorläufig heißt die App „WearMe“, im App Store gibt es den Namen aber schon. Vor einer Veröffentlichung Stores, Marken und Webadresse prüfen; Ersatz ohne Treffer war bisher „WearShuffle“
-9. [ ] Später vielleicht: Google Play Store und Apple App Store. Nötig wären Entwicklerkonten (volljährig), Datenschutzerklärung, eigener Name, feste Webadresse; Google verlangt 12 Tester für 14 Tage, Apple mehr als eine verpackte Webseite. Eine echte iPhone-App könnte Apple Wetter statt Open-Meteo nutzen
+5. [ ] Urheberrecht prüfen: Code, Schriften, Zeichnungen, Wetterdienst (Nennung, Nutzungsbedingungen), Name und Links von Vinted, alte Entwürfe in design/. Eigene Lizenz fürs Repo festlegen. Vor den App Stores erledigen
+6. [ ] Sicherheit, zweite Runde ganz am Ende: die fertige App noch einmal komplett prüfen, erst danach ist sie bereit für die App Stores
+7. [ ] Endgültiger App-Name: vorläufig heißt die App „WearMe“, im App Store gibt es den Namen aber schon. Vor einer Veröffentlichung Stores, Marken und Webadresse prüfen; Ersatz ohne Treffer war bisher „WearShuffle“
+8. [ ] Später vielleicht: Google Play Store und Apple App Store. Nötig wären Entwicklerkonten (volljährig), Datenschutzerklärung, eigener Name, feste Webadresse; Google verlangt 12 Tester für 14 Tage, Apple mehr als eine verpackte Webseite. Eine echte iPhone-App könnte Apple Wetter statt Open-Meteo nutzen
 
 ## Neue App im Look „Atelier 2“
 
@@ -36,6 +35,7 @@
 - [x] Beispiele erweitert, damit sich Lagen, Würfel, Bundles und alle Arten von Verkäufen damit testen lassen
 - [x] Größenverhältnisse im Outfit-Bild: Oberteile, Hosen und Schuhe passen zueinander
 - [x] Outfits wahlweise „Als Bild“ oder „Als Reihen“ kombinieren
+- [x] Shopping-Modus „Anprobe“: Teil im Laden mit dem eigenen Schrank kombinieren, dann „Gekauft“ oder „Verwerfen“
 - [x] Seite „Funktionen und Ideen“ in den Einstellungen: Neues, Funktionen, häufige Fragen, Ideen. Wird mit jedem Update gepflegt (`js/features.js`)
 - [x] Mehrere Jahreszeiten pro Teil, sieben neue Farben, Farbe durch Antippen des Fotos übernehmen
 - [x] Oberteile in „Shirts“ und „Pullis“ mit Arten aufgeteilt, Sortierhilfe für vorhandene Teile

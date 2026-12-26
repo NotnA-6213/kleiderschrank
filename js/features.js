@@ -4,6 +4,7 @@ import { APP_NAME, isAndroid } from './device.js';
 
 // Neueste Version zuerst, die Seite zeigt die ersten drei
 export const NEWS = [
+  { version: 40, items: ['Anprobe: ein Teil im Laden knipsen und mit deinem Schrank kombinieren, bevor du es kaufst'] },
   { version: 39, items: ['Diese Seite: alle Funktionen, häufige Fragen und Ideen'] },
   { version: 38, items: ['Mehrere Jahreszeiten pro Teil', 'Neue Farben wie Rosa, Türkis und Lila', 'Farbe direkt vom Foto nehmen'] },
   { version: 37, items: ['Oberteile sind in Shirts und Pullis aufgeteilt, mit Arten wie Hoodie oder Trikot'] }
@@ -27,6 +28,7 @@ export const FEATURES = [
     'Würfeln, passend zu Wetter, Farben und dem, was du lange nicht getragen hast',
     'Teile festhalten und nur den Rest würfeln',
     'Shirt unter Pulli legen, Accessoires dazunehmen',
+    'Anprobe: Teile aus dem Laden dazu kombinieren, dann „Gekauft“ oder „Verwerfen“',
     'Outfits merken und als Bild teilen'] },
   { icon: 'copy', title: 'Verkaufen', link: ['verkaufen', 'Zum Verkaufen'], items: [
     'Titel und Text für Vinted sind schon geschrieben, du kopierst sie nur',
@@ -64,7 +66,6 @@ export const QUESTIONS = [
 ];
 
 export const IDEAS = [
-  ['Shopping-Modus', 'In der Umkleide ein Teil knipsen und gleich mit deinem Schrank kombinieren'],
   ['Hintergrund automatisch entfernen', 'Direkt in der App, ohne Umweg über eine andere'],
   ['Umriss in der Kamera', 'Die gewählte Pose liegt gestrichelt über dem Kamerabild'],
   ['Outfit umdrehen', 'Die Puppe auch von hinten sehen'],

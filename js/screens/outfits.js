@@ -1,5 +1,5 @@
 // Outfits: Teile per Wischen kombinieren, merken, teilen
-import { OCCASIONS, getItems, getOutfits, newId, partsOf, removeOutfit, saveItems, saveOutfit, today } from '../store.js';
+import { OCCASIONS, getItem, getItems, getOutfits, getTrying, newId, partsOf, removeOutfit, saveItems, saveOutfit, today } from '../store.js';
 import { $, attempt, chip, escapeHtml, fill, handOver, icon, openSheet, picture, recall, remember, showToast } from '../ui.js';
 import { refresh } from '../router.js';
 import { SLOTS, canLayer, figure, optionsFor, place, roll, slotOf } from '../outfit.js';
@@ -8,6 +8,7 @@ import { measureShapes } from '../shape.js';
 import { layerOf } from '../types.js';
 import { outfitImage } from '../share.js';
 import { getWeather, weatherOn } from '../weather.js';
+import { buy, discard, trialText } from './tryon.js';
 
 const smooth = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
 
@@ -17,12 +18,14 @@ let added = {};              // dazugenommene Plätze: jacket, under, extra
 let locked = new Set();      // festgehaltene Plätze, der Würfel lässt sie in Ruhe
 let active = 'top';          // Platz, dessen Alternativen unten stehen
 let view = 'combine';
+let trial = null;            // Teil aus der Anprobe, um das es gerade geht
 const STYLES = { picture: 'Bild', doll: 'Puppe', rows: 'Reihen' };
 let style = Object.keys(STYLES).find(name => name === recall('outfit-style')) ?? 'picture';   // Darstellung beim Kombinieren
 
 // Teile für die Kombination vorwählen. onlyThese: ganzes Outfit, sonst ein Teil von der Detailseite
 export function combineWith(parts, onlyThese = false) {
   locked = new Set();
+  trial = parts.find(item => item.trying)?.id ?? null;
   if (onlyThese) added = {};
   const placed = (onlyThese && place(parts)) || Object.fromEntries(parts.map(item => [slotOf(item).key, item]));
   Object.entries(placed).forEach(([key, item]) => {
@@ -38,7 +41,8 @@ export function combineWith(parts, onlyThese = false) {
 }
 
 export function outfits(root) {
-  const items = getItems();
+  if (trial && !getItem(trial)?.trying) trial = getTrying()[0]?.id ?? null;   // gekauft oder verworfen
+  const items = trial ? [...getTrying(), ...getItems()] : getItems();
   const options = key => optionsFor(key, items, added, selected);
   const slots = SLOTS.filter(({ key }) => (key === 'under' ? canLayer(items) : optionsFor(key, items, {}, {}).length));
   const visibleSlots = () => slots.filter(slot => !slot.optional || added[slot.key]);
@@ -47,13 +51,21 @@ export function outfits(root) {
   root.innerHTML = `<div class="closet">
     <header class="closet-head">
       <h1>Outfits<span class="sell">.</span></h1>
-      <a class="round" href="#/einstellungen" aria-label="Einstellungen">${icon('settings')}</a>
+      <div class="head-actions">
+        <a class="try-chip" href="#/anprobe">${icon('bag')}<span>Anprobe</span>${getTrying().length || ''}</a>
+        <a class="round" href="#/einstellungen" aria-label="Einstellungen">${icon('settings')}</a>
+      </div>
     </header>
     <div class="segmented outfit-tabs" role="radiogroup" aria-label="Ansicht">
       <label><input type="radio" name="view" value="combine"><span>Kombinieren</span></label>
       <label><input type="radio" name="view" value="saved"><span>Gemerkt ${getOutfits().length}</span></label>
     </div>
     <section id="combine">
+      ${trial ? `<aside class="trial" aria-label="Anprobe">
+        <p id="trial-text"></p>
+        <button class="round" id="trial-end" aria-label="Anprobe pausieren">${icon('close')}</button>
+        <div><button class="chip" id="trial-buy">${icon('check')}Gekauft</button><button class="chip" id="trial-discard">${icon('trash')}Verwerfen</button></div>
+      </aside>` : ''}
       ${slots.length > 1 ? `
       <a class="weather" id="weather" href="#/einstellungen">${icon('cloud')}<span id="weather-text">Wetter in den Einstellungen einschalten</span></a>
       <div class="segmented three" id="styles" role="radiogroup" aria-label="Darstellung">${Object.entries(STYLES).map(([name, label]) =>
@@ -132,7 +144,15 @@ export function outfits(root) {
     note.hidden = !problem && !shoes;
     note.innerHTML = shoes ? `Zeigt „${escapeHtml(shoes.name)}“ einen Schuh oder ein Paar? <a href="#/bearbeiten/${encodeURIComponent(shoes.id)}">Angeben</a>` : escapeHtml(problem);
   }
+  // Wischt man zu einem anderen Teil aus der Anprobe, geht es um dieses
+  function renderTrial() {
+    if (!trial) return;
+    const shown = visibleSlots().map(slot => selected[slot.key]);
+    if (!shown.includes(trial)) trial = items.find(item => item.trying && shown.includes(item.id))?.id ?? trial;
+    $('trial-text').innerHTML = `<strong>Anprobe</strong>${trialText(getItem(trial))}`;
+  }
   function renderStage() {
+    renderTrial();
     renderFigure();
     const item = items.find(entry => entry.id === selected[active]);
     $('picked').innerHTML = `<strong>${escapeHtml(item.name)}</strong>${SLOTS.find(slot => slot.key === active).label}`;
@@ -205,6 +225,7 @@ export function outfits(root) {
 
   function lane(key) {
     const { row, center } = swipeRow(key, () => {
+      renderTrial();
       const under = $('lanes').querySelector('[data-key="under"]');
       if (key !== 'top' || !under) return;
       const fresh = lane('under');   // das Shirt von oben steht drunter nicht zur Wahl
@@ -227,6 +248,7 @@ export function outfits(root) {
     return { box, center };
   }
   function renderLanes() {
+    renderTrial();
     fill($('extras'), slots.filter(slot => slot.optional).map(({ key, label }) =>
       chip(label, Boolean(added[key]), () => { if (added[key]) { added[key] = false; renderCombine(); } else add(key); }, added[key] ? '' : icon('plus'))));
     const lanes = visibleSlots().map(slot => lane(slot.key));
@@ -381,7 +403,16 @@ export function outfits(root) {
       ({ added, selected } = roll({ items, added, selected, locked, weather }));
       renderCombine();
     };
-    $('save').onclick = () => { $('outfit-name').value = ''; renderOccasions(); openSheet($('sheet')); };
+    $('save').onclick = () => {
+      if (chosen().some(item => item.trying)) { showToast('Merken geht, sobald du das Teil gekauft hast'); return; }
+      $('outfit-name').value = ''; renderOccasions(); openSheet($('sheet'));
+    };
+  }
+  if (trial) {
+    $('trial-text').innerHTML = `<strong>Anprobe</strong>${trialText(getItem(trial))}`;
+    $('trial-buy').onclick = () => buy(getItem(trial));
+    $('trial-discard').onclick = () => discard(getItem(trial));
+    $('trial-end').onclick = () => { trial = null; refresh(); showToast('Anprobe pausiert. Oben auf „Anprobe“ geht es weiter'); };
   }
   show(view);
   // Meist schon beim Start der App gemessen, sonst rückt das Bild kurz danach zurecht
