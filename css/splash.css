@@ -1,0 +1,57 @@
+/* Startbildschirm. Farben kommen aus dem Stil der App, zusammen dauert alles 1,3 Sekunden. */
+
+.splash {
+  --pen: var(--ink); --cloth: var(--acc); --paper: var(--bg); --thick: 5;
+  position: fixed; inset: 0; z-index: 50; view-transition-name: splash; padding-bottom: 6vh;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  background: var(--paper); color: var(--pen); cursor: pointer;
+  animation: splash-leave 0.2s 1.1s ease-in forwards;
+}
+.splash > svg { width: min(58vw, 34vh, 250px); overflow: visible; }
+.splash path { fill: none; stroke: var(--pen); stroke-width: var(--thick); stroke-linecap: round; stroke-linejoin: round; }
+
+/* Jeder Stil hat seinen Kleiderbügel */
+.splash .for-street, .splash .for-pop, .splash .deco { display: none; }
+[data-look="street"] .splash .for-plain, [data-look="pop"] .splash .for-plain { display: none; }
+[data-look="street"] .splash .for-street, [data-look="pop"] .splash .for-pop, [data-look="pop"] .splash .deco { display: inline; }
+[data-look="street"] .splash { --paper: #0B0B0D; --pen: #F5F5F5; --cloth: #C8FF00; --thick: 7; }
+[data-look="street"] .splash path { stroke-linecap: butt; stroke-linejoin: miter; }
+[data-look="street"] .splash .hoodie path { stroke: #0B0B0D; stroke-width: 5; }
+[data-look="pop"] .splash { --thick: 7; --cloth: #FF6FA5; }
+[data-look="pop"][data-theme="light"] .splash { --paper: #B79CFF; --pen: #2D1B5A; }
+[data-look="pop"][data-theme="dark"] .splash .hoodie path { stroke: #2D1B5A; }
+
+/* 1. Bügel zeichnen */
+.splash .hanger path, .splash .sparks, .splash .name path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: splash-draw 0.3s ease-out forwards; }
+.splash .hanger path + path { animation: splash-draw 0.3s 0.15s ease-out forwards, splash-hide 0.08s 0.45s forwards; }   /* verschwindet im Hoodie, sonst schaut er an den Schultern heraus */
+/* 2. Hoodie fällt darauf und schwingt */
+.splash .hoodie { transform-origin: 120px 74px; animation: splash-drop 0.25s 0.35s cubic-bezier(0.3, 1.5, 0.6, 1) both; }
+.splash .hoodie .shape { fill: var(--cloth); }
+.splash .hoodie .inside { fill: color-mix(in srgb, var(--cloth) 55%, #000); }
+.splash .hoodie .line { stroke-width: 4; }
+.splash .swing { transform-origin: 120px 28px; animation: splash-swing 0.65s 0.45s ease-in-out both; }
+.splash .sparks { stroke: var(--cloth); animation-duration: 0.2s; animation-delay: 0.55s; }
+/* 3. Name */
+.splash .name { position: relative; font: 800 52px/1.2 var(--display); letter-spacing: -0.02em; clip-path: inset(-10px 100% -20px -10px); animation: splash-write 0.3s 0.45s ease-out forwards; }
+[data-look="street"] .splash .name { text-transform: uppercase; letter-spacing: 0.01em; }
+.splash .name svg { position: absolute; left: 0; bottom: -10px; width: 100%; height: 12px; overflow: visible; }
+.splash .name path { stroke: var(--cloth); stroke-width: 5; vector-effect: non-scaling-stroke; animation-delay: 0.7s; animation-duration: 0.2s; }
+
+@keyframes splash-draw { to { stroke-dashoffset: 0; } }
+@keyframes splash-hide { to { opacity: 0; } }
+@keyframes splash-drop { from { opacity: 0; transform: translateY(-26px) scale(0.85); } to { opacity: 1; transform: none; } }
+@keyframes splash-swing { 0% { transform: rotate(0); } 25% { transform: rotate(6deg); } 55% { transform: rotate(-4deg); } 80% { transform: rotate(1.5deg); } 100% { transform: rotate(0); } }
+@keyframes splash-write { to { clip-path: inset(-10px -10px -20px -10px); } }
+@keyframes splash-leave { to { opacity: 0; transform: scale(1.04); } }
+
+/* „Bewegung reduzieren“: ruhiges Bild, das kurz stehen bleibt */
+@media (prefers-reduced-motion: reduce) {
+  .splash, .splash * { animation: none !important; }
+  .splash .hanger path, .splash .sparks, .splash .name path { stroke-dashoffset: 0; }
+  .splash .hanger path + path { opacity: 0; }
+  .splash .name { clip-path: none; }
+}
+
+/* Wechselt darunter schon der Screen (Anleitung beim ersten Start), läuft die Animation ungestört weiter */
+::view-transition-old(splash) { display: none; }
+::view-transition-new(splash) { animation: none; }

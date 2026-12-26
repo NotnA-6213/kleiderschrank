@@ -46,10 +46,10 @@
 
 /* „Bewegung reduzieren“: ruhiges Bild, das kurz stehen bleibt */
 @media (prefers-reduced-motion: reduce) {
-  .start *, .start { animation: none; }
-  .hanger path, .sparks, .name path { stroke-dashoffset: 0; }
-  .hanger path + path { opacity: 0; }
-  .name { clip-path: none; }
+  .start, .start * { animation: none !important; }
+  .start .hanger path, .start .sparks, .start .name path { stroke-dashoffset: 0; }
+  .start .hanger path + path { opacity: 0; }
+  .start .name { clip-path: none; }
 }
 
 /* Nur für den Entwurf */

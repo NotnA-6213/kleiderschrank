@@ -24,7 +24,7 @@ try {
   start();
   if (!recall('guide-seen', false)) go('anleitung');
   if (migrated) showToast(`${countText(migrated, 'Teil', 'Teile')} aus der alten App übernommen`);
-  setTimeout(() => measureShapes(getItems()), 1000);   // in Ruhe vorab, damit Outfits gleich richtig liegen
+  setTimeout(() => measureShapes(getItems()), 2000);   // nach dem Startbildschirm in Ruhe vorab, damit Outfits gleich richtig liegen
 } catch (error) {
   console.error(error);
   $('app').innerHTML = `<div class="failure"><h1>Speicher nicht erreichbar</h1>

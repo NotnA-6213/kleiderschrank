@@ -40,6 +40,7 @@ Ohne Bibliotheken und ohne Build. `index.html` mit Live Server öffnen (per Dopp
 | Datei | Aufgabe |
 |---|---|
 | `js/app.js` | Start, meldet alle Screens an |
+| `js/splash.js`, `css/splash.css` | Startbildschirm beim Öffnen, 1,3 Sekunden, Antippen überspringt |
 | `js/router.js` | Wechsel zwischen den Screens (`#/schrank`, `#/teil/…`) |
 | `js/store.js` | Speichern, Laden, Sicherung, Übernahme aus der alten App |
 | `js/examples.js` | Beispielteile und -outfits für den ersten Start |
