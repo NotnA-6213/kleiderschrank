@@ -54,12 +54,13 @@ export function settings(root) {
 
     <h2>Wetter für Outfits</h2>
     <div class="panel">
-      <label class="row">${icon('cloud')}
-        <span>Standort verwenden<small>Wird nur ungefähr an den Wetterdienst geschickt</small></span>
-        <input type="checkbox" role="switch" class="switch" id="location" ${place?.mode === 'auto' ? 'checked' : ''}></label>
-      <form class="row" id="city-form" ${place?.mode === 'auto' ? 'hidden' : ''}><span><label for="city">Oder Ort</label></span>
+      <form class="row" id="city-form">${icon('cloud')}<span><label for="city">Ort</label></span>
         <input type="text" id="city" placeholder="z. B. Köln" autocomplete="off" enterkeyhint="done" maxlength="60" value="${escapeHtml(place?.name ?? '')}"></form>
+      <label class="row">${icon('phone')}
+        <span>Oder Standort verwenden<small>Auf etwa 10 km gerundet, wird unterwegs erneuert</small></span>
+        <input type="checkbox" role="switch" class="switch" id="location" ${place?.mode === 'auto' ? 'checked' : ''}></label>
     </div>
+    <p class="credit">Freiwillig. An den Wetterdienst gehen nur der Ort oder der ungefähre Standort und wie bei jeder Webseite die IP-Adresse. Fotos und Kleidung sind nie dabei. Tipp: Die nächste größere Stadt reicht.</p>
     <p class="credit"><a href="https://open-meteo.com/" target="_blank" rel="noopener">Wetterdaten von Open-Meteo.com</a></p>
 
     <h2>Über die App</h2>
@@ -168,7 +169,7 @@ export function settings(root) {
     try {
       const found = await useCity(name);
       showToast(found ? `Wetter für ${found}` : 'Ort nicht gefunden');
-      if (found && event.target.isConnected) event.target.value = found;
+      if (found && event.target.isConnected) { event.target.value = found; $('location').checked = false; }   // Ort ersetzt den Standort
     } catch (e) { showToast('Wetterdienst nicht erreichbar'); }
   };
 }

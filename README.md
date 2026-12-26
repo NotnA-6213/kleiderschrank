@@ -1,7 +1,7 @@
 # kleiderschrank
 Digitaler Kleiderschrank fürs Handy: Teile fotografieren, Outfits kombinieren, Aussortiertes verkaufen.
 
-Alle Daten bleiben auf dem Gerät (IndexedDB). Es gibt keinen Server und kein Konto.
+Kleidung, Fotos, Outfits und Verkäufe bleiben auf dem Gerät (IndexedDB). Es gibt kein Konto und keinen eigenen Server. Nur wer das Wetter einschaltet, sendet den eingetippten Ort oder den auf etwa 10 km gerundeten Standort an Open-Meteo, dabei ist wie bei jeder Webseite auch die IP-Adresse sichtbar. Die App selbst und ihre Updates kommen von GitHub Pages.
 Eine Ausnahme geht ins Internet: Wer das Wetter einschaltet, schickt einen auf etwa 10 km gerundeten Standort (oder den Ortsnamen) an [Open-Meteo](https://open-meteo.com/).
 
 ## Benutzen (iPhone)

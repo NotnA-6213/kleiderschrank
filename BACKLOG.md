@@ -12,7 +12,7 @@
 8. [ ] Shopping-Modus: in der Umkleide ein Teil fotografieren, ausschneiden und mit dem eigenen Schrank kombinieren, ohne es fest einzulesen. Danach „Gekauft“ (kommt in den Schrank) oder „Verwerfen“. Zuerst mit „Ausschnitt einfügen“; schneller wird es mit dem automatischen Freistellen
 9. [ ] Urheberrecht prüfen: Code, Schriften, Zeichnungen, Wetterdienst (Nennung, Nutzungsbedingungen), Name und Links von Vinted, alte Entwürfe in design/. Eigene Lizenz fürs Repo festlegen. Vor den App Stores erledigen
 10. [ ] Sicherheit, zweite Runde ganz am Ende: die fertige App noch einmal komplett prüfen, erst danach ist sie bereit für die App Stores
-11. [ ] Später vielleicht: Google Play Store und Apple App Store. Nötig wären Entwicklerkonten (volljährig), Datenschutzerklärung, eigener Name, feste Webadresse; Google verlangt 12 Tester für 14 Tage, Apple mehr als eine verpackte Webseite
+11. [ ] Später vielleicht: Google Play Store und Apple App Store. Nötig wären Entwicklerkonten (volljährig), Datenschutzerklärung, eigener Name, feste Webadresse; Google verlangt 12 Tester für 14 Tage, Apple mehr als eine verpackte Webseite. Eine echte iPhone-App könnte Apple Wetter statt Open-Meteo nutzen
 
 ## Neue App im Look „Atelier 2“
 
@@ -46,6 +46,7 @@
 - [x] Lieblingsteile: Herz auf der Detailseite, Auswahl „Favoriten“ im Schrank
 - [x] Maße für den Verkauf: freiwillige Felder in der Anzeige, kommen von selbst in die Beschreibung, auch bei Bundles
 - [x] Sicherheit, erste Runde: Schutzregel gegen fremde Skripte, manipulierte Sicherungsdateien und Adressen abgefangen, Datenverbindungen geprüft
+- [x] Wetter und Datenschutz: Stadtname vor Standort, klarer Hinweis, was gesendet wird
 - [ ] Symbol auf dem Home-Bildschirm passend zum Stil: auf iPhone und Android testen, was beim Hinzufügen geht
 
 # Backlog der alten Oberfläche (durch die neue App ersetzt)
