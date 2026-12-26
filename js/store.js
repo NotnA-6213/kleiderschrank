@@ -4,10 +4,10 @@
 import { createExamples } from './examples.js';
 import { preparePhoto } from './photo.js';
 import { APP_NAME } from './device.js';
+import { seasonsOf } from './seasons.js';
 import { UNSORTED, sortOldTop, typesOf } from './types.js';
 
 export const CATEGORIES = ['Shirts', 'Pullis', 'Hosen', 'Röcke', 'Schuhe', 'Jacken', 'Extras'];
-export const SEASONS = ['Frühling', 'Sommer', 'Herbst', 'Winter', 'Ganzjährig'];
 export const CONDITIONS = ['Neu', 'Sehr gut', 'Gut', 'Getragen'];
 export const LEGS = { long: 'Lang', knee: 'Knielang', short: 'Kurz' };   // Länge bei Hosen und Röcken, null = App schätzt
 export const KINDS = { head: 'Kopf', jewelry: 'Schmuck', bag: 'Tasche' };   // Art bei Extras, null = Sonstiges
@@ -25,7 +25,8 @@ export const SALE_PHOTOS = { front: 'Vorne', back: 'Hinten', label: 'Etikett', f
 export const OCCASIONS = ['Alltag', 'Sport', 'Feiern', 'Schick'];
 export const COLORS = {
   Schwarz: '#2E2E34', Grau: '#8C8C94', 'Weiß': '#FBFAF6', Beige: '#CDB891', Braun: '#74523A',
-  Rot: '#B93038', Gelb: '#D9A928', 'Grün': '#6B7A45', Blau: '#2A47A8',
+  Rot: '#B93038', Weinrot: '#6B1E2C', Rosa: '#E99BB4', Orange: '#E07B32', Gelb: '#D9A928',
+  'Grün': '#6B7A45', 'Türkis': '#2BA6A0', Hellblau: '#8DB8E0', Blau: '#2A47A8', Dunkelblau: '#1E2A4A', Lila: '#7A4AA6',
   Bunt: 'linear-gradient(135deg, #E07A5F, #F2CC8F, #81B29A)'
 };
 
@@ -107,7 +108,7 @@ const packItems = list => Promise.all(list.map(async item => ({
 // Fotos aus älteren Versionen liegen noch als Blob da und bleiben lesbar
 const unpackPhoto = photo => (photo && !(photo instanceof Blob) ? new Blob([photo.bytes], { type: photo.type }) : photo);
 const unpackItem = item => ({
-  ...item, ...sortOldTop(item), photo: unpackPhoto(item.photo),
+  ...item, ...sortOldTop(item), seasons: seasonsOf(item), photo: unpackPhoto(item.photo),
   salePhotos: item.salePhotos ? Object.fromEntries(Object.entries(item.salePhotos).map(([key, photo]) => [key, unpackPhoto(photo)])) : null
 });
 
@@ -298,7 +299,7 @@ async function cleanItem(input) {
     type: oneOf(typesOf(category), raw.type, null),   // Art bei Shirts und Pullis, null = keine Angabe
     unsorted: raw.unsorted === true && typesOf(category).length > 0,
     color: oneOf(Object.keys(COLORS), raw.color, 'Bunt'),
-    season: oneOf(SEASONS, raw.season, 'Ganzjährig'),
+    seasons: seasonsOf(raw),
     legLength: oneOf(Object.keys(LEGS), raw.legLength, null),
     kind: oneOf(Object.keys(KINDS), raw.kind, null),
     pair: typeof raw.pair === 'boolean' ? raw.pair : null,   // Schuhe: ein Paar oder ein einzelner auf dem Foto, null = unbekannt

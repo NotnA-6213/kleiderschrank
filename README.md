@@ -18,6 +18,10 @@ Beim ersten Start liegen Beispiele im Schrank: 19 Teile, vier Outfits, ein Bundl
 
 Kategorien: Oberteile teilen sich in „Shirts“ (T-Shirt, Tanktop, Trikot, Longsleeve, Hemd/Bluse) und „Pullis“ (Hoodie, Pullover, Zipper). Die Art ist freiwillig und filtert im Schrank in einer zweiten Zeile. Teile aus älteren Versionen ordnet die App selbst ein. Was nicht eindeutig ist, fragt die Sortierhilfe (Hinweis im Schrank oder Einstellungen → „Oberteile sortieren“), bis dahin bleibt es unter „Oberteile“.
 
+Jahreszeiten: Ein Teil kann zu mehreren passen, alle vier heißen „Ganzjährig“. Der Filter „Sommer“ zeigt alles, was im Sommer passt, „Ganzjährig“ nur, was immer passt.
+
+Farben: 16 feste Farben und „Bunt“. „Farbe vom Foto nehmen“ sucht beim Einlesen die ähnlichste Farbe zu der Stelle, die man antippt. Neue Farben in `COLORS` (`js/store.js`) und mit typischen Stoffen in `FABRICS` (`js/color-pick.js`) eintragen.
+
 Posen: Beim Einlesen zeigt „Wie hinlegen?“ gezeichnete Vorlagen für Oberteile, Hosen, Röcke und Schuhe, je nach Anlass für Alltag, Sport oder Business. „So lege ich es hin“ stellt auch die passende Kategorie ein. Schuhe müssen sich auf dem Foto berühren, sonst schneidet das Handy nur einen aus.
 
 Hintergrund entfernen (iPhone ab iOS 16): Teil mit der Kamera-App fotografieren, in der Fotos-App den Finger darauf halten und „Kopieren“ wählen, dann in der App beim Einlesen auf „Ausschnitt einfügen“ tippen. Mit „Foto aufnehmen“ in der App geht das nicht, weil das Foto nicht in der Fotos-App landet. Ein durchsichtiges Bild lässt sich auch über „Aus Fotos wählen“ nehmen.
@@ -57,6 +61,8 @@ Ohne Bibliotheken und ohne Build. `index.html` mit Live Server öffnen (per Dopp
 | `js/reminder.js` | Erinnerung an die Sicherung |
 | `js/outfit.js` | Regeln für Outfits: Lagen, Anordnung im Bild, Würfel |
 | `js/types.js` | Arten von Shirts und Pullis, drunter oder drüber, Einsortieren alter Teile |
+| `js/seasons.js` | Jahreszeiten eines Teils |
+| `js/color-pick.js` | Farbe durch Antippen des Fotos bestimmen |
 | `js/offer.js` | Bausteine für Anzeigen: Preisregler, Zustand, Maße, Texte zum Kopieren |
 | `js/sale-photos.js` | Verkaufsfotos in der Anzeige: Felder, Tipps, Aufnehmen und Löschen |
 | `js/ui.js` | Bausteine: Symbole, Chips, Meldungen, Zahlen |

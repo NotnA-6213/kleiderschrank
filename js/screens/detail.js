@@ -1,6 +1,7 @@
 // Detailseite: ein Teil mit allen Angaben
 import { KINDS, bundleOf, getItem, removeItem, saveItems, today, updateItem } from '../store.js';
 import { $, attempt, escapeHtml, euro, icon, picture, showToast, swatch, wornText } from '../ui.js';
+import { seasonText } from '../seasons.js';
 import { back, go, refresh } from '../router.js';
 import { combineWith } from './outfits.js';
 
@@ -9,7 +10,7 @@ export function detail(root, id) {
   if (!item) { go('schrank', { replace: true }); return; }
   const bundle = item.sell && bundleOf(id);
   const wornToday = item.lastWorn === today();
-  const facts = [['Größe', escapeHtml(item.size) || '–'], ['Farbe', swatch(item.color) + item.color], ['Saison', item.season], ['Status', bundle ? 'Im Bundle' : item.sell ? 'Zu verkaufen' : 'Behalten']];
+  const facts = [['Größe', escapeHtml(item.size) || '–'], ['Farbe', swatch(item.color) + item.color], ['Jahreszeit', seasonText(item)], ['Status', bundle ? 'Im Bundle' : item.sell ? 'Zu verkaufen' : 'Behalten']];
 
   root.innerHTML = `
   <header class="topbar">

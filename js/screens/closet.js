@@ -1,8 +1,9 @@
 // Schrank: alle Teile mit Suche, Kategorien und Filtern
-import { COLORS, SEASONS, getItems, hasExamples } from '../store.js';
+import { COLORS, getItems, hasExamples } from '../store.js';
 import { backupDue, snoozeBackup, unsavedItems } from '../reminder.js';
 import { inBrowser, isAndroid } from '../device.js';
 import { getWeather } from '../weather.js';
+import { ALL_YEAR, SEASONS, fitsSeason, seasonText } from '../seasons.js';
 import { needsSorting, typesOf } from '../types.js';
 import { $, chip, countText, escapeHtml, fill, icon, openSheet, picture, recall, remember, showToast, swatch } from '../ui.js';
 
@@ -18,11 +19,11 @@ const inCategory = (item, name) => name === 'Alle' || (name === FAVORITES ? item
 const sellLabel = item => (item.sell ? 'Zu verkaufen' : 'Behalten');
 
 function matches(item) {
-  const text = [item.name, item.category, item.type, item.color, item.size, item.season].join(' ').toLowerCase();
+  const text = [item.name, item.category, item.type, item.color, item.size, seasonText(item)].join(' ').toLowerCase();
   return inCategory(item, state.category) && (!state.type || item.type === state.type)
     && state.query.toLowerCase().split(/\s+/).every(word => text.includes(word))
     && (!state.color.length || state.color.includes(item.color))
-    && (!state.season.length || state.season.includes(item.season))
+    && (!state.season.length || state.season.some(name => fitsSeason(item, name)))
     && (!state.sell.length || state.sell.includes(sellLabel(item)));
 }
 
@@ -90,7 +91,7 @@ export function closet(root) {
     <div class="grip"></div>
     <h2 id="sheet-title">Filter</h2>
     <h3>Farbe</h3><div class="wrap" id="filter-color"></div>
-    <h3>Saison</h3><div class="wrap" id="filter-season"></div>
+    <h3>Jahreszeit</h3><div class="wrap" id="filter-season"></div>
     <h3>Status</h3><div class="wrap" id="filter-sell"></div>
     <div class="actions">
       <button class="pill secondary" id="reset-filter">Zurücksetzen</button>
@@ -143,7 +144,7 @@ export function closet(root) {
 
     const colors = Object.keys(COLORS).filter(name => items.some(i => i.color === name) || state.color.includes(name));
     fill($('filter-color'), colors.map(v => chip(v, state.color.includes(v), () => toggle('color', v), swatch(v))));
-    fill($('filter-season'), SEASONS.map(v => chip(v, state.season.includes(v), () => toggle('season', v))));
+    fill($('filter-season'), [...SEASONS, ALL_YEAR].map(v => chip(v, state.season.includes(v), () => toggle('season', v))));
     fill($('filter-sell'), ['Behalten', 'Zu verkaufen'].map(v => chip(v, state.sell.includes(v), () => toggle('sell', v))));
 
     const active = ['color', 'season', 'sell'].flatMap(key => state[key].map(value => ({ key, value })));

@@ -1,8 +1,10 @@
 // Neues Teil einlesen oder ein vorhandenes bearbeiten
-import { CATEGORIES, COLORS, KINDS, LEGS, SEASONS, getItem, newId, saveItems } from '../store.js';
+import { CATEGORIES, COLORS, KINDS, LEGS, getItem, newId, saveItems } from '../store.js';
 import { $, attempt, chip, escapeHtml, fill, icon, parseEuro, picture, recall, remember, showToast, swatch } from '../ui.js';
 import { isCutout, pasteImage, preparePhoto } from '../photo.js';
 import { isBottom, legLength } from '../outfit.js';
+import { ALL_YEAR, SEASONS, isAllYear, toggleSeason } from '../seasons.js';
+import { colorSheet, pickColor } from '../color-pick.js';
 import { layerText, typesOf } from '../types.js';
 import { isAndroid } from '../device.js';
 import { back, go } from '../router.js';
@@ -14,7 +16,7 @@ export function edit(root, id) {
   const existing = id && getItem(id);
   if (id && !existing) { go('schrank', { replace: true }); return; }
   const draft = existing ? { ...existing } : {
-    id: newId(), category: 'Shirts', type: null, color: 'Schwarz', season: 'Ganzjährig', kind: null, legLength: null, pair: null, photo: null,
+    id: newId(), category: 'Shirts', type: null, color: 'Schwarz', seasons: [...SEASONS], kind: null, legLength: null, pair: null, photo: null,
     condition: null, asking: null, lastWorn: null, sold: null, favorite: false, measures: null, example: false
   };
 
@@ -33,6 +35,7 @@ export function edit(root, id) {
         <input class="visually-hidden" type="file" accept="image/*"></label>
     </div>
     ${poseSheet}
+    ${colorSheet}
     <div class="photo" id="preview" hidden>
       <span id="picture" style="display: contents"></span>
       <label class="change">${icon('image')}Ändern<input class="visually-hidden" type="file" accept="image/*"></label>
@@ -56,8 +59,9 @@ export function edit(root, id) {
       <label class="field">Größe<input id="size" maxlength="8" autocomplete="off" placeholder="z. B. M" value="${escapeHtml(draft.size ?? '')}"></label>
       <label class="field">Kaufpreis in Euro<input id="price" inputmode="decimal" autocomplete="off" placeholder="z. B. 35" value="${String(draft.price ?? '').replace('.', ',')}"></label>
     </div>
-    <section><h3>Farbe</h3><div class="wrap" id="colors"></div></section>
-    <section><h3>Saison</h3><div class="wrap" id="seasons"></div></section>
+    <section><h3>Farbe</h3><div class="wrap" id="colors"></div>
+      <button type="button" class="pill secondary wide" id="pick-color">${icon('drop')}Farbe vom Foto nehmen</button></section>
+    <section><h3>Jahreszeit, mehrere möglich</h3><div class="wrap" id="seasons"></div></section>
     <section>
       <h3 id="status-title">Was passiert damit?</h3>
       <div class="segmented two" role="radiogroup" aria-labelledby="status-title">
@@ -76,6 +80,7 @@ export function edit(root, id) {
     if (visible) $('picture').innerHTML = picture(draft);
     const cutout = isCutout(draft.photo) && !draft.example;
     $('cut').hidden = cutout;
+    $('pick-color').hidden = !draft.photo;
   }
   const renderPose = connectPoses(() => draft, category => { draft.category = category; renderChoices(); });
   function renderChoices() {
@@ -100,7 +105,8 @@ export function edit(root, id) {
     fill($('kinds'), [...Object.entries(KINDS), [null, 'Sonstiges']].map(([kind, label]) =>
       chip(label, (draft.kind ?? null) === kind, () => { draft.kind = kind; renderChoices(); })));
     fill($('colors'), choices('color', Object.keys(COLORS), swatch));
-    fill($('seasons'), choices('season', SEASONS));
+    fill($('seasons'), [...SEASONS, ALL_YEAR].map(name => chip(name, name === ALL_YEAR ? isAllYear(draft) : !isAllYear(draft) && draft.seasons.includes(name),
+      () => { draft.seasons = toggleSeason(draft.seasons, name); renderChoices(); })));
   }
   const form = $('form');
   $('back').onclick = () => back(existing ? `teil/${encodeURIComponent(id)}` : 'schrank');
@@ -135,6 +141,8 @@ export function edit(root, id) {
     const undo = () => { if (form.isConnected) { Object.assign(draft, { photo, example }); showPicture(); } };
     if (photo) showToast(text, 'Rückgängig', undo); else showToast(text);
   };
+  $('pick-color').onclick = () => pickColor(draft.photo, color => { draft.color = color; renderChoices(); })
+    .catch(e => { console.error(e); showToast('Dieses Foto lässt sich nicht öffnen'); });
   form.querySelectorAll('input[type="file"]').forEach(input => {
     input.onchange = () => {
       const file = input.files[0];

@@ -1,4 +1,5 @@
 // Beispiele für den ersten Start. Alle tragen example: true und lassen sich zusammen löschen.
+import { cleanSeasons } from './seasons.js';
 
 function drawing(kind, fill, shade) {
   const tee = 'M72 60 L44 72 L16 118 L46 136 L57 120 L56 204 Q100 210 144 204 L143 120 L154 136 L184 118 L156 72 L128 60 Q100 82 72 60Z';
@@ -70,7 +71,7 @@ const daysAgo = days => {
 export function createExamples() {
   const now = Date.now();
   const item = (id, name, category, art, color, size, season, price, worn, more = {}) => ({
-    id: `example-${id}`, name, category, color, season, size, price, photo: drawing(...art), sell: false, condition: null,
+    id: `example-${id}`, name, category, color, seasons: cleanSeasons([].concat(season)), size, price, photo: drawing(...art), sell: false, condition: null,
     asking: null, lastWorn: daysAgo(worn), sold: null, favorite: false, measures: null, example: true, ...more
   });
   const outfit = (id, name, occasion, ids, favorite = false) => ({
@@ -80,7 +81,7 @@ export function createExamples() {
   const set = { bundle: 'example-verkauft' };   // zwei Hosen, zusammen für 40 € verkauft
   // Zeigt möglichst alles: Lagen, jede Saison, Extras, Einzelverkauf, Bundle und jede Art von Verkauf in der Bilanz
   const items = [
-    item('hoodie', 'Oversize Hoodie', 'Pullis', ['hoodie', '#2A47A8', '#1C3180'], 'Blau', 'L', 'Herbst', 45, 10, { type: 'Hoodie', favorite: true }),
+    item('hoodie', 'Oversize Hoodie', 'Pullis', ['hoodie', '#2A47A8', '#1C3180'], 'Blau', 'L', ['Herbst', 'Winter'], 45, 10, { type: 'Hoodie', favorite: true }),
     item('basic', 'Basic T-Shirt', 'Shirts', ['tee', '#FBFAF6', '#C9C5BA'], 'Weiß', 'M', 'Ganzjährig', 15, 4, { type: 'T-Shirt' }),
     item('cargo', 'Cargo Hose', 'Hosen', ['pants', '#CDB891', '#9C8659'], 'Beige', 'M', 'Ganzjährig', 50, 5),
     item('sneaker', 'Weiße Sneaker', 'Schuhe', ['shoe', '#FBFAF6', '#C9C5BA'], 'Weiß', '43', 'Ganzjährig', 90, 1, { favorite: true, pair: false }),
@@ -91,7 +92,7 @@ export function createExamples() {
     item('shorts', 'Kurze Hose', 'Hosen', ['shorts', '#2E2E34', '#55555E'], 'Schwarz', 'M', 'Sommer', 30, 110, { legLength: 'short' }),
     item('rock', 'Beiger Rock', 'Röcke', ['skirt', '#CDB891', '#9C8659'], 'Beige', 'M', 'Ganzjährig', 25, 40, { legLength: 'short' }),
     item('boots', 'Winterstiefel', 'Schuhe', ['boot', '#74523A', '#3E2B1D'], 'Braun', '43', 'Winter', 120, 25, { pair: false }),
-    item('jacke', 'Leichte Jacke', 'Jacken', ['jacket', '#74523A', '#50371F'], 'Braun', 'L', 'Frühling', 80, 75),
+    item('jacke', 'Leichte Jacke', 'Jacken', ['jacket', '#74523A', '#50371F'], 'Braun', 'L', ['Frühling', 'Herbst'], 80, 75),
     item('parka', 'Winterparka', 'Jacken', ['parka', '#2E2E34', '#6A6A74'], 'Schwarz', 'L', 'Winter', 140, 10),
     item('cap', 'Rote Cap', 'Extras', ['cap', '#B93038', '#7E1E25'], 'Rot', '', 'Ganzjährig', null, 14, { kind: 'head' }),
     item('uhr', 'Silberne Uhr', 'Extras', ['watch', '#8C8C94', '#2E2E34'], 'Grau', '', 'Ganzjährig', 70, 2, { kind: 'jewelry' }),

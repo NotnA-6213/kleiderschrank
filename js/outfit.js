@@ -1,5 +1,6 @@
 // Regeln für Outfits: welche Plätze es gibt, was wohin passt, wie das Bild liegt und wie der Würfel mischt
 import { KINDS } from './store.js';
+import { isAllYear } from './seasons.js';
 import { UNSORTED, layerOf } from './types.js';
 import { daysSince, escapeHtml, picture } from './ui.js';
 import { isCutout } from './photo.js';
@@ -162,19 +163,28 @@ export const figure = (parts, tag = 'span', attributes = () => '') => `<span cla
 
 // ---------- Würfel ----------
 
-const CALM = ['Schwarz', 'Grau', 'Weiß', 'Beige', 'Braun'];
-const isCalm = item => CALM.includes(item.color) || (isBottom(item.category) && item.color === 'Blau');   // Jeans passen zu allem
+const CALM = ['Schwarz', 'Grau', 'Weiß', 'Beige', 'Braun', 'Dunkelblau'];
+const SAME = { Hellblau: 'Blau', Weinrot: 'Rot' };   // zählen beim Mischen als eine Farbe
+const isCalm = item => CALM.includes(item.color) || (isBottom(item.category) && ['Blau', 'Hellblau'].includes(item.color));   // Jeans passen zu allem
 const anyOf = list => list[Math.floor(Math.random() * list.length)];
 let recent = [];   // zuletzt gewürfelte Outfits, damit nicht dauernd dasselbe kommt
+
+// Genau richtig +1, falsche Jahreszeit -1,5. Was immer passt oder dazwischen liegt, zählt nicht.
+function seasonPoints(item, weather) {
+  if (!weather || isAllYear(item)) return 0;
+  const { temp } = weather, has = season => item.seasons.includes(season);
+  if (temp < 8) return has('Winter') ? 1 : has('Sommer') ? -1.5 : 0;
+  if (temp < 14) return has('Sommer') && item.seasons.length === 1 ? -1.5 : 0;
+  if (temp >= 22) return has('Sommer') ? 1 : has('Winter') ? -1.5 : 0;
+  return 0;
+}
 
 // Höher ist besser: lange nicht getragen, höchstens eine kräftige Farbe, passende Saison
 export function score(parts, weather) {
   const rest = parts.reduce((total, item) => total + Math.min(60, item.lastWorn ? daysSince(item.lastWorn) : 60), 0) / parts.length / 30;
   const loud = parts.filter(item => !isCalm(item));
-  const colors = new Set(loud.map(item => item.color)).size + Math.max(0, loud.filter(item => item.color === 'Bunt').length - 1);
-  const [rightSeason, wrongSeason] = !weather ? [] : weather.temp < 8 ? ['Winter', 'Sommer'] : weather.temp < 14 ? [null, 'Sommer'] : weather.temp >= 22 ? ['Sommer', 'Winter'] : [];
-  const inSeason = season => parts.filter(item => season && item.season === season).length;
-  return rest - 2 * Math.max(0, colors - 1) + inSeason(rightSeason) - 1.5 * inSeason(wrongSeason);
+  const colors = new Set(loud.map(item => SAME[item.color] ?? item.color)).size + Math.max(0, loud.filter(item => item.color === 'Bunt').length - 1);
+  return rest - 2 * Math.max(0, colors - 1) + parts.reduce((total, item) => total + seasonPoints(item, weather), 0);
 }
 
 // Mischt alles, was nicht festgehalten ist. weather darf null sein, dann bleiben die Plätze wie gewählt.
