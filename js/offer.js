@@ -1,6 +1,7 @@
 // Bausteine für Anzeigen: Preisregler, Zustand, Titel und Text zum Kopieren. Für einzelne Teile und Bundles.
 import { CONDITIONS, MEASURES, MEASURES_OF } from './store.js';
 import { isAndroid } from './device.js';
+import { isBottom } from './outfit.js';
 import { $, chip, escapeHtml, euro, fill, icon, openSheet, parseEuro, resultBadge, showToast } from './ui.js';
 
 export const sum = (list, value) => list.reduce((total, entry) => total + value(entry), 0);
@@ -34,7 +35,7 @@ export function offerForm({ start, cost, lastStep, extra = '' }) {
       <button data-copy="title" aria-label="Titel kopieren">${icon('copy')}</button>
     </div>
     <div class="copy-field">
-      <label class="field">Beschreibung<textarea id="text" rows="6"></textarea></label>
+      <label class="field">Beschreibung<textarea id="text" rows="9"></textarea></label>
       <button data-copy="text" aria-label="Beschreibung kopieren">${icon('copy')}</button>
     </div>
     <section>
@@ -85,28 +86,41 @@ export function connectOffer({ cost, condition, title, text, change }) {
   });
   $('copy-all').onclick = () => copy(`${$('title').value}\n\n${$('text').value}\n\nPreis: ${euro(Number(range.value))}`, 'Titel, Text und Preis kopiert');
 
-  // Tauscht eine Zeile in der Beschreibung aus. Selbst geschriebener Text bleibt dabei stehen.
-  return function replaceLine(before, after) {
+  // Tauscht die Zeilen mit den Maßen in der Beschreibung aus. Selbst geschriebener Text bleibt dabei stehen.
+  return function replaceLines(before, after) {
     const field = $('text');
-    if (!edited.text) field.value = text(condition.toLowerCase());
-    else if (before && field.value.includes(before)) field.value = field.value.replace(after ? before : new RegExp(`\\n?${before.replace(/[.()]/g, '\\$&')}`), () => after);
-    else if (after) field.value = `${field.value.trimEnd()}\n${after}`.trimStart();
+    if (!edited.text) { field.value = text(condition.toLowerCase()); return; }
+    const old = before.split('\n').filter(Boolean);
+    const lines = field.value ? field.value.split('\n') : [];
+    const found = lines.findIndex(line => old.includes(line));
+    const rest = lines.filter(line => !old.includes(line));
+    rest.splice(found < 0 ? rest.length : found, 0, ...after.split('\n').filter(Boolean));
+    field.value = rest.join('\n');
   };
 }
 
 // ---------- Maße ----------
 
+// Wo man misst, null = erklärt sich selbst
+const HINTS = {
+  chest: 'Achsel zu Achsel', waist: 'Bund von links nach rechts', sleeve: 'Schulternaht bis Ärmelende', inseam: 'Schritt bis Saum', insole: 'Ferse bis Spitze'
+};
+const hint = (item, key) => (key === 'length' ? `${isBottom(item.category) ? 'Bund' : 'Schulter'} bis Saum` : HINTS[key]);
 const knownMeasures = item => MEASURES_OF[item.category].filter(key => item.measures?.[key]);
 const centimeters = value => value.toLocaleString('de-DE');
-// "Brustweite 52 cm, Länge 70 cm" oder leer
+// Kurz für Bundles: "Brustweite 52 cm, Länge 70 cm" oder leer
 export const measureText = item => knownMeasures(item).map(key => `${MEASURES[key]} ${centimeters(item.measures[key])} cm`).join(', ');
-export const measureLine = item => (measureText(item) ? `Maße${['Schuhe', 'Extras'].includes(item.category) ? '' : ' (flach gemessen)'}: ${measureText(item)}.` : '');
+// Ausführlich für einzelne Teile: jedes Maß in einer eigenen Zeile, dazu wo gemessen wurde
+export const measureLines = item => {
+  const lines = knownMeasures(item).map(key => `- ${MEASURES[key]}${hint(item, key) ? ` (${hint(item, key)})` : ''}: ${centimeters(item.measures[key])} cm`);
+  return lines.length ? [`Maße${['Schuhe', 'Extras'].includes(item.category) ? '' : ', flach gemessen'}:`, ...lines].join('\n') : '';
+};
 
 export const measureFields = item => `<section id="measures">
     <h3>Maße in cm, freiwillig</h3>
-    <div class="pair">${MEASURES_OF[item.category].map(key => `<label class="field">${MEASURES[key]}<input data-key="${key}" inputmode="decimal" autocomplete="off" maxlength="6" value="${item.measures?.[key] ? centimeters(item.measures[key]) : ''}"></label>`).join('')}</div>
+    <div class="pair">${MEASURES_OF[item.category].map(key => `<label class="field">${MEASURES[key]}<input data-key="${key}" inputmode="decimal" autocomplete="off" maxlength="6" value="${item.measures?.[key] ? centimeters(item.measures[key]) : ''}">${hint(item, key) ? `<small>${hint(item, key)}</small>` : ''}</label>`).join('')}</div>
     <p class="error" id="measure-error" role="alert"></p>
-    <p class="lead">${['Schuhe', 'Extras'].includes(item.category) ? '' : 'Leg das Teil flach hin und miss gerade von Kante zu Kante. '}Die Maße kommen von selbst in die Beschreibung.</p>
+    <p class="lead">${['Schuhe', 'Extras'].includes(item.category) ? '' : 'Leg das Teil dafür flach hin. '}Die Maße kommen von selbst in die Beschreibung.</p>
   </section>`;
 
 // onChange bekommt alle Maße, sobald sich eins ändert. Beim Tippen, weil das iPhone das Ende der Eingabe nicht immer meldet.

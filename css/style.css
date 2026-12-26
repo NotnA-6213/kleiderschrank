@@ -448,6 +448,7 @@ label:has(input[type="file"]:focus-visible) { outline: 3px solid var(--ink); out
 .segmented.two { grid-template-columns: 1fr 1fr; }
 .segmented.three { grid-template-columns: repeat(3, 1fr); }
 .segmented + .lead, #measures .lead { margin-top: 8px; }
+#measures small { display: block; margin-top: 4px; font-size: 12px; font-weight: 400; }
 .segmented [value="sell"]:checked + span { background: var(--acc); color: var(--onacc); }
 .bottom-actions.single { grid-template-columns: 1fr; }
 .error { color: var(--acc); font-size: 14px; font-weight: 600; }

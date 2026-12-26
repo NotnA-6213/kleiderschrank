@@ -29,7 +29,7 @@ Das Vinted-Guthaben auf der Bilanz-Seite trägt man von Hand ein. „Vinted öff
 
 Favoriten: Auf der Detailseite legt das Herz am Foto ein Teil zu den Lieblingsteilen. Sobald es welche gibt, steht im Schrank neben „Alle“ die Auswahl „Favoriten“.
 
-Maße: In der Anzeige lassen sich freiwillig Maße in cm eintragen, je nach Kategorie andere. Sie stehen dann von selbst in der Beschreibung, auch bei Bundles. Selbst geschriebener Text bleibt dabei erhalten.
+Maße: In der Anzeige lassen sich freiwillig Maße in cm eintragen, je nach Kategorie andere. Unter jedem Feld steht, wo man misst. Die Maße stehen dann von selbst in der Beschreibung, jedes in einer eigenen Zeile, bei Bundles kurz hinter jedem Teil. Selbst geschriebener Text bleibt dabei erhalten.
 
 Bundles: Unter Verkaufen → „Bundle erstellen“ mehrere Teile auswählen, zum Beispiel drei T-Shirts, und mit einem Gesamtpreis als eine Anzeige kopieren. Nach dem Verkauf trägt man einmal den Gesamtpreis ein. In der Bilanz steht das Bundle als ein Eintrag.
 
