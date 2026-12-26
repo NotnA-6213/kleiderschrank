@@ -2,7 +2,7 @@
 
 ## Als Nächstes (in dieser Reihenfolge)
 
-1. [ ] Verkaufsfotos: bei Teilen zum Verkauf mehrere eigene Fotos aufnehmen, nur unter „Verkaufen“ und in der Anzeige sichtbar, auch bei Bundles und in der Sicherung. Alle zusammen teilen oder in der Fotos-App sichern, um sie in Vinted auszuwählen. Nach dem Verkauf anbieten, sie zu löschen (Speicherplatz). Dazu Tipps mit gezeichneten Beispielbildern im Sketchnote-Stil (vorne, hinten, Etikett, Mängel)
+1. [ ] Verkaufsfotos, Schritt 2: alle Fotos einer Anzeige oder eines Bundles zusammen teilen oder in der Fotos-App sichern, um sie in Vinted auszuwählen. Nach dem Verkauf anbieten, sie zu löschen (Speicherplatz)
 2. [ ] „Posen für Klamotten“: witzige gezeichnete Vorlagen, wie man Teile zum Fotografieren hinlegt (z. B. ein Ärmel in die Hüfte, der andere winkt), passend zum Kleidungsstück und zum Thema (Alltag, Sport rennend, Business elegant). Teil 1: Vorlagen beim Einlesen zeigen. Teil 2: gestrichelter Umriss im Kamerabild, braucht eine eigene Kamera in der App; vorher klären, wie der Hintergrund dann wegkommt (Ausschneiden geht bisher nur über die Fotos-App)
 3. [ ] Prüfen: Kleidung wie getragen zeigen statt flach. Stufe 1: gezeichnete Puppe hinter dem Outfit mit etwas Schatten. Stufe 2: Vorder- und Rückseite umdrehen (braucht ein Foto von hinten). Stufe 3: echter 3D-Look oder 360-Grad-Drehung, vermutlich nur mit KI-Dienst; Datenschutz, Kosten und Lizenz klären
 4. [ ] Auf einem echten Android-Handy testen (Installieren, Kamera, Galerie, Sicherung erstellen und laden, Offline, Zurück-Geste, „Vinted öffnen“, Update)
@@ -48,6 +48,7 @@
 - [x] Wetter und Datenschutz: Stadtname vor Standort, klarer Hinweis, was gesendet wird
 - [x] Vorläufiger App-Name „WearMe“ (steht in `js/device.js`, `index.html` und `manifest.webmanifest`)
 - [x] Startbildschirm: kurze gezeichnete Animation beim Öffnen, passend zum Stil
+- [x] Verkaufsfotos, Schritt 1: fünf Felder mit gezeichneten Tipps in der Anzeige, auch in der Sicherung
 - [ ] Symbol auf dem Home-Bildschirm passend zum Stil: auf iPhone und Android testen, was beim Hinzufügen geht
 
 # Backlog der alten Oberfläche (durch die neue App ersetzt)

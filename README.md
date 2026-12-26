@@ -30,6 +30,8 @@ Favoriten: Auf der Detailseite legt das Herz am Foto ein Teil zu den Lieblingste
 
 Maße: In der Anzeige lassen sich freiwillig Maße in cm eintragen, je nach Kategorie andere. Unter jedem Feld steht, wo man misst. Die Maße stehen dann von selbst in der Beschreibung, jedes in einer eigenen Zeile, bei Bundles kurz hinter jedem Teil. Selbst geschriebener Text bleibt dabei erhalten.
 
+Verkaufsfotos: In der Anzeige gibt es fünf freiwillige Felder (Vorne, Hinten, Etikett, Mängel, Angezogen), Zeichnungen zeigen, was darauf gehört. Die Fotos erscheinen nur beim Verkaufen und kommen mit in die Sicherung.
+
 Bundles: Unter Verkaufen → „Bundle erstellen“ mehrere Teile auswählen, zum Beispiel drei T-Shirts, und mit einem Gesamtpreis als eine Anzeige kopieren. Nach dem Verkauf trägt man einmal den Gesamtpreis ein. In der Bilanz steht das Bundle als ein Eintrag.
 
 Fehlt beim Verkauf ein Kaufpreis, fragt die App danach: ungefähr eintragen, „Schon lange her“ (rechnet mit 0 €) oder leer lassen. Leer zählt der Verkauf nur zu „Eingenommen“, der Gewinn bleibt offen. Später ändern: in der Bilanz auf den Eintrag tippen.
@@ -50,6 +52,7 @@ Ohne Bibliotheken und ohne Build. `index.html` mit Live Server öffnen (per Dopp
 | `js/reminder.js` | Erinnerung an die Sicherung |
 | `js/outfit.js` | Regeln für Outfits: Lagen, Anordnung im Bild, Würfel |
 | `js/offer.js` | Bausteine für Anzeigen: Preisregler, Zustand, Maße, Texte zum Kopieren |
+| `js/sale-photos.js` | Verkaufsfotos in der Anzeige: Felder, Tipps, Aufnehmen und Löschen |
 | `js/ui.js` | Bausteine: Symbole, Chips, Meldungen, Zahlen |
 | `js/shape.js` | Misst Saum und Hosenbund, damit Outfits im Bild zusammenpassen |
 | `js/weather.js`, `js/share.js` | Wetter, Outfit als Bild |

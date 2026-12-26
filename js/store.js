@@ -20,6 +20,8 @@ const TOP = ['chest', 'length', 'sleeve'];
 export const MEASURES_OF = {
   Oberteile: TOP, Trikots: TOP, Jacken: TOP, Hosen: ['waist', 'inseam', 'length'], 'Röcke': ['waist', 'length'], Schuhe: ['insole'], Extras: ['width', 'height']
 };
+// Fotos nur für die Anzeige, höchstens eins je Feld
+export const SALE_PHOTOS = { front: 'Vorne', back: 'Hinten', label: 'Etikett', flaw: 'Mängel', worn: 'Angezogen' };
 export const OCCASIONS = ['Alltag', 'Sport', 'Feiern', 'Schick'];
 export const COLORS = {
   Schwarz: '#2E2E34', Grau: '#8C8C94', 'Weiß': '#FBFAF6', Beige: '#CDB891', Braun: '#74523A',
@@ -93,9 +95,21 @@ function packPhoto(blob) {
   }
   return packed.get(blob);
 }
-const packItems = list => Promise.all(list.map(async item => ({ ...item, photo: item.photo && await packPhoto(item.photo) })));
+// Wendet work auf jedes Verkaufsfoto an und lässt leere Felder weg. Ohne Fotos kommt null heraus.
+async function mapSalePhotos(photos, work) {
+  const done = await Promise.all(Object.keys(SALE_PHOTOS).filter(key => photos?.[key]).map(async key => [key, await work(photos[key])]));
+  const found = done.filter(([, photo]) => photo);
+  return found.length ? Object.fromEntries(found) : null;
+}
+const packItems = list => Promise.all(list.map(async item => ({
+  ...item, photo: item.photo && await packPhoto(item.photo), salePhotos: await mapSalePhotos(item.salePhotos, packPhoto)
+})));
 // Fotos aus älteren Versionen liegen noch als Blob da und bleiben lesbar
-const unpackItem = item => (item.photo && !(item.photo instanceof Blob) ? { ...item, photo: new Blob([item.photo.bytes], { type: item.photo.type }) } : item);
+const unpackPhoto = photo => (photo && !(photo instanceof Blob) ? new Blob([photo.bytes], { type: photo.type }) : photo);
+const unpackItem = item => ({
+  ...item, photo: unpackPhoto(item.photo),
+  salePhotos: item.salePhotos ? Object.fromEntries(Object.entries(item.salePhotos).map(([key, photo]) => [key, unpackPhoto(photo)])) : null
+});
 
 // ---------- Lesen ----------
 
@@ -111,7 +125,7 @@ export const getBundle = id => getBundles().find(bundle => bundle.id === id);
 export const bundleOf = itemId => getBundles().find(bundle => bundle.itemIds.includes(itemId));
 export const partsOf = outfit => outfit.itemIds.map(getItem).filter(Boolean);
 export const hasExamples = () => [...items, ...outfits].some(entry => entry.example);
-export const photoBytes = () => items.reduce((sum, item) => sum + (item.photo?.size || 0), 0);
+export const photoBytes = () => items.reduce((sum, item) => sum + [item.photo, ...Object.values(item.salePhotos ?? {})].reduce((own, photo) => own + (photo?.size || 0), 0), 0);
 
 const byNewest = (a, b) => b.createdAt - a.createdAt;
 const outfitOrder = (a, b) => b.favorite - a.favorite || byNewest(a, b);
@@ -253,12 +267,16 @@ function cleanMeasures(raw) {
 // Beispiele bekommen wieder die eigene Zeichnung, alles andere wird in ein normales Foto umgewandelt.
 const PLAIN_IMAGES = ['image/jpeg', 'image/png', 'image/webp'];
 let drawings;
-async function cleanPhoto(raw) {
-  const blob = await dataUrlToBlob(raw.photo);
+async function cleanImage(url) {
+  const blob = await dataUrlToBlob(url);
   if (!blob || PLAIN_IMAGES.includes(blob.type)) return blob;
-  drawings ??= new Map(createExamples().items.map(item => [item.id, item.photo]));
-  if (raw.example === true && drawings.has(raw.id)) return drawings.get(raw.id);
   try { return await preparePhoto(blob); } catch (e) { return null; }
+}
+async function cleanPhoto(raw) {
+  drawings ??= new Map(createExamples().items.map(item => [item.id, item.photo]));
+  const isDrawing = typeof raw.photo === 'string' && raw.photo.startsWith('data:image/svg+xml');
+  if (isDrawing && raw.example === true && drawings.has(raw.id)) return drawings.get(raw.id);
+  return cleanImage(raw.photo);
 }
 
 async function cleanItem(raw) {
@@ -277,6 +295,7 @@ async function cleanItem(raw) {
     sell: raw.sell === true,
     favorite: raw.favorite === true,
     measures: cleanMeasures(raw.measures),
+    salePhotos: await mapSalePhotos(raw.salePhotos, cleanImage),   // fehlen in älteren Sicherungen
     example: raw.example === true,
     condition: oneOf(CONDITIONS, raw.condition, null),
     asking: amount(raw.asking),
@@ -353,7 +372,9 @@ const blobToDataUrl = blob => new Promise((resolve, reject) => {
 
 export async function createBackup() {
   const rows = [];
-  for (const item of items) rows.push(JSON.stringify({ ...item, photo: item.photo && await blobToDataUrl(item.photo) }));
+  for (const item of items) rows.push(JSON.stringify({
+    ...item, photo: item.photo && await blobToDataUrl(item.photo), salePhotos: await mapSalePhotos(item.salePhotos, blobToDataUrl)
+  }));
   const json = `{"app":"kleiderschrank","version":1,"createdAt":"${today()}","vinted":${JSON.stringify(vinted)},"bundles":${JSON.stringify(bundles)},"outfits":${JSON.stringify(outfits)},"items":[${rows.join(',\n')}]}`;
   return new File([json], `${APP_NAME.toLowerCase()}-${today()}.json`, { type: 'application/json' });
 }

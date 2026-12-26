@@ -2,6 +2,7 @@
 import { bundleOf, bundleParts, getBundles, getItem, getItems, getSold, getVinted, removeItems, saveItems, saveVinted, today, updateItem } from '../store.js';
 import { $, ago, attempt, countText, daysSince, escapeHtml, euro, icon, openSheet, parseEuro, picture, resultBadge, showToast, signedEuro } from '../ui.js';
 import { NO_NUMBER, asking, connectCosts, connectMeasures, connectOffer, connectSold, copyAllButton, costFields, measureFields, measureLines, offerForm, readCosts, soldButton, soldSheet, sum, vintedLinks } from '../offer.js';
+import { connectSalePhotos, salePhotoFields } from '../sale-photos.js';
 import { bundleAsking, bundleName, collage } from './bundle.js';
 import { back, go, refresh } from '../router.js';
 
@@ -74,7 +75,7 @@ export function listing(root, id) {
       <div class="photo">${picture(item)}</div>
       <div><h2>${escapeHtml(item.name)}</h2><p>${[item.size && `Größe ${escapeHtml(item.size)}`, item.lastWorn ? `getragen ${ago(item.lastWorn)}` : '', bundleOf(id) ? 'steckt in einem Bundle' : ''].filter(Boolean).join(' · ')}</p></div>
     </div>
-    ${offerForm({ start, cost: item.price, lastStep: 'Nach dem Verkauf hier den Preis eintragen', extra: measureFields(item) })}
+    ${offerForm({ start, cost: item.price, lastStep: 'Nach dem Verkauf hier den Preis eintragen', extra: salePhotoFields() + measureFields(item) })}
     <button class="text-button" id="keep">Doch behalten</button>
   </div>
   <div class="bottom-actions">
@@ -99,6 +100,14 @@ export function listing(root, id) {
     const before = measureLines(item);
     change({ measures });
     replaceLines(before, measureLines(item));
+  });
+
+  connectSalePhotos(() => item.salePhotos, async salePhotos => {
+    const before = item.salePhotos;
+    item = { ...item, salePhotos };
+    const saved = await attempt(saveItems([item]));
+    if (!saved) item = { ...item, salePhotos: before };
+    return saved;
   });
 
   $('back').onclick = () => back('verkaufen');

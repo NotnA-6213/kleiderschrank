@@ -35,7 +35,7 @@ function findCutout(image, whole) {
 
 const encode = (canvas, type, quality) => new Promise(resolve => canvas.toBlob(resolve, type, quality));
 
-export async function preparePhoto(file) {
+export async function preparePhoto(file, max = MAX_PHOTO) {
   const url = URL.createObjectURL(file);
   try {
     const image = new Image();
@@ -43,7 +43,7 @@ export async function preparePhoto(file) {
     await image.decode();
     const whole = { x: 0, y: 0, width: image.naturalWidth, height: image.naturalHeight };
     const cutout = findCutout(image, whole);
-    const { canvas, context } = toCanvas(image, cutout || whole, cutout ? MAX_CUTOUT : MAX_PHOTO);
+    const { canvas, context } = toCanvas(image, cutout || whole, cutout ? MAX_CUTOUT : max);
     let blob;
     if (cutout) {
       // WebP ist viel kleiner. Safari kann es nicht schreiben und liefert dann von selbst PNG.
