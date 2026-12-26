@@ -5,6 +5,7 @@ import { refresh } from '../router.js';
 import { SLOTS, canLayer, figure, optionsFor, place, roll, slotOf } from '../outfit.js';
 import { asksForPair, dollFigure, dollProblem, measureDoll } from '../doll.js';
 import { measureShapes } from '../shape.js';
+import { layerOf } from '../types.js';
 import { outfitImage } from '../share.js';
 import { getWeather, weatherOn } from '../weather.js';
 
@@ -30,7 +31,7 @@ export function combineWith(parts, onlyThese = false) {
   });
   if (!onlyThese) {
     [active] = Object.keys(placed);
-    if (placed.top?.layer === 'under') added.under = false;   // ein T-Shirt liegt dann selbst oben
+    if (placed.top && layerOf(placed.top) === 'under') added.under = false;   // ein T-Shirt liegt dann selbst oben
     locked.add(active);                                        // der Würfel sucht passende Teile dazu
   }
   view = 'combine';
@@ -251,7 +252,7 @@ export function outfits(root) {
     const top = items.find(item => item.id === selected.top);
     added[key] = true;
     // Lag bisher ein T-Shirt oben, rutscht es nach drunter
-    if (key === 'under' && top?.layer === 'under') {
+    if (key === 'under' && top && layerOf(top) === 'under') {
       selected.under = top.id;
       selected.top = options('top').find(item => item.id !== top.id)?.id;
       locked.delete('top');

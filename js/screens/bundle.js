@@ -4,6 +4,8 @@ import { $, attempt, chip, countText, escapeHtml, euro, fill, icon, picture, sho
 import { asking, connectOffer, connectSold, copyAllButton, measureText, offerForm, soldButton, soldSheet, sum } from '../offer.js';
 import { salePhotoText, saveButton, showSaveButton } from '../sale-photos.js';
 import { back, go, refresh } from '../router.js';
+import { UNSORTED } from '../types.js';
+import { isTop } from '../outfit.js';
 
 // Eigener Preis gilt nur, solange noch alle Teile dabei sind. Sonst die Summe der Einzelpreise,
 // oder null, wenn bei einem Teil der Preis offen ist.
@@ -16,6 +18,7 @@ export function bundleAsking(bundle) {
 // "3 Hosen", "2 Paar Schuhe" oder gemischt "3 Teile"
 export function bundleName(parts) {
   const [category] = parts.map(item => item.category);
+  if (parts.every(item => isTop(item.category)) && parts.some(item => item.category !== category)) return `${parts.length} Oberteile`;
   if (category === 'Extras' || parts.some(item => item.category !== category)) return `${parts.length} Teile`;
   return category === 'Schuhe' ? `${parts.length} Paar Schuhe` : `${parts.length} ${category}`;
 }
@@ -29,7 +32,7 @@ export function chooseParts(root, id) {
   // Ein Teil kann nur in einem Bundle stecken. Was schon zum Verkauf steht, kommt zuerst.
   const items = getItems().filter(item => !bundleOf(item.id) || bundleOf(item.id) === bundle).sort((a, b) => b.sell - a.sell);
   const chosen = new Set(bundle ? bundleParts(bundle).map(item => item.id) : []);
-  const categories = CATEGORIES.filter(name => items.some(item => item.category === name));
+  const categories = [...CATEGORIES, UNSORTED].filter(name => items.some(item => item.category === name));
   let category = 'Alle';
 
   root.innerHTML = `

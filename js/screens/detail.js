@@ -14,7 +14,7 @@ export function detail(root, id) {
   root.innerHTML = `
   <header class="topbar">
     <button class="round" id="back" aria-label="Zurück">${icon('back')}</button>
-    <h1>${KINDS[item.kind] ?? item.category}</h1>
+    <h1>${KINDS[item.kind] ?? item.type ?? item.category}</h1>
     <a class="round" href="#/bearbeiten/${encodeURIComponent(id)}" aria-label="Bearbeiten">${icon('edit')}</a>
   </header>
   <div class="detail">

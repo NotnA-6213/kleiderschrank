@@ -5,6 +5,7 @@ import { markBackup } from '../reminder.js';
 import { APP_NAME, isAndroid } from '../device.js';
 import { LOOKS } from '../looks.js';
 import { sketch } from '../sketches.js';
+import { needsSorting } from '../types.js';
 import { back, refresh } from '../router.js';
 import { readyUpdate, runningVersion, searchUpdate } from '../update.js';
 import { getPlace, useCity, useLocation, weatherOff } from '../weather.js';
@@ -13,6 +14,7 @@ const contents = (items, outfits) => `${countText(items, 'Teil', 'Teile')} und $
 
 export function settings(root) {
   const count = getItems().length + getSold().length;
+  const unsorted = getItems().filter(needsSorting).length;
   const lastBackup = recall('last-backup', null);
   const theme = recall('theme', 'system');
   const place = getPlace();
@@ -32,6 +34,9 @@ export function settings(root) {
       <button class="pill primary" id="backup" ${count ? '' : 'disabled'}>Sicherung erstellen</button>
       <label class="pill secondary">Sicherung laden<input class="visually-hidden" type="file" id="restore-file" ${isAndroid ? '' : 'accept=".json,application/json"'}></label>
     </section>
+
+    ${unsorted ? `<h2>Aufräumen</h2>
+    <div class="panel"><a class="row" href="#/sortieren">${icon('hanger')}<span>Oberteile sortieren<small>Bei ${unsorted === 1 ? '1 Teil' : `${unsorted} Teilen`} fehlt die Art</small></span>${icon('next')}</a></div>` : ''}
 
     <h2>Beispiele</h2>
     <div class="panel">

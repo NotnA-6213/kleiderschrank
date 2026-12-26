@@ -4,11 +4,11 @@
 import { createExamples } from './examples.js';
 import { preparePhoto } from './photo.js';
 import { APP_NAME } from './device.js';
+import { UNSORTED, sortOldTop, typesOf } from './types.js';
 
-export const CATEGORIES = ['Oberteile', 'Trikots', 'Hosen', 'Röcke', 'Schuhe', 'Jacken', 'Extras'];
+export const CATEGORIES = ['Shirts', 'Pullis', 'Hosen', 'Röcke', 'Schuhe', 'Jacken', 'Extras'];
 export const SEASONS = ['Frühling', 'Sommer', 'Herbst', 'Winter', 'Ganzjährig'];
 export const CONDITIONS = ['Neu', 'Sehr gut', 'Gut', 'Getragen'];
-export const LAYERS = ['under', 'over'];   // drunter oder drüber, null = beides
 export const LEGS = { long: 'Lang', knee: 'Knielang', short: 'Kurz' };   // Länge bei Hosen und Röcken, null = App schätzt
 export const KINDS = { head: 'Kopf', jewelry: 'Schmuck', bag: 'Tasche' };   // Art bei Extras, null = Sonstiges
 // Freiwillige Maße in cm für die Anzeige, je Kategorie nur die passenden
@@ -18,7 +18,7 @@ export const MEASURES = {
 };
 const TOP = ['chest', 'length', 'sleeve'];
 export const MEASURES_OF = {
-  Oberteile: TOP, Trikots: TOP, Jacken: TOP, Hosen: ['waist', 'inseam', 'length'], 'Röcke': ['waist', 'length'], Schuhe: ['insole'], Extras: ['width', 'height']
+  Shirts: TOP, Pullis: TOP, [UNSORTED]: TOP, Jacken: TOP, Hosen: ['waist', 'inseam', 'length'], 'Röcke': ['waist', 'length'], Schuhe: ['insole'], Extras: ['width', 'height']
 };
 // Fotos nur für die Anzeige, höchstens eins je Feld
 export const SALE_PHOTOS = { front: 'Vorne', back: 'Hinten', label: 'Etikett', flaw: 'Mängel', worn: 'Angezogen' };
@@ -107,8 +107,17 @@ const packItems = list => Promise.all(list.map(async item => ({
 // Fotos aus älteren Versionen liegen noch als Blob da und bleiben lesbar
 const unpackPhoto = photo => (photo && !(photo instanceof Blob) ? new Blob([photo.bytes], { type: photo.type }) : photo);
 const unpackItem = item => ({
-  ...item, photo: unpackPhoto(item.photo),
+  ...item, ...sortOldTop(item), photo: unpackPhoto(item.photo),
   salePhotos: item.salePhotos ? Object.fromEntries(Object.entries(item.salePhotos).map(([key, photo]) => [key, unpackPhoto(photo)])) : null
+});
+
+// Schreibt die neuen Kategorien einmal fest. Klappt das nicht, übersetzt unpackItem bei jedem Start.
+const sortOldTops = () => write(tx => {
+  const store = tx.objectStore('items'), all = store.getAll();
+  all.onsuccess = () => all.result.forEach(item => {
+    const sorted = sortOldTop(item);
+    if (sorted) store.put({ ...item, ...sorted });
+  });
 });
 
 // ---------- Lesen ----------
@@ -279,14 +288,17 @@ async function cleanPhoto(raw) {
   return cleanImage(raw.photo);
 }
 
-async function cleanItem(raw) {
+async function cleanItem(input) {
+  const raw = { ...input, ...sortOldTop(input) };   // ältere Sicherungen kennen Shirts und Pullis noch nicht
+  const category = oneOf([...CATEGORIES, UNSORTED], raw.category, 'Extras');
   return {
     id: text(raw.id, 60) || newId(),
     name: text(raw.name, 40) || 'Ohne Namen',
-    category: oneOf(CATEGORIES, raw.category, 'Extras'),
+    category,
+    type: oneOf(typesOf(category), raw.type, null),   // Art bei Shirts und Pullis, null = keine Angabe
+    unsorted: raw.unsorted === true && typesOf(category).length > 0,
     color: oneOf(Object.keys(COLORS), raw.color, 'Bunt'),
     season: oneOf(SEASONS, raw.season, 'Ganzjährig'),
-    layer: oneOf(LAYERS, raw.layer, null),
     legLength: oneOf(Object.keys(LEGS), raw.legLength, null),
     kind: oneOf(Object.keys(KINDS), raw.kind, null),
     pair: typeof raw.pair === 'boolean' ? raw.pair : null,   // Schuhe: ein Paar oder ein einzelner auf dem Foto, null = unbekannt
@@ -328,9 +340,10 @@ const cleanOutfit = raw => ({
 // ---------- Einmalig: Kleidung aus der alten App übernehmen ----------
 
 const OLD_CATEGORIES = {
-  'Hose': 'Hosen', 'Kurze Hose': 'Hosen', 'T-Shirt': 'Oberteile', 'Sweater': 'Oberteile', 'Longsleeve': 'Oberteile',
+  'Hose': 'Hosen', 'Kurze Hose': 'Hosen', 'T-Shirt': 'Shirts', 'Sweater': 'Pullis', 'Longsleeve': 'Shirts',
   'Jacken': 'Jacken', 'Schuhe': 'Schuhe', 'Socken': 'Extras', 'Accessoir': 'Extras'
 };
+const OLD_TYPES = { 'T-Shirt': 'T-Shirt', 'Sweater': 'Pullover', 'Longsleeve': 'Longsleeve' };
 
 async function migrateOldApp() {
   const [flag] = await transact('readonly', tx => [tx.objectStore('meta').get('migrated')]);
@@ -343,7 +356,7 @@ async function migrateOldApp() {
 
   const now = Date.now();
   const newItems = await Promise.all(oldItems.map((old, i) =>
-    cleanItem({ ...old, photo: old.image, category: OLD_CATEGORIES[old.category], legLength: old.category === 'Kurze Hose' ? 'short' : null, createdAt: now - i })));
+    cleanItem({ ...old, photo: old.image, category: OLD_CATEGORIES[old.category], type: OLD_TYPES[old.category], legLength: old.category === 'Kurze Hose' ? 'short' : null, createdAt: now - i })));
   const newOutfits = oldOutfits.map((old, i) => cleanOutfit({ ...old, createdAt: now - i }));
   const rows = await pack({ items: newItems, outfits: newOutfits });
   await write(tx => {
@@ -358,6 +371,7 @@ export async function init() {
   let migrated = 0;
   try { migrated = await migrateOldApp(); } catch (e) { console.error('Übernahme aus der alten App fehlgeschlagen:', e); }
   await load();
+  try { await sortOldTops(); } catch (e) { console.error('Neue Kategorien konnten nicht gespeichert werden:', e); }
   try { await addExamplesOnce(); } catch (e) { console.error('Beispiele konnten nicht angelegt werden:', e); }
   return migrated;
 }

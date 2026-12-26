@@ -106,7 +106,7 @@ const ring = '<path class="ring" d="M46 86 L34 78 M40 112 H26 M302 180 L316 174 
 const TOPICS = { daily: 'Alltag', sport: 'Sport', business: 'Business' };
 const KINDS = {
   top: {
-    label: 'Oberteil', category: 'Oberteile', rule: 'Der Saum bleibt frei. Daran misst die App, wie breit das Teil ist.',
+    label: 'Oberteil', category: 'Shirts', rule: 'Der Saum bleibt frei. Daran misst die App, wie breit das Teil ist.',
     poses: {
       daily: [
         { name: 'Der Winker', tip: 'Ein Ärmel in die Hüfte, der andere winkt.', arms: { left: [[134, 124], [70, 166], [106, 208]], right: [[206, 124], [270, 146], [284, 62]] }, extra: word('HALLO!', '244 14 1.1 6', 'word') },
@@ -204,23 +204,24 @@ export const poseSheet = `<dialog class="sheet" id="pose-sheet" aria-labelledby=
     <div class="actions"><button type="button" class="pill primary" id="pose-take">So lege ich es hin</button></div>
   </dialog>`;
 
-// getCategory liefert die gewählte Kategorie, onTake bekommt die Kategorie der gewählten Pose.
+// getItem liefert das Teil im Formular, onTake bekommt die Kategorie der gewählten Pose.
 // Zurück kommt eine Funktion, die den Knopf nach einem Wechsel der Kategorie anpasst.
-export function connectPoses(getCategory, onTake) {
+export function connectPoses(getItem, onTake) {
+  const currentKind = () => kindOf(getItem().category);
   const sheet = $('pose-sheet'), button = $('pose-button');
   let taken = null;   // Pose am Knopf
   let chosen = false; // selbst ausgesucht oder nur ein Vorschlag
   let open = null;    // Pose im Panel
 
-  const first = category => ({ kind: kindOf(category), topic: category === 'Trikots' ? 'sport' : 'daily', index: category === 'Trikots' ? 2 : 0 });
+  const first = item => ({ kind: kindOf(item.category), ...(item.type === 'Trikot' ? { topic: 'sport', index: 2 } : { topic: 'daily', index: 0 }) });
   const listOf = ({ kind, topic }) => KINDS[kind].poses[topic] ?? KINDS[kind].poses.daily;
   const art = (pose, choice) => KINDS[choice.kind].draw(pose, choice.topic);
 
   function renderButton() {
-    const kind = kindOf(getCategory());
+    const kind = currentKind();
     button.hidden = !kind;
     if (!kind) return;
-    if (!chosen || taken.kind !== kind) { taken = first(getCategory()); chosen = false; }
+    if (!chosen || taken.kind !== kind) { taken = first(getItem()); chosen = false; }
     const pose = listOf(taken)[taken.index];
     button.innerHTML = `${picture(art(pose, taken))}<span><strong>Wie hinlegen?</strong><small>${chosen ? 'Deine Pose:' : 'Zum Beispiel'} „${pose.name}“</small></span>${icon('next')}`;
   }
@@ -245,7 +246,7 @@ export function connectPoses(getCategory, onTake) {
     taken = { ...open };
     chosen = true;
     sheet.close();
-    if (kindOf(getCategory()) !== taken.kind) onTake(KINDS[taken.kind].category);   // passt die Kategorie gleich mit an
+    if (currentKind() !== taken.kind) onTake(KINDS[taken.kind].category);   // passt die Kategorie gleich mit an
     renderButton();
   };
   return renderButton;

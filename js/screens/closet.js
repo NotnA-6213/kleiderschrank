@@ -3,9 +3,10 @@ import { COLORS, SEASONS, getItems, hasExamples } from '../store.js';
 import { backupDue, snoozeBackup, unsavedItems } from '../reminder.js';
 import { inBrowser, isAndroid } from '../device.js';
 import { getWeather } from '../weather.js';
+import { needsSorting, typesOf } from '../types.js';
 import { $, chip, countText, escapeHtml, fill, icon, openSheet, picture, recall, remember, showToast, swatch } from '../ui.js';
 
-const EMPTY = () => ({ category: 'Alle', query: '', color: [], season: [], sell: [] });
+const EMPTY = () => ({ category: 'Alle', type: null, query: '', color: [], season: [], sell: [] });
 let state = EMPTY();
 let lastId = null;            // zuletzt angetipptes Teil, dessen Foto in die Detailseite wächst
 let installClosed = false;
@@ -17,8 +18,8 @@ const inCategory = (item, name) => name === 'Alle' || (name === FAVORITES ? item
 const sellLabel = item => (item.sell ? 'Zu verkaufen' : 'Behalten');
 
 function matches(item) {
-  const text = [item.name, item.category, item.color, item.size, item.season].join(' ').toLowerCase();
-  return inCategory(item, state.category)
+  const text = [item.name, item.category, item.type, item.color, item.size, item.season].join(' ').toLowerCase();
+  return inCategory(item, state.category) && (!state.type || item.type === state.type)
     && state.query.toLowerCase().split(/\s+/).every(word => text.includes(word))
     && (!state.color.length || state.color.includes(item.color))
     && (!state.season.length || state.season.includes(item.season))
@@ -33,6 +34,8 @@ export function closet(root) {
   const installFirst = !isAndroid && inBrowser() && !installClosed;
   const showBackup = !installFirst && backupDue();
   const showInstall = installFirst || (isAndroid && !showBackup && inBrowser() && !recall('install-closed', false));
+  const unsorted = items.filter(needsSorting).length;
+  const showSort = !showInstall && !showBackup && unsorted > 0 && !recall('sort-closed', false);
   const unsaved = unsavedItems().length;
   root.innerHTML = `<div class="closet">
     <header class="closet-head">
@@ -53,7 +56,11 @@ export function closet(root) {
       <a href="#/einstellungen">${icon('save')}<span><strong>Zeit für eine Sicherung</strong>${unsaved === 1 ? '1 neues Teil ist' : `${unsaved} neue Teile sind`} noch nicht gesichert</span></a>
       <button id="backup-later" aria-label="Später erinnern">${icon('close')}</button>
     </aside>
-    <aside class="install" id="examples" ${hasExamples() && !showInstall && !showBackup && !examplesClosed ? '' : 'hidden'}>
+    <aside class="install" id="sort-hint" ${showSort ? '' : 'hidden'}>
+      <a href="#/sortieren">${icon('hanger')}<span><strong>Oberteile sortieren</strong>Neu: Shirts und Pullis. Bei ${unsorted === 1 ? '1 Teil' : `${unsorted} Teilen`} fehlt die Art</span></a>
+      <button id="sort-close" aria-label="Hinweis schließen">${icon('close')}</button>
+    </aside>
+    <aside class="install" id="examples" ${hasExamples() && !showInstall && !showBackup && !showSort && !examplesClosed ? '' : 'hidden'}>
       <a href="#/einstellungen">${icon('hanger')}<span><strong>Beispiele zum Ausprobieren</strong>Alle löschen in den Einstellungen</span></a>
       <button id="examples-close" aria-label="Hinweis schließen">${icon('close')}</button>
     </aside>
@@ -64,6 +71,7 @@ export function closet(root) {
       <button class="round filter-button" id="open-filter" aria-haspopup="dialog">${icon('filter')}<b id="filter-count" hidden></b></button>
     </div>
     <div class="chips" id="categories" role="group" aria-label="Kategorie"></div>
+    <div class="chips types" id="types" role="group" aria-label="Art" hidden></div>
     <div class="active-filters" id="active-filters" role="group" aria-label="Aktive Filter" hidden></div>
     <p class="visually-hidden" id="result" aria-live="polite"></p>
     <div class="grid" id="grid"></div>
@@ -101,10 +109,12 @@ export function closet(root) {
 
   $('install-close').onclick = () => { installClosed = true; if (isAndroid) remember('install-closed', true); $('install').hidden = true; };
   $('backup-later').onclick = () => { snoozeBackup(); $('backup-hint').hidden = true; showToast('Erinnerung kommt in einer Woche wieder'); };
+  $('sort-close').onclick = () => { remember('sort-closed', true); $('sort-hint').hidden = true; showToast('Findest du später in den Einstellungen'); };
   $('examples-close').onclick = () => { examplesClosed = true; $('examples').hidden = true; };
   if (!items.length) return;
   // Kategorie kann nach dem Löschen oder Verkaufen leer sein
   if (!items.some(item => inCategory(item, state.category))) state.category = 'Alle';
+  if (!items.some(item => inCategory(item, state.category) && item.type === state.type)) state.type = null;
 
   function toggle(key, value) {
     state[key] = state[key].includes(value) ? state[key].filter(v => v !== value) : [...state[key], value];
@@ -116,8 +126,18 @@ export function closet(root) {
 
     fill($('categories'), ['Alle', ...(items.some(i => i.favorite) ? [FAVORITES] : []), ...new Set(items.map(i => i.category))].map(name => {
       const count = items.filter(i => inCategory(i, name)).length;
-      const button = chip(name, name === state.category, () => { state.category = name; render(); }, name === FAVORITES ? icon('heart') : '');
+      const button = chip(name, name === state.category, () => { state.category = name; state.type = null; render(); }, name === FAVORITES ? icon('heart') : '');
       button.insertAdjacentHTML('beforeend', `<small>${count}</small>`);
+      return button;
+    }));
+
+    // Zweite Zeile: nur Arten, die es im Schrank gibt
+    const own = items.filter(i => i.category === state.category);
+    const types = typesOf(state.category).filter(type => own.some(i => i.type === type));
+    $('types').hidden = !types.length;
+    fill($('types'), !types.length ? [] : [null, ...types].map(type => {
+      const button = chip(type ?? `Alle ${state.category}`, type === state.type, () => { state.type = type; render(); });
+      if (type) button.insertAdjacentHTML('beforeend', `<small>${own.filter(i => i.type === type).length}</small>`);
       return button;
     }));
 

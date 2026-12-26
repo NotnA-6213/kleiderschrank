@@ -192,6 +192,12 @@ dialog.sheet::backdrop { background: rgba(0, 0, 0, 0.5); }
   margin: 12px 0 0; padding: 2px 20px; display: flex; gap: 8px;
   overflow-x: auto; scrollbar-width: none;
 }
+.closet .chips[hidden] { display: none; }
+.closet .types { margin-top: 8px; }
+.types .chip { min-height: 40px; padding: 0 14px; font-size: 13px; }
+#type .lead { margin-top: 8px; }
+#sorting .lead a { text-decoration: underline; text-underline-offset: 3px; }
+.sort-name { margin: 0; font-size: 24px; overflow-wrap: anywhere; }
 .chips::-webkit-scrollbar { display: none; }
 .active-filters { margin-top: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .active-filters .chip { background: var(--card2); border-color: transparent; }
@@ -461,6 +467,7 @@ dialog.sheet::backdrop { background: rgba(0, 0, 0, 0.5); }
 span.sketch { display: block; }
 label:has(input[type="file"]:focus-visible) { outline: 3px solid var(--ink); outline-offset: 2px; }
 .form > .photo { aspect-ratio: 1 / 0.85; border-radius: 28px; }
+#sorting > .photo { aspect-ratio: 1 / 0.6; }
 .form > .photo > svg { width: auto; height: 92%; }
 .form > .photo > img { object-fit: contain; }
 .change { position: absolute; right: 12px; bottom: 12px; min-height: 44px; padding: 0 16px; border-radius: 999px; background: var(--card); display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }

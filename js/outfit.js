@@ -1,5 +1,6 @@
 // Regeln für Outfits: welche Plätze es gibt, was wohin passt, wie das Bild liegt und wie der Würfel mischt
 import { KINDS } from './store.js';
+import { UNSORTED, layerOf } from './types.js';
 import { daysSince, escapeHtml, picture } from './ui.js';
 import { isCutout } from './photo.js';
 import { shapeOf } from './shape.js';
@@ -7,8 +8,8 @@ import { shapeOf } from './shape.js';
 // optional: Platz, den man dazunehmen kann
 export const SLOTS = [
   { key: 'jacket', label: 'Jacke', categories: ['Jacken'], optional: true },
-  { key: 'top', label: 'Oberteil', categories: ['Oberteile', 'Trikots'] },
-  { key: 'under', label: 'Shirt drunter', categories: ['Oberteile', 'Trikots'], optional: true },
+  { key: 'top', label: 'Oberteil', categories: ['Shirts', 'Pullis', UNSORTED] },
+  { key: 'under', label: 'Shirt drunter', categories: ['Shirts', 'Pullis', UNSORTED], optional: true },
   { key: 'pants', label: 'Unterteil', categories: ['Hosen', 'Röcke'] },
   { key: 'shoes', label: 'Schuhe', categories: ['Schuhe'] },
   // Extras: ein Platz pro Art, kind null heißt Sonstiges
@@ -25,8 +26,8 @@ export const legLength = item => item.legLength ?? (shapeOf(item)?.ratio > 0.75 
 
 // ---------- Was passt auf welchen Platz? ----------
 
-const goesUnder = item => item.layer !== 'over';
-const goesOver = item => item.layer !== 'under';
+const goesUnder = item => layerOf(item) !== 'over';
+const goesOver = item => layerOf(item) !== 'under';
 const topsOf = items => items.filter(item => isTop(item.category));
 // Zwei verschiedene Oberteile, von denen eins drüber und eins drunter passt
 export const canLayer = items => topsOf(items).some(over => goesOver(over) && topsOf(items).some(under => under !== over && goesUnder(under)));
@@ -45,7 +46,7 @@ export function place(parts) {
   for (const item of parts) {
     let { key } = slotOf(item);
     if (key === 'top' && placed.top) {
-      if (placed.top.layer === 'under' && goesOver(item)) { placed.under = placed.top; placed.top = item; continue; }
+      if (layerOf(placed.top) === 'under' && goesOver(item)) { placed.under = placed.top; placed.top = item; continue; }
       key = 'under';
     }
     if (placed[key]) return null;
@@ -120,7 +121,7 @@ export function layout(parts) {
   const wide = side ? 50 : 70;      // Platz für ausgebreitete Ärmel
   // Die Höhe folgt der echten Länge: 1 % sind etwa 2 cm. Nur Schuhe sind größer, sonst gehen sie unter.
   const isPlain = key => placed[key].photo && !isCutout(placed[key].photo);
-  const long = placed.under || placed.top?.layer === 'over';
+  const long = placed.under || (placed.top && layerOf(placed.top) === 'over');
   const spots = {
     jacket: { center: 25, y: 3, w: 46, h: 44 },
     ...extraSpots(extras, placed.jacket),
@@ -199,7 +200,7 @@ export function roll({ items, added, selected, locked, weather }) {
       let options = optionsFor(key, items, plan, pick);
       // Das festgehaltene Shirt darf nicht gleichzeitig oben liegen
       if (key === 'top' && plan.under && locked.has('under')) options = options.filter(item => item.id !== selected.under);
-      if (key === 'top' && warm && !plan.under && options.some(item => item.layer !== 'over')) options = options.filter(item => item.layer !== 'over');
+      if (key === 'top' && warm && !plan.under && options.some(goesUnder)) options = options.filter(goesUnder);
       if (!options.length) { possible = false; break; }
       pick[key] = anyOf(options).id;
     }

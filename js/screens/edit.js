@@ -2,7 +2,8 @@
 import { CATEGORIES, COLORS, KINDS, LEGS, SEASONS, getItem, newId, saveItems } from '../store.js';
 import { $, attempt, chip, escapeHtml, fill, icon, parseEuro, picture, recall, remember, showToast, swatch } from '../ui.js';
 import { isCutout, pasteImage, preparePhoto } from '../photo.js';
-import { isBottom, isTop, legLength } from '../outfit.js';
+import { isBottom, legLength } from '../outfit.js';
+import { layerText, typesOf } from '../types.js';
 import { isAndroid } from '../device.js';
 import { back, go } from '../router.js';
 import { sketch } from '../sketches.js';
@@ -13,7 +14,7 @@ export function edit(root, id) {
   const existing = id && getItem(id);
   if (id && !existing) { go('schrank', { replace: true }); return; }
   const draft = existing ? { ...existing } : {
-    id: newId(), category: 'Oberteile', color: 'Schwarz', season: 'Ganzjährig', layer: null, kind: null, legLength: null, pair: null, photo: null,
+    id: newId(), category: 'Shirts', type: null, color: 'Schwarz', season: 'Ganzjährig', kind: null, legLength: null, pair: null, photo: null,
     condition: null, asking: null, lastWorn: null, sold: null, favorite: false, measures: null, example: false
   };
 
@@ -47,17 +48,10 @@ export function edit(root, id) {
     </section>
     <label class="field">Name<input id="name" maxlength="40" autocomplete="off" placeholder="z. B. Oversize Hoodie" value="${escapeHtml(draft.name ?? '')}"></label>
     <section><h3>Kategorie</h3><div class="wrap" id="categories"></div></section>
+    <section id="type"><h3>Art, freiwillig</h3><div class="wrap" id="types"></div><p class="lead" id="type-hint"></p></section>
     <section id="kind"><h3>Art</h3><div class="wrap" id="kinds"></div></section>
     <section id="shoes"><h3>Was ist auf dem Foto?</h3><div class="wrap" id="pairs"></div><p class="lead">Einen einzelnen Schuh ergänzt die Puppe zum Paar.</p></section>
     <section id="legs"><h3>Länge</h3><div class="wrap" id="leg-lengths"></div></section>
-    <section id="layers">
-      <h3 id="layer-title">Wie trägst du es?</h3>
-      <div class="segmented three" role="radiogroup" aria-labelledby="layer-title">
-        ${[['under', 'Drunter'], ['over', 'Drüber'], ['', 'Beides']].map(([value, label]) =>
-          `<label><input type="radio" name="layer" value="${value}" ${value === (draft.layer ?? '') ? 'checked' : ''}><span>${label}</span></label>`).join('')}
-      </div>
-      <p class="lead">Drunter: T-Shirt oder Top. Drüber: Hoodie, Pullover oder Zipper.</p>
-    </section>
     <div class="pair">
       <label class="field">Größe<input id="size" maxlength="8" autocomplete="off" placeholder="z. B. M" value="${escapeHtml(draft.size ?? '')}"></label>
       <label class="field">Kaufpreis in Euro<input id="price" inputmode="decimal" autocomplete="off" placeholder="z. B. 35" value="${String(draft.price ?? '').replace('.', ',')}"></label>
@@ -83,14 +77,19 @@ export function edit(root, id) {
     const cutout = isCutout(draft.photo) && !draft.example;
     $('cut').hidden = cutout;
   }
-  const renderPose = connectPoses(() => draft.category, category => { draft.category = category; renderChoices(); });
+  const renderPose = connectPoses(() => draft, category => { draft.category = category; renderChoices(); });
   function renderChoices() {
     renderPose();
     $('shoe-hint').hidden = draft.category !== 'Schuhe';
     const choices = (key, names, extra = () => '') => names.map(name =>
       chip(name, name === draft[key], () => { draft[key] = name; renderChoices(); }, extra(name)));
     fill($('categories'), choices('category', CATEGORIES));
-    $('layers').hidden = !isTop(draft.category);
+    // Die Art lässt sich durch nochmaliges Tippen wieder abwählen
+    const types = typesOf(draft.category);
+    if (!types.includes(draft.type)) draft.type = null;
+    $('type').hidden = !types.length;
+    fill($('types'), types.map(type => chip(type, type === draft.type, () => { draft.type = type === draft.type ? null : type; renderChoices(); })));
+    $('type-hint').textContent = layerText(draft);
     $('legs').hidden = !isBottom(draft.category);
     fill($('leg-lengths'), Object.entries(LEGS).map(([key, label]) =>
       chip(label, legLength(draft) === key, () => { draft.legLength = key; renderChoices(); })));
@@ -152,7 +151,7 @@ export function edit(root, id) {
     $('submit').disabled = true;   // gegen doppeltes Tippen
     const saved = await attempt(saveItems([{
       ...draft, name, size: $('size').value.trim(), price: parseEuro($('price').value),
-      layer: (isTop(draft.category) && form.elements.layer.value) || null,
+      type: draft.type, unsorted: false,
       legLength: isBottom(draft.category) ? legLength(draft) : null,
       kind: (draft.category === 'Extras' && draft.kind) || null,
       pair: draft.category === 'Schuhe' ? draft.pair ?? null : null,
