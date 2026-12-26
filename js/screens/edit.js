@@ -13,7 +13,7 @@ export function edit(root, id) {
   const existing = id && getItem(id);
   if (id && !existing) { go('schrank', { replace: true }); return; }
   const draft = existing ? { ...existing } : {
-    id: newId(), category: 'Oberteile', color: 'Schwarz', season: 'Ganzjährig', layer: null, kind: null, legLength: null, photo: null,
+    id: newId(), category: 'Oberteile', color: 'Schwarz', season: 'Ganzjährig', layer: null, kind: null, legLength: null, pair: null, photo: null,
     condition: null, asking: null, lastWorn: null, sold: null, favorite: false, measures: null, example: false
   };
 
@@ -48,6 +48,7 @@ export function edit(root, id) {
     <label class="field">Name<input id="name" maxlength="40" autocomplete="off" placeholder="z. B. Oversize Hoodie" value="${escapeHtml(draft.name ?? '')}"></label>
     <section><h3>Kategorie</h3><div class="wrap" id="categories"></div></section>
     <section id="kind"><h3>Art</h3><div class="wrap" id="kinds"></div></section>
+    <section id="shoes"><h3>Was ist auf dem Foto?</h3><div class="wrap" id="pairs"></div><p class="lead">Einen einzelnen Schuh ergänzt die Puppe zum Paar.</p></section>
     <section id="legs"><h3>Länge</h3><div class="wrap" id="leg-lengths"></div></section>
     <section id="layers">
       <h3 id="layer-title">Wie trägst du es?</h3>
@@ -93,6 +94,9 @@ export function edit(root, id) {
     $('legs').hidden = !isBottom(draft.category);
     fill($('leg-lengths'), Object.entries(LEGS).map(([key, label]) =>
       chip(label, legLength(draft) === key, () => { draft.legLength = key; renderChoices(); })));
+    $('shoes').hidden = draft.category !== 'Schuhe';
+    fill($('pairs'), [[false, 'Ein Schuh'], [true, 'Ein Paar']].map(([pair, label]) =>
+      chip(label, draft.pair === pair, () => { draft.pair = pair; renderChoices(); })));
     $('kind').hidden = draft.category !== 'Extras';
     fill($('kinds'), [...Object.entries(KINDS), [null, 'Sonstiges']].map(([kind, label]) =>
       chip(label, (draft.kind ?? null) === kind, () => { draft.kind = kind; renderChoices(); })));
@@ -151,6 +155,7 @@ export function edit(root, id) {
       layer: (isTop(draft.category) && form.elements.layer.value) || null,
       legLength: isBottom(draft.category) ? legLength(draft) : null,
       kind: (draft.category === 'Extras' && draft.kind) || null,
+      pair: draft.category === 'Schuhe' ? draft.pair ?? null : null,
       sell: form.elements.status.value === 'sell', createdAt: draft.createdAt ?? Date.now()
     }]));
     if (!form.isConnected) return;

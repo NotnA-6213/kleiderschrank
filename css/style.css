@@ -560,6 +560,8 @@ button.list-row { width: 100%; text-align: left; }
 .piece .no-photo { border-radius: 12px; background: var(--card); }
 .stage { position: relative; margin-top: 12px; }
 .stage > .round { position: absolute; left: 12px; bottom: 12px; }
+/* Sehr kleine iPhones: unten läge der Würfel hinter der Leiste */
+@media (max-height: 600px) { .stage > .round { top: 12px; bottom: auto; } }
 .stage .figure { border-radius: 28px; }
 .stage .piece { transition: transform 0.15s ease; }
 .stage .piece:active { transform: scale(0.97); }
@@ -580,11 +582,22 @@ button.list-row { width: 100%; text-align: left; }
 .slot .photo.on { opacity: 1; box-shadow: 0 0 0 2px var(--ink); }
 #picker .name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
+#combine .weather { margin-top: 4px; }
+#styles { margin-top: 4px; }
+#shoes .lead { margin-top: 8px; }
+#doll-note { margin-top: 10px; }
+#doll-note a { display: inline-block; padding: 10px 4px; margin: -10px 0; color: var(--ink); font-weight: 600; }
+
+/* Puppe: gezeichneter Körper hinter den Teilen, etwas kleiner, damit oben Platz für den Kopf ist */
+.worn { position: absolute; inset: 0; display: block; transform: scale(0.86); transform-origin: 50% 98%; }
+.doll { --body: #D2C4B1; --edge: #A09280; position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+[data-theme="dark"] .doll { --body: #A79F94; --edge: #7F786E; }
+.doll path, .doll ellipse { fill: var(--body); stroke: var(--edge); stroke-width: 0.5; stroke-linejoin: round; }
+.doll .soft { fill: rgba(0, 0, 0, 0.1); stroke: none; }
+.shade { position: absolute; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; pointer-events: none; }
+.piece.flip > img { transform: scaleX(-1); }
+
 /* Darstellung als Reihen: pro Platz eine breite Reihe, rechts das Schloss */
-.outfit-top { display: flex; align-items: center; gap: 8px; }
-.outfit-top .weather { flex: 1; min-width: 0; }
-.outfit-top .chip { flex: none; }
-.outfit-top .chip .icon { width: 16px; height: 16px; }
 .lane { position: relative; }
 .lane .slot { padding: 3px 18%; }
 .lane .slot .photo { flex: 0 0 100%; height: 120px; }

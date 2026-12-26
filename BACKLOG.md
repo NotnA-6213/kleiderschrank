@@ -3,7 +3,7 @@
 ## Als Nächstes (in dieser Reihenfolge)
 
 1. [ ] Posen, Teil 2: gestrichelter Umriss der gewählten Pose im Kamerabild. Braucht eine eigene Kamera in der App; vorher klären, wie der Hintergrund dann wegkommt (Ausschneiden geht bisher nur über die Fotos-App), am besten zusammen mit „Fotos freistellen, Stufe 2“
-2. [ ] Prüfen: Kleidung wie getragen zeigen statt flach. Stufe 1: gezeichnete Puppe hinter dem Outfit mit etwas Schatten. Stufe 2: Vorder- und Rückseite umdrehen (braucht ein Foto von hinten). Stufe 3: echter 3D-Look oder 360-Grad-Drehung, vermutlich nur mit KI-Dienst; Datenschutz, Kosten und Lizenz klären
+2. [ ] Kleidung wie getragen, nächste Stufen: Puppe auch bei gemerkten Outfits und im Bild zum Teilen; Vorder- und Rückseite umdrehen (braucht ein Foto von hinten); 3D-Look mit 360 Grad nur, wenn es ohne fremden KI-Dienst geht
 3. [ ] Auf einem echten Android-Handy testen (Installieren, Kamera, Galerie, Sicherung erstellen und laden, Offline, Zurück-Geste, „Vinted öffnen“, Update)
 4. [ ] Fotos freistellen, Stufe 2 (nur falls Stufe 1 zu umständlich ist): automatisch in der App per KI-Modell, braucht eine Bibliothek und etwa 40 MB Download, vorher Lizenz und Speicher auf dem iPhone prüfen
 5. [ ] Shopping-Modus: in der Umkleide ein Teil fotografieren, ausschneiden und mit dem eigenen Schrank kombinieren, ohne es fest einzulesen. Danach „Gekauft“ (kommt in den Schrank) oder „Verwerfen“. Zuerst mit „Ausschnitt einfügen“; schneller wird es mit dem automatischen Freistellen
@@ -36,6 +36,7 @@
 - [x] Beispiele erweitert, damit sich Lagen, Würfel, Bundles und alle Arten von Verkäufen damit testen lassen
 - [x] Größenverhältnisse im Outfit-Bild: Oberteile, Hosen und Schuhe passen zueinander
 - [x] Outfits wahlweise „Als Bild“ oder „Als Reihen“ kombinieren
+- [x] Puppe als dritte Darstellung bei Outfits, Schuhe als einzelner Schuh oder Paar angeben
 - [x] Accessoires: Art bei Extras (Kopf, Schmuck, Tasche, Sonstiges), mehrere pro Outfit, Uhr und Rucksack als Beispiele
 - [x] Oberteil und Hose im Outfit-Bild: Saum und Bund werden gemessen, Breite und Mitte passen zusammen
 - [x] Länge bei Hosen und Röcken (lang, knielang, kurz), eigene Kategorie Röcke: kurze Teile bleiben im Outfit-Bild kurz, die Schuhe stehen auf Fußhöhe

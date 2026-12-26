@@ -3,6 +3,7 @@ import { OCCASIONS, getItems, getOutfits, newId, partsOf, removeOutfit, saveItem
 import { $, attempt, chip, escapeHtml, fill, handOver, icon, openSheet, picture, recall, remember, showToast } from '../ui.js';
 import { refresh } from '../router.js';
 import { SLOTS, canLayer, figure, optionsFor, place, roll, slotOf } from '../outfit.js';
+import { asksForPair, dollFigure, dollProblem, measureDoll } from '../doll.js';
 import { measureShapes } from '../shape.js';
 import { outfitImage } from '../share.js';
 import { getWeather, weatherOn } from '../weather.js';
@@ -15,7 +16,8 @@ let added = {};              // dazugenommene Plätze: jacket, under, extra
 let locked = new Set();      // festgehaltene Plätze, der Würfel lässt sie in Ruhe
 let active = 'top';          // Platz, dessen Alternativen unten stehen
 let view = 'combine';
-let style = recall('outfit-style', 'picture') === 'rows' ? 'rows' : 'picture';   // Darstellung beim Kombinieren
+const STYLES = { picture: 'Bild', doll: 'Puppe', rows: 'Reihen' };
+let style = Object.keys(STYLES).find(name => name === recall('outfit-style')) ?? 'picture';   // Darstellung beim Kombinieren
 
 // Teile für die Kombination vorwählen. onlyThese: ganzes Outfit, sonst ein Teil von der Detailseite
 export function combineWith(parts, onlyThese = false) {
@@ -52,15 +54,15 @@ export function outfits(root) {
     </div>
     <section id="combine">
       ${slots.length > 1 ? `
-      <div class="outfit-top">
       <a class="weather" id="weather" href="#/einstellungen">${icon('cloud')}<span id="weather-text">Wetter in den Einstellungen einschalten</span></a>
-      <button class="chip" id="style"></button>
-      </div>
+      <div class="segmented three" id="styles" role="radiogroup" aria-label="Darstellung">${Object.entries(STYLES).map(([name, label]) =>
+        `<label><input type="radio" name="style" value="${name}" ${name === style ? 'checked' : ''}><span>${label}</span></label>`).join('')}</div>
       <div id="as-picture">
       <div class="stage" id="stage-box">
         <div id="stage" role="group" aria-label="Dein Outfit"></div>
         <button class="round" id="dice" aria-label="Überrasch mich">${icon('dice')}</button>
       </div>
+      <p class="lead" id="doll-note" role="status" hidden></p>
       <div class="slot-tabs" id="slot-tabs" role="group" aria-label="Platz auswählen"></div>
       <div class="picker-head">
         <p id="picked" aria-live="polite"></p>
@@ -113,9 +115,24 @@ export function outfits(root) {
     if (!visibleSlots().some(slot => slot.key === active)) active = visibleSlots()[0].key;
   }
 
+  let turn = 0;   // zählt mit, damit beim schnellen Wischen nur das letzte Outfit gezeichnet wird
+  async function renderFigure() {
+    const now = ++turn, parts = chosen(), stage = $('stage'), note = $('doll-note');
+    let problem = '';
+    if (style === 'doll') {
+      await measureDoll(parts);
+      if (now !== turn || !stage.isConnected) return;
+      problem = dollProblem(parts);
+    }
+    const doll = style === 'doll' && !problem;
+    stage.innerHTML = (doll ? dollFigure : figure)(parts, 'button', key => `data-key="${key}" aria-pressed="${key === active}"`);
+    stage.querySelectorAll('img').forEach(image => { image.decoding = 'sync'; });   // sonst flackert es beim Wischen
+    const shoes = doll && asksForPair(parts);
+    note.hidden = !problem && !shoes;
+    note.innerHTML = shoes ? `Zeigt „${escapeHtml(shoes.name)}“ einen Schuh oder ein Paar? <a href="#/bearbeiten/${encodeURIComponent(shoes.id)}">Angeben</a>` : escapeHtml(problem);
+  }
   function renderStage() {
-    $('stage').innerHTML = figure(chosen(), 'button', key => `data-key="${key}" aria-pressed="${key === active}"`);
-    $('stage').querySelectorAll('img').forEach(image => { image.decoding = 'sync'; });   // sonst flackert es beim Wischen
+    renderFigure();
     const item = items.find(entry => entry.id === selected[active]);
     $('picked').innerHTML = `<strong>${escapeHtml(item.name)}</strong>${SLOTS.find(slot => slot.key === active).label}`;
     const isLocked = locked.has(active);
@@ -221,7 +238,6 @@ export function outfits(root) {
     const rows = style === 'rows';
     $('as-picture').hidden = rows;
     $('as-rows').hidden = !rows;
-    $('style').innerHTML = rows ? `${icon('image')}Als Bild` : `${icon('rows')}Als Reihen`;
     // Den Würfel gibt es nur einmal: im Bild unten links, bei den Reihen neben „Outfit merken“
     if (rows) $('actions').prepend($('dice'));
     else $('stage-box').append($('dice'));   // nach dem Bild, sonst liegt er dahinter
@@ -342,8 +358,8 @@ export function outfits(root) {
       const piece = event.target.closest('.piece');
       if (piece) activate(piece.dataset.key);
     };
-    $('style').onclick = () => {
-      style = style === 'rows' ? 'picture' : 'rows';
+    $('styles').onchange = event => {
+      style = event.target.value;
       remember('outfit-style', style);
       renderCombine();
     };
@@ -367,6 +383,6 @@ export function outfits(root) {
   measureShapes(items).then(added => {
     if (!added || !saved.isConnected) return;
     renderSaved();
-    if (slots.length > 1 && view === 'combine' && style === 'picture') renderStage();
+    if (slots.length > 1 && view === 'combine' && style !== 'rows') renderStage();
   });
 }

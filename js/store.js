@@ -289,6 +289,7 @@ async function cleanItem(raw) {
     layer: oneOf(LAYERS, raw.layer, null),
     legLength: oneOf(Object.keys(LEGS), raw.legLength, null),
     kind: oneOf(Object.keys(KINDS), raw.kind, null),
+    pair: typeof raw.pair === 'boolean' ? raw.pair : null,   // Schuhe: ein Paar oder ein einzelner auf dem Foto, null = unbekannt
     size: text(raw.size, 8),
     price: amount(raw.price),
     photo: await cleanPhoto(raw),
