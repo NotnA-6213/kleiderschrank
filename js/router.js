@@ -11,7 +11,8 @@ export const register = entries => Object.assign(screens, entries);
 
 function parse() {
   const [name, id] = location.hash.replace(/^#\/?/, '').split('/');
-  return screens[name] ? { name, id: id && decodeURIComponent(id) } : { name: 'schrank' };
+  if (!Object.hasOwn(screens, name)) return { name: 'schrank' };
+  try { return { name, id: id && decodeURIComponent(id) }; } catch (e) { return { name: 'schrank' }; }   // kaputte Adresse
 }
 
 export function go(path, { replace = false } = {}) {

@@ -59,6 +59,8 @@ Ohne Bibliotheken und ohne Build. `index.html` mit Live Server öffnen (per Dopp
 | `fonts/` | Schriften samt Lizenzen (SIL Open Font License) |
 | `sw.js` | legt die App für den Offline-Start auf dem Handy ab |
 
+**Sicherheit:** In `index.html` steht eine Schutzregel (Content-Security-Policy). Der Browser führt damit nur eigene Skripte aus und verbindet sich nur mit dem Wetterdienst. Ein neuer Dienst muss dort eingetragen werden. Skripte und `onclick` direkt im HTML funktionieren deshalb nicht, auch das automatische Neuladen von Live Server nicht: nach Änderungen selbst neu laden. Texte vom Nutzer immer mit `escapeHtml` einsetzen, Daten aus Sicherungsdateien immer durch `cleanItem` und Co. in `store.js` schicken.
+
 **Vor jedem Push nach Änderungen an der App:** in `sw.js` die `VERSION` um 1 erhöhen, sonst sehen Handys weiter die alte Version. Neue Dateien dort auch in `FILES` eintragen. Welche Version auf einem Handy läuft, steht in der App unter Einstellungen → „Über die App“; daneben gibt es „Nach Update suchen“.
 
 Neue Screens in allen drei Stilen ansehen, hell und dunkel. Farben dafür immer über die Variablen (`--ink`, `--card`, `--acc` …) setzen.

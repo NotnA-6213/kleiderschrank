@@ -2,6 +2,9 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
+<!-- Schutzregel: Der Browser führt nur eigene Skripte aus und spricht nur mit dem Wetterdienst. Neue Dienste müssen hier eingetragen werden. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob:; font-src 'self'; connect-src 'self' data: https://api.open-meteo.com https://geocoding-api.open-meteo.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Schrank</title>
 <meta name="description" content="Digitaler Kleiderschrank. Alle Daten bleiben auf deinem Gerät.">

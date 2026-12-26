@@ -72,6 +72,7 @@ export async function getWeather() {
     }
     const { current } = await load(`https://api.open-meteo.com/v1/forecast?latitude=${place.lat}&longitude=${place.lon}&current=temperature_2m,weather_code,is_day`);
     const now = { temp: current.temperature_2m, code: current.weather_code, day: current.is_day, at: Date.now() };
+    if (![now.temp, now.code].every(Number.isFinite)) throw new Error('Unerwartete Antwort vom Wetterdienst');
     remember('weather', now);
     return present(now);
   } catch (e) {

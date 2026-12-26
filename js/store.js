@@ -2,6 +2,7 @@
 // Zum schnellen Anzeigen hält die App alles zusätzlich im Arbeitsspeicher.
 
 import { createExamples } from './examples.js';
+import { preparePhoto } from './photo.js';
 
 export const CATEGORIES = ['Oberteile', 'Trikots', 'Hosen', 'Röcke', 'Schuhe', 'Jacken', 'Extras'];
 export const SEASONS = ['Frühling', 'Sommer', 'Herbst', 'Winter', 'Ganzjährig'];
@@ -232,7 +233,9 @@ async function addExamplesOnce() {
 
 const text = (value, max) => (value == null ? '' : String(value).trim().slice(0, max));
 const amount = value => (typeof value === 'number' && value >= 0 && Number.isFinite(value) ? value : null);
-const date = value => (/^\d{4}-\d{2}-\d{2}$/.test(value) ? value : null);
+const date = value => (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value)) ? value : null);
+const created = value => (amount(value) !== null && value < Date.now() + 864e5 ? value : Date.now());   // nichts aus der Zukunft
+const idList = value => (Array.isArray(value) ? [...new Set(value.slice(0, 200).map(id => text(id, 60)))] : []);
 const oneOf = (list, value, fallback) => (list.includes(value) ? value : fallback);
 
 async function dataUrlToBlob(url) {
@@ -243,6 +246,18 @@ async function dataUrlToBlob(url) {
 function cleanMeasures(raw) {
   const known = Object.keys(MEASURES).filter(key => amount(raw?.[key]) && raw[key] < 1000).map(key => [key, raw[key]]);
   return known.length ? Object.fromEntries(known) : null;
+}
+
+// Fremde Dateien dürfen nur einfache Bilder mitbringen. SVG kann Skripte enthalten:
+// Beispiele bekommen wieder die eigene Zeichnung, alles andere wird in ein normales Foto umgewandelt.
+const PLAIN_IMAGES = ['image/jpeg', 'image/png', 'image/webp'];
+let drawings;
+async function cleanPhoto(raw) {
+  const blob = await dataUrlToBlob(raw.photo);
+  if (!blob || PLAIN_IMAGES.includes(blob.type)) return blob;
+  drawings ??= new Map(createExamples().items.map(item => [item.id, item.photo]));
+  if (raw.example === true && drawings.has(raw.id)) return drawings.get(raw.id);
+  try { return await preparePhoto(blob); } catch (e) { return null; }
 }
 
 async function cleanItem(raw) {
@@ -257,7 +272,7 @@ async function cleanItem(raw) {
     kind: oneOf(Object.keys(KINDS), raw.kind, null),
     size: text(raw.size, 8),
     price: amount(raw.price),
-    photo: await dataUrlToBlob(raw.photo),
+    photo: await cleanPhoto(raw),
     sell: raw.sell === true,
     favorite: raw.favorite === true,
     measures: cleanMeasures(raw.measures),
@@ -265,7 +280,7 @@ async function cleanItem(raw) {
     condition: oneOf(CONDITIONS, raw.condition, null),
     asking: amount(raw.asking),
     lastWorn: date(raw.lastWorn),
-    createdAt: amount(raw.createdAt) ?? Date.now(),
+    createdAt: created(raw.createdAt),
     // bundle: Teile mit derselben Nummer wurden zusammen verkauft, price ist dann der Anteil am Gesamtpreis
     sold: raw.sold && date(raw.sold.date)
       ? { price: amount(raw.sold.price) ?? 0, date: raw.sold.date, ...(raw.sold.bundle ? { bundle: text(raw.sold.bundle, 60) } : {}) } : null
@@ -274,10 +289,10 @@ async function cleanItem(raw) {
 const cleanVinted = raw => (amount(raw?.amount) !== null && date(raw.date) ? { amount: raw.amount, date: raw.date } : null);
 const cleanBundle = raw => ({
   id: text(raw.id, 60) || newId(),
-  itemIds: Array.isArray(raw.itemIds) ? [...new Set(raw.itemIds.map(String))] : [],
+  itemIds: idList(raw.itemIds),
   asking: amount(raw.asking),
   condition: oneOf(CONDITIONS, raw.condition, null),
-  createdAt: amount(raw.createdAt) ?? Date.now()
+  createdAt: created(raw.createdAt)
 });
 const cleanOutfit = raw => ({
   id: text(raw.id, 60) || newId(),
@@ -285,8 +300,8 @@ const cleanOutfit = raw => ({
   occasion: text(raw.occasion, 20) || 'Alltag',
   favorite: raw.favorite === true,
   example: raw.example === true,
-  createdAt: amount(raw.createdAt) ?? Date.now(),
-  itemIds: Array.isArray(raw.itemIds) ? raw.itemIds.map(String) : []
+  createdAt: created(raw.createdAt),
+  itemIds: idList(raw.itemIds)
 });
 
 // ---------- Einmalig: Kleidung aus der alten App übernehmen ----------
