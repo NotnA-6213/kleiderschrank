@@ -1,13 +1,45 @@
-// Zeichnet ein gemerktes Outfit als Bild zum Teilen
+// Zeichnet ein gemerktes Outfit als Bild zum Teilen, flach oder an der Puppe
 import { photoUrl } from './ui.js';
 import { isCutout } from './photo.js';
 import { layout } from './outfit.js';
 import { measureShapes } from './shape.js';
+import { DOLL_SCALE, dollProblem, dollScene, measureDoll } from './doll.js';
 
 const WIDTH = 1080, HEIGHT = 1350, PAD = 60;
 
-export async function outfitImage(outfit, parts) {
+async function load(url) {
+  const image = new Image();
+  image.src = url;
+  await image.decode();
+  return image;
+}
+
+// Körper oder Kopf der Puppe als Bild, Farben wie .doll im CSS. Der Rand lässt Platz für erhobene Hände.
+async function loadDrawing(content, size) {
+  const shapes = content.replaceAll('class="soft"', 'fill="#000" fill-opacity="0.1" stroke="none"');
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="-20 -20 140 140"><g fill="#D2C4B1" stroke="#A09280" stroke-width="0.5" stroke-linejoin="round">${shapes}</g></svg>`;
+  const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+  try { return await load(url); } finally { URL.revokeObjectURL(url); }
+}
+
+// Legt den Schatten nur auf den Stoff
+function shaded(image, stops, width, height) {
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(width));
+  canvas.height = Math.max(1, Math.round(height));
+  const context = canvas.getContext('2d');
+  context.drawImage(image, 0, 0, canvas.width, canvas.height);
+  context.globalCompositeOperation = 'source-atop';
+  const gradient = context.createLinearGradient(0, 0, canvas.width, 0);
+  stops.forEach(([place, color]) => gradient.addColorStop(Math.min(1, Math.max(0, place)), color));
+  context.fillStyle = gradient;
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  return canvas;
+}
+
+export async function outfitImage(outfit, parts, wantsDoll = false) {
   await measureShapes(parts);
+  if (wantsDoll) await measureDoll(parts);
   const canvas = document.createElement('canvas');
   canvas.width = WIDTH;
   canvas.height = HEIGHT;
@@ -32,11 +64,9 @@ export async function outfitImage(outfit, parts) {
   // Quadrat wie auf der Outfit-Seite, sonst stimmen die Größen nicht
   const side = Math.min(area.width, area.height);
   const startX = PAD + (area.width - side) / 2, startY = top + (area.height - side) / 2;
-  for (const { item, x, y, w, h, at, hem } of layout(parts)) {
-    if (!item.photo) continue;
-    const image = new Image();
-    image.src = photoUrl(item.photo);
-    await image.decode();
+  const drawPiece = async ({ item, x, y, w, h, at, hem, flip, stops }) => {
+    if (!item.photo) return;
+    const image = await load(photoUrl(item.photo));
     const boxWidth = side * w / 100, boxHeight = side * h / 100;
     const scale = Math.min(boxWidth / image.naturalWidth, boxHeight / image.naturalHeight);
     const width = image.naturalWidth * scale, height = image.naturalHeight * scale;
@@ -57,9 +87,23 @@ export async function outfitImage(outfit, parts) {
       context.roundRect(left, upper, width, height, 28);
       context.clip();
     }
-    context.drawImage(image, left, upper, width, height);
+    if (flip) { context.translate(2 * left + width, 0); context.scale(-1, 1); }
+    context.drawImage(stops ? shaded(image, stops, width, height) : image, left, upper, width, height);
     context.restore();
-  }
+  };
+  if (wantsDoll && !dollProblem(parts)) {
+    const scene = dollScene(parts);
+    const drawFigure = async content => context.drawImage(await loadDrawing(content, side * 1.4), startX - side * 0.2, startY - side * 0.2, side * 1.4, side * 1.4);
+    context.save();
+    context.translate(startX + side * 0.5, startY + side * 0.98);   // wie transform-origin im CSS
+    context.scale(DOLL_SCALE, DOLL_SCALE);
+    context.translate(-startX - side * 0.5, -startY - side * 0.98);
+    await drawFigure(scene.body);
+    for (const spot of scene.clothes) await drawPiece(spot);
+    await drawFigure(scene.head);
+    if (scene.hat) await drawPiece(scene.hat);
+    context.restore();
+  } else for (const spot of layout(parts)) await drawPiece(spot);
   const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.88));
   return new File([blob], 'outfit.jpg', { type: 'image/jpeg' });
 }

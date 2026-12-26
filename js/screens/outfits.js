@@ -287,8 +287,13 @@ export function outfits(root) {
 
   // ---------- Gemerkte Outfits ----------
 
-  function renderSaved() {
-    const saved = getOutfits();
+  // Wie beim Kombinieren gewählt: an der Puppe oder flach. Was die Puppe nicht anziehen kann, bleibt flach.
+  async function renderSaved() {
+    const saved = getOutfits(), box = $('saved-grid');
+    if (style === 'doll' && box) {
+      await measureDoll(saved.flatMap(partsOf));
+      if (!box.isConnected) return;
+    }
     if (!saved.length) {
       $('saved').innerHTML = `<div class="empty"><h2>Noch nichts gemerkt</h2><p>Stell ein Outfit zusammen und merk es dir.</p></div>`;
       return;
@@ -296,7 +301,7 @@ export function outfits(root) {
     $('saved-grid').innerHTML = saved.map(outfit => {
       const parts = partsOf(outfit);
       return `<button class="saved tile" data-id="${escapeHtml(outfit.id)}">
-        ${figure(parts)}
+        ${style === 'doll' && !dollProblem(parts) ? dollFigure(parts) : figure(parts)}
         <span class="caption"><span>${escapeHtml(outfit.name)}<small>${escapeHtml(outfit.occasion)}</small></span>${outfit.favorite ? `<span class="favorite">${icon('heart')}<span class="visually-hidden">Favorit</span></span>` : ''}</span>
       </button>`;
     }).join('');
@@ -331,7 +336,7 @@ export function outfits(root) {
       $('o-combine').onclick = () => { combineWith(parts, true); refresh(); scrollTo(0, 0); };
       $('o-share').onclick = async () => {
         sheet.close();
-        try { await handOver(await outfitImage(outfit, parts)); } catch (e) { console.error(e); showToast('Bild konnte nicht erstellt werden'); }
+        try { await handOver(await outfitImage(outfit, parts, style === 'doll')); } catch (e) { console.error(e); showToast('Bild konnte nicht erstellt werden'); }
       };
     }
     $('o-favorite').onclick = async () => { if (await attempt(saveOutfit({ ...outfit, favorite: !outfit.favorite }))) refresh(); };
@@ -347,7 +352,8 @@ export function outfits(root) {
     document.querySelector(`[name="view"][value="${name}"]`).checked = true;
     $('combine').hidden = name !== 'combine';
     $('saved').hidden = name !== 'saved';
-    if (name === 'combine' && slots.length > 1) renderCombine();
+    if (name === 'saved') renderSaved();   // die Darstellung kann inzwischen gewechselt haben
+    else if (slots.length > 1) renderCombine();
   }
   document.querySelectorAll('[name="view"]').forEach(input => { input.onchange = () => show(input.value); });
 
@@ -376,13 +382,12 @@ export function outfits(root) {
     };
     $('save').onclick = () => { $('outfit-name').value = ''; renderOccasions(); openSheet($('sheet')); };
   }
-  renderSaved();
   show(view);
   // Meist schon beim Start der App gemessen, sonst rückt das Bild kurz danach zurecht
   const saved = $('saved');
   measureShapes(items).then(added => {
     if (!added || !saved.isConnected) return;
-    renderSaved();
+    if (view === 'saved') renderSaved();
     if (slots.length > 1 && view === 'combine' && style !== 'rows') renderStage();
   });
 }

@@ -63,18 +63,19 @@ function head(x, chin, neckline, hood) {
     <path class="soft" d="M${n(x + 1.6)} ${n(top + 0.4)} Q${n(x + 5)} ${n(top + 1.4)} ${n(x + 4.8)} ${n(eye - 1.4)} Q${n(x + 4.6)} ${n(chin - 1.8)} ${n(x + 0.6)} ${n(chin - 0.2)} Q${n(x + 3.6)} ${n(eye)} ${n(x + 1.6)} ${n(top + 0.4)}Z"/>`;
 }
 
-// Hell in der Mitte von Rumpf oder Bein, dunkel an den Seiten. Die Maske ist das Foto selbst.
-function shade(spot) {
-  const real = placeOf(spot), url = photoUrl(spot.item.photo), mark = markOf(spot.item), pct = value => `${n(value * 100)}%`;
+// Verlauf für den Schatten als [Stelle, Farbe]: hell in der Mitte von Rumpf oder Bein, dunkel an den Seiten
+function shadeStops(mark) {
   const dark = 'rgba(0,0,0,.36)', light = 'rgba(255,255,255,.17)', none = 'rgba(0,0,0,.03)';
-  let stops;
   if (mark.trousers) {
     const [a, b] = mark.legs.map(leg => leg[0]);
-    stops = `${dark}, ${light} ${pct(a)}, rgba(0,0,0,.26) ${pct((a + b) / 2)}, ${light} ${pct(b)}, ${dark}`;
-  } else {
-    const [a, b] = mark.torso || [0, 1], at = share => pct(a + (b - a) * share);
-    stops = `rgba(0,0,0,.14), rgba(0,0,0,.26) ${at(0)}, ${none} ${at(0.3)}, ${light} ${at(0.45)}, ${none} ${at(0.62)}, rgba(0,0,0,.26) ${at(1)}, rgba(0,0,0,.14)`;
+    return [[0, dark], [a, light], [(a + b) / 2, 'rgba(0,0,0,.26)'], [b, light], [1, dark]];
   }
+  const [a, b] = mark.torso || [0, 1], at = share => a + (b - a) * share;
+  return [[0, 'rgba(0,0,0,.14)'], [at(0), 'rgba(0,0,0,.26)'], [at(0.3), none], [at(0.45), light], [at(0.62), none], [at(1), 'rgba(0,0,0,.26)'], [1, 'rgba(0,0,0,.14)']];
+}
+// Die Maske ist das Foto selbst
+function shade(spot, colors) {
+  const real = placeOf(spot), url = photoUrl(spot.item.photo), stops = colors.map(([place, color]) => `${color} ${n(place * 100)}%`).join(',');
   return `<span class="shade" style="left:${n(real.x)}%;top:${n(real.y)}%;width:${n(real.w)}%;height:${n(real.h)}%;background:linear-gradient(90deg,${stops});-webkit-mask-image:url(${url});mask-image:url(${url})"></span>`;
 }
 
@@ -110,8 +111,10 @@ function hatFor(item, x, chin) {
   return { x: x - w * (dome[0] + dome[1]) / 2, y: chin - 6.7 - h * (box.y + box.h), w, h };
 }
 
-// Wie figure() in outfit.js, nur mit Puppe. Vorher measureDoll() aufrufen und dollProblem() prüfen.
-export function dollFigure(parts, tag = 'span', attributes = () => '') {
+// Alles, was zu zeichnen ist, von hinten nach vorn: Körper, Teile, Kopf, Kopfbedeckung.
+// Vorher measureDoll() aufrufen und dollProblem() prüfen.
+export const DOLL_SCALE = 0.86;   // so viel kleiner als das flache Bild, wie .worn im CSS
+export function dollScene(parts) {
   const hat = parts.find(item => item.kind === 'head' && markOf(item));
   const spots = layout(parts.filter(item => item !== hat));
   const find = key => spots.find(spot => spot.key === key);
@@ -134,14 +137,20 @@ export function dollFigure(parts, tag = 'span', attributes = () => '') {
       return limb([x, y], wrist, 2.1, 1.5, side * 1.2) + hand(...wrist, side);
     }).join('');
 
+  // Die Schuhe liegen über dem Hosensaum, wie im flachen Bild
+  const clothes = spots.filter(spot => spot.key !== 'shoes').map(spot => (spot === top || spot === pants ? { ...spot, stops: shadeStops(markOf(spot.item)) } : spot));
+  return { body, clothes: [...clothes, ...shoeSpots], head: head(neckX, chin, neckline, topMark.hood), hat: hat && { key: 'head', item: hat, ...hatFor(hat, neckX, chin) } };
+}
+
+// Wie figure() in outfit.js, nur mit Puppe
+export function dollFigure(parts, tag = 'span', attributes = () => '') {
+  const scene = dollScene(parts);
   const piece = spot => {
     const { key, item, x, y, w, h, at, hem, flip, twin } = spot;
     const classes = `piece${isCutout(item.photo) ? '' : ' plain'}${at ? ` at-${at}` : ''}${hem ? ' hem' : ''}${flip ? ' flip' : ''}`;
     return `<${tag} class="${classes}" style="left:${n(x)}%;top:${n(y)}%;width:${n(w)}%;height:${n(h)}%" ${attributes(key, item)}${twin && tag === 'button' ? ' tabindex="-1" aria-hidden="true"' : ''}>${picture(item)}${tag === 'button' ? `<span class="visually-hidden">${escapeHtml(item.name)}</span>` : ''}</${tag}>`;
   };
   const drawing = content => `<svg class="doll" viewBox="0 0 100 100" aria-hidden="true">${content}</svg>`;
-  const clothes = spots.filter(spot => spot.key !== 'shoes').map(spot => piece(spot) + (spot === top || spot === pants ? shade(spot) : ''));
-  // Die Schuhe liegen über dem Hosensaum, wie im flachen Bild
-  return `<span class="figure"><span class="worn">${drawing(body)}${clothes.join('')}${shoeSpots.map(piece).join('')}${drawing(head(neckX, chin, neckline, topMark.hood))}${
-    hat ? piece({ key: 'head', item: hat, ...hatFor(hat, neckX, chin) }) : ''}</span></span>`;
+  return `<span class="figure"><span class="worn">${drawing(scene.body)}${scene.clothes.map(spot => piece(spot) + (spot.stops ? shade(spot, spot.stops) : '')).join('')}${
+    drawing(scene.head)}${scene.hat ? piece(scene.hat) : ''}</span></span>`;
 }
