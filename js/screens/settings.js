@@ -71,6 +71,7 @@ export function settings(root) {
     <h2>Über ${APP_NAME}</h2>
     <div class="panel">
       <a class="row" href="#/anleitung">${icon('help')}<span>So geht’s</span>${icon('next')}</a>
+      <a class="row" href="#/funktionen" id="features">${icon('dice')}<span>Funktionen und Ideen<small>Was die App kann, Fragen, was noch kommt</small></span>${icon('next')}</a>
       <div class="row">${icon('phone')}<span>Speicher</span><span class="value">${countText(count, 'Teil', 'Teile')} · ${megabytes} MB</span></div>
       <div class="row">${icon('check')}<span>Version</span><span class="value" id="version">…</span></div>
       <button class="row" id="update">${icon('save')}<span><span id="update-label">Nach Update suchen</span><small id="update-status" role="status">Holt die neueste Version aus dem Internet</small></span></button>

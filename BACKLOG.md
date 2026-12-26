@@ -36,6 +36,7 @@
 - [x] Beispiele erweitert, damit sich Lagen, Würfel, Bundles und alle Arten von Verkäufen damit testen lassen
 - [x] Größenverhältnisse im Outfit-Bild: Oberteile, Hosen und Schuhe passen zueinander
 - [x] Outfits wahlweise „Als Bild“ oder „Als Reihen“ kombinieren
+- [x] Seite „Funktionen und Ideen“ in den Einstellungen: Neues, Funktionen, häufige Fragen, Ideen. Wird mit jedem Update gepflegt (`js/features.js`)
 - [x] Mehrere Jahreszeiten pro Teil, sieben neue Farben, Farbe durch Antippen des Fotos übernehmen
 - [x] Oberteile in „Shirts“ und „Pullis“ mit Arten aufgeteilt, Sortierhilfe für vorhandene Teile
 - [x] Puppe auch bei gemerkten Outfits und im Bild zum Teilen

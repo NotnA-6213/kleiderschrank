@@ -10,13 +10,14 @@ import { balance, listing, sell } from './screens/sell.js';
 import { bundleListing, chooseParts } from './screens/bundle.js';
 import { settings } from './screens/settings.js';
 import { sort } from './screens/sort.js';
+import { features } from './screens/features.js';
 import { guide } from './screens/guide.js';
 import { measureShapes } from './shape.js';
 import { startUpdates } from './update.js';
 
 register({
   schrank: closet, teil: detail, neu: root => edit(root), sortieren: sort, bearbeiten: edit, outfits,
-  verkaufen: sell, anzeige: listing, bundle: bundleListing, 'bundle-teile': chooseParts, bilanz: balance, einstellungen: settings, anleitung: guide
+  verkaufen: sell, anzeige: listing, bundle: bundleListing, 'bundle-teile': chooseParts, bilanz: balance, einstellungen: settings, anleitung: guide, funktionen: features
 });
 
 applyTheme();

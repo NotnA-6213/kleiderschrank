@@ -28,6 +28,8 @@ Hintergrund entfernen (iPhone ab iOS 16): Teil mit der Kamera-App fotografieren,
 
 Anleitung: fünf Bilder beim ersten Start und unter Einstellungen → „So geht’s“, ausführliche Schritte hinter „Genauer erklärt“. Läuft die App schon über das Symbol, entfällt das Bild zum Hinzufügen. Kleine Zeichnungen zum Ausschneiden (beim Einlesen) und zur Sicherung (Einstellungen) erscheinen, bis es einmal geklappt hat.
 
+Funktionen und Ideen: Einstellungen → „Funktionen und Ideen“ zeigt, was neu ist, was die App kann, häufige Fragen und was noch kommen könnte.
+
 Stil: Unter Einstellungen → „Stil“ wechselt man jederzeit zwischen „Schlicht“, „Street“ und „Pop“, jeweils hell oder dunkel. Das ändert nur das Aussehen. Das Symbol auf dem Home-Bildschirm bleibt, wie es beim Hinzufügen war.
 
 Outfits: Oben liegt das ganze Outfit als Bild, unten wischt man durch die Alternativen für das angetippte Teil. „Reihen“ zeigt stattdessen alle Plätze untereinander, jeden mit eigener Wischreihe. „Puppe“ zeigt das Outfit wie getragen: gezeichneter Körper hinter den Teilen, Schatten auf dem Stoff, Kopfbedeckung auf dem Kopf. Hals, Ärmel und Beine misst die App am Umriss, deshalb braucht die Puppe Oberteil und Unterteil als Ausschnitt; ist ein Ärmel nicht eindeutig, fehlt dort die Hand. Bei Schuhen gibt man an, ob ein Schuh oder ein Paar auf dem Foto ist, ein einzelner wird gespiegelt. Gemerkte Outfits und das Bild zum Teilen richten sich nach der gewählten Darstellung: bei „Puppe“ mit Puppe, sonst flach. Die App merkt sich die gewählte Darstellung. „Shirt drunter“ legt ein T-Shirt unter Hoodie oder Pullover, es schaut unten heraus. Die Größen im Bild richten sich nach echten Kleidungslängen, am besten passt es mit Ausschnitten ohne Hintergrund. Dort misst die App Saum und Hosenbund und richtet das Oberteil danach aus. Bei Hosen und Röcken gibt man die Länge an (lang, knielang, kurz), damit kurze Teile kurz bleiben. Was drunter und was drüber passt, ergibt sich aus Kategorie und Art. Extras haben eine Art (Kopf, Schmuck, Tasche, Sonstiges), von jeder passt eins ins Outfit. „Festhalten“ schützt ein Teil vor dem Würfel. Der Würfel bevorzugt lange nicht Getragenes und höchstens eine kräftige Farbe. Ist das Wetter eingeschaltet, nimmt er bei Kälte oder Regen eine Jacke dazu und lässt bei Wärme den Hoodie weg.
@@ -63,6 +65,7 @@ Ohne Bibliotheken und ohne Build. `index.html` mit Live Server öffnen (per Dopp
 | `js/types.js` | Arten von Shirts und Pullis, drunter oder drüber, Einsortieren alter Teile |
 | `js/seasons.js` | Jahreszeiten eines Teils |
 | `js/color-pick.js` | Farbe durch Antippen des Fotos bestimmen |
+| `js/features.js` | Texte der Seite „Funktionen und Ideen“ |
 | `js/offer.js` | Bausteine für Anzeigen: Preisregler, Zustand, Maße, Texte zum Kopieren |
 | `js/sale-photos.js` | Verkaufsfotos in der Anzeige: Felder, Tipps, Aufnehmen und Löschen |
 | `js/ui.js` | Bausteine: Symbole, Chips, Meldungen, Zahlen |
@@ -78,6 +81,8 @@ Ohne Bibliotheken und ohne Build. `index.html` mit Live Server öffnen (per Dopp
 **Sicherheit:** In `index.html` steht eine Schutzregel (Content-Security-Policy). Der Browser führt damit nur eigene Skripte aus und verbindet sich nur mit dem Wetterdienst. Ein neuer Dienst muss dort eingetragen werden. Skripte und `onclick` direkt im HTML funktionieren deshalb nicht, auch das automatische Neuladen von Live Server nicht: nach Änderungen selbst neu laden. Texte vom Nutzer immer mit `escapeHtml` einsetzen, Daten aus Sicherungsdateien immer durch `cleanItem` und Co. in `store.js` schicken.
 
 **Vor jedem Push nach Änderungen an der App:** in `sw.js` die `VERSION` um 1 erhöhen, sonst sehen Handys weiter die alte Version. Neue Dateien dort auch in `FILES` eintragen. Welche Version auf einem Handy läuft, steht in der App unter Einstellungen → „Über WearMe“; daneben gibt es „Nach Update suchen“.
+
+**Bei jedem Update auch `js/features.js` pflegen:** Neues oben in `NEWS` eintragen (gleiche Nummer wie `VERSION`), `FEATURES` und `QUESTIONS` anpassen und Umgesetztes aus `IDEAS` streichen. Neue Ideen aus dem Backlog kommen dort dazu.
 
 Neue Screens in allen drei Stilen ansehen, hell und dunkel. Farben dafür immer über die Variablen (`--ink`, `--card`, `--acc` …) setzen.
 
