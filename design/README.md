@@ -131,3 +131,6 @@ Tipp: In `.github/copilot-instructions.md` eine Zeile ergänzen:
 
 ## Startbildschirm (Entwurf)
 Ordner `start/`: kurze Animation beim Öffnen (1,3 Sekunden, Tippen überspringt) in allen drei Stilen. Adresse: `?stil=schlicht|street|pop&modus=light|dark`, mit `&halt=1` bleibt das fertige Bild stehen. Farben und Schriften kommen aus dem CSS der App. Bei „Bewegung reduzieren“ erscheint ein ruhiges Bild.
+
+## Posen für Klamotten (Entwurf)
+Ordner `posen/`: je drei Alltag-Posen für Oberteil, Hose und Schuhe, dazu was man vermeiden sollte und eine Vorschau als Outfit. Adresse: `?teil=top|pants|shoes|outfit&pose=0|1|2&stil=plain|street|pop&modus=light|dark`. Ärmel und Beine sind Linien aus wenigen Punkten in `posen.js`, neue Posen brauchen nur andere Punkte.

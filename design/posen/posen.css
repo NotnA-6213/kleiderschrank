@@ -1,0 +1,20 @@
+/* Entwurf: Posen für Klamotten. Farben und Zeichenstil kommen aus dem CSS der App. */
+.topbar { grid-template-columns: 1fr; }
+.pose { height: min(46vh, 380px); border-radius: 28px; }
+.pose.outfit { height: min(66vh, 560px); }
+[data-look="street"] .pose { border-radius: 2px; }
+.pose path.guide { stroke: var(--acc); stroke-width: 4; stroke-dasharray: 2 11; }
+.pose .word .letter { stroke: var(--pen); }
+.bad .sketch path.no { stroke: var(--error, var(--acc)); stroke-width: 15; }
+#content { display: grid; gap: 14px; }
+#content h2 { font-size: 26px; }
+.tip { color: var(--mute); }
+.picks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.picks button, .picks .bad { display: grid; gap: 6px; font-size: 13px; font-weight: 600; text-align: center; }
+.picks .sketch { height: auto; aspect-ratio: 1; border-radius: 18px; }
+.picks .sketch .word, .picks .sketch .guide { display: none; }
+.picks [aria-pressed="true"] .sketch { outline: 3px solid var(--ink); outline-offset: 2px; }
+.bad { color: var(--mute); }
+.view { color: var(--mute); }
+.view summary { min-height: 44px; display: flex; align-items: center; }
+.view .wrap { margin-bottom: 8px; }
