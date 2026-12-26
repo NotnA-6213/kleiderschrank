@@ -134,3 +134,6 @@ Ordner `start/`: kurze Animation beim Öffnen (1,3 Sekunden, Tippen überspringt
 
 ## Posen für Klamotten (Entwurf)
 Ordner `posen/`: je drei Posen für Oberteil, Hose und Schuhe zu Alltag, Sport und Business, dazu was man vermeiden sollte und eine Vorschau als Outfit. Adresse: `?teil=top|pants|shoes|outfit&thema=daily|sport|business&pose=0|1|2&stil=plain|street|pop&modus=light|dark`. Ärmel und Beine sind Linien aus wenigen Punkten in `posen.js`, neue Posen brauchen nur andere Punkte. Regeln aus dem Test: Schuhe müssen sich berühren, sonst schneidet das iPhone nur einen aus. Lange Hosen höchstens zwei Drittel so breit wie hoch, sonst hält die App sie für kurz.
+
+## Kleidung wie getragen (Entwurf)
+Ordner `puppe/`: gezeichnete Puppe hinter dem Outfit-Bild, dazu Schatten auf dem Stoff. Nutzt die Anordnung und die Beispielteile der App, braucht deshalb einen Server (Live Server oder GitHub Pages) und speichert nichts. Adresse: `?puppe=none|mannequin|sketched&outfit=0..4&schatten=0|1&stil=plain|street|pop&modus=light|dark`. Hals, Ärmel und Beine sind für die Beispiele fest eingetragen (`MARKS`), in der App müssten sie aus dem Foto gemessen werden.
