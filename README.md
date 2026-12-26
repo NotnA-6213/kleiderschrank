@@ -30,7 +30,7 @@ Favoriten: Auf der Detailseite legt das Herz am Foto ein Teil zu den Lieblingste
 
 Maße: In der Anzeige lassen sich freiwillig Maße in cm eintragen, je nach Kategorie andere. Unter jedem Feld steht, wo man misst. Die Maße stehen dann von selbst in der Beschreibung, jedes in einer eigenen Zeile, bei Bundles kurz hinter jedem Teil. Selbst geschriebener Text bleibt dabei erhalten.
 
-Verkaufsfotos: In der Anzeige gibt es fünf freiwillige Felder (Vorne, Hinten, Etikett, Mängel, Angezogen), Zeichnungen zeigen, was darauf gehört. Die Fotos erscheinen nur beim Verkaufen und kommen mit in die Sicherung.
+Verkaufsfotos: In der Anzeige gibt es fünf freiwillige Felder (Vorne, Hinten, Etikett, Mängel, Angezogen), Zeichnungen zeigen, was darauf gehört. Die Fotos erscheinen nur beim Verkaufen und kommen mit in die Sicherung. „Alle Fotos sichern“ gibt sie gesammelt weiter (iPhone: Teilen-Menü → „Bilder sichern“, Android: „Downloads“), auch beim Bundle. Löschen lassen sie sich beim Eintragen des Verkaufs oder später in der Bilanz.
 
 Bundles: Unter Verkaufen → „Bundle erstellen“ mehrere Teile auswählen, zum Beispiel drei T-Shirts, und mit einem Gesamtpreis als eine Anzeige kopieren. Nach dem Verkauf trägt man einmal den Gesamtpreis ein. In der Bilanz steht das Bundle als ein Eintrag.
 

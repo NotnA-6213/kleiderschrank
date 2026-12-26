@@ -1,6 +1,7 @@
 // Bausteine für Anzeigen: Preisregler, Zustand, Titel und Text zum Kopieren. Für einzelne Teile und Bundles.
 import { CONDITIONS, MEASURES, MEASURES_OF } from './store.js';
 import { isAndroid } from './device.js';
+import { salePhotoSize, withoutSalePhotos } from './sale-photos.js';
 import { isBottom } from './outfit.js';
 import { $, chip, escapeHtml, euro, fill, icon, openSheet, parseEuro, resultBadge, showToast } from './ui.js';
 
@@ -41,8 +42,9 @@ export function offerForm({ start, cost, lastStep, extra = '' }) {
     <section>
       <h3>So geht’s weiter</h3>
       <ol class="steps numbered" style="margin-top: 0">
+        <li>Verkaufsfotos sichern, falls du welche hast</li>
         <li>„Alles kopieren“ und Vinted öffnen</li>
-        <li>Fotos auswählen, Titel und Text einfügen</li>
+        <li>Gesicherte Fotos auswählen, Titel und Text einfügen</li>
         <li>${lastStep}</li>
       </ol>
       ${vintedLinks}
@@ -181,6 +183,8 @@ export const soldSheet = parts => `<dialog class="sheet" id="sheet" aria-labelle
       <h2 id="sheet-title">Glückwunsch! Für wie viel?</h2>
       <label class="field" style="margin-top: 18px">Verkaufspreis in Euro<input id="sold-price" inputmode="decimal" required autocomplete="off"></label>
       ${costFields(parts.filter(item => item.price === null))}
+      <div class="panel" id="sold-photos"><label class="row"><span>Verkaufsfotos gleich löschen<small id="sold-photos-size"></small></span>
+        <input type="checkbox" role="switch" class="switch" id="drop-photos"></label></div>
       <p class="error" id="sold-error" role="alert"></p>
       <div class="actions">
         <button type="button" class="pill secondary" id="cancel">Abbrechen</button>
@@ -189,11 +193,20 @@ export const soldSheet = parts => `<dialog class="sheet" id="sheet" aria-labelle
     </form>
   </dialog>`;
 
-// onSold bekommt den Verkaufspreis und eine Funktion, die fehlende Kaufpreise ergänzt
-export function connectSold(onSold) {
+// getParts liefert die Teile mit ihren aktuellen Fotos.
+// onSold bekommt den Verkaufspreis und eine Funktion, die fehlende Kaufpreise ergänzt und auf Wunsch die Verkaufsfotos entfernt
+export function connectSold(getParts, onSold) {
   const form = $('sold-form');
   connectCosts(form);
-  $('sold').onclick = () => { $('sold-price').value = $('range').value; $('sold-error').textContent = ''; openSheet($('sheet')); };
+  $('sold').onclick = () => {
+    const size = salePhotoSize(getParts());
+    $('sold-photos').hidden = !size;
+    $('sold-photos-size').textContent = `${size}. Geht auch später in der Bilanz, wenn alles geklappt hat.`;
+    $('drop-photos').checked = false;
+    $('sold-price').value = $('range').value;
+    $('sold-error').textContent = '';
+    openSheet($('sheet'));
+  };
   $('cancel').onclick = () => $('sheet').close();
   form.onsubmit = event => {
     event.preventDefault();
@@ -201,6 +214,6 @@ export function connectSold(onSold) {
     const withCost = readCosts(form);
     if (price === null || !withCost) { $('sold-error').textContent = NO_NUMBER; return; }
     $('sheet').close();   // schließt sofort, damit nicht doppelt gespeichert wird
-    onSold(price, withCost);
+    onSold(price, $('drop-photos').checked ? item => withoutSalePhotos(withCost(item)) : withCost);
   };
 }

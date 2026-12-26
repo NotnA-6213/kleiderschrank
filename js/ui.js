@@ -177,20 +177,25 @@ export async function attempt(promise) {
 // Auf dem iPhone öffnet sich das Teilen-Menü ("In Dateien sichern"), sonst lädt der Browser die Datei.
 // Chrome teilt nur bestimmte Dateien, Sicherungen (JSON) gehören nicht dazu. Android lädt sie deshalb immer herunter.
 // onDone läuft nur, wenn die Datei wirklich weitergegeben wurde.
+// Verkaufsfotos (als Liste) landen auf Android auch als Download, denn das Teilen-Menü dort kann sie nicht in der Galerie ablegen.
 export async function handOver(file, onDone = () => {}, retry = false) {
-  const downloadOnly = isAndroid && file.type === 'application/json';
-  if (!downloadOnly && navigator.canShare?.({ files: [file] })) {
-    try { await navigator.share({ files: [file] }); onDone(); return; } catch (error) {
+  const files = [file].flat();
+  const downloadOnly = isAndroid && (Array.isArray(file) || file.type === 'application/json');
+  if (!downloadOnly && navigator.canShare?.({ files })) {
+    try { await navigator.share({ files }); onDone(); return; } catch (error) {
       if (error.name === 'AbortError') return;
       // Vorbereitung hat zu lange gedauert: iOS will dann noch einen Tipp
       // Klappt auch der nicht, wird die Datei heruntergeladen
       if (error.name === 'NotAllowedError' && !retry) { showToast('Datei ist fertig', 'Sichern', () => handOver(file, onDone, true)); return; }
     }
   }
-  const link = document.createElement('a');
-  link.href = URL.createObjectURL(file);
-  link.download = file.name;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+  for (const each of files) {
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(each);
+    link.download = each.name;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+    if (files.length > 1) await new Promise(resolve => setTimeout(resolve, 300));   // sonst verschluckt der Browser Dateien
+  }
   onDone();
 }

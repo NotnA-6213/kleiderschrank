@@ -1,6 +1,7 @@
 // Verkaufsfotos: eigene Fotos nur für die Anzeige. Leere Felder zeigen mit einer Zeichnung, was darauf gehört.
 import { SALE_PHOTOS } from './store.js';
-import { $, countText, icon, openSheet, photoUrl, showToast } from './ui.js';
+import { $, countText, handOver, icon, openSheet, photoUrl, showToast } from './ui.js';
+import { isAndroid } from './device.js';
 import { preparePhoto } from './photo.js';
 import { sketch } from './sketches.js';
 
@@ -16,9 +17,39 @@ const shown = (key, photos) => (photos?.[key] ? `<img src="${photoUrl(photos[key
 export const salePhotoCount = item => Object.keys(item.salePhotos ?? {}).length;
 export const salePhotoText = item => (salePhotoCount(item) ? countText(salePhotoCount(item), 'Verkaufsfoto', 'Verkaufsfotos') : '');
 
+
+// ---------- Weitergeben und aufräumen ----------
+
+const photosOf = items => items.flatMap(item => Object.keys(SALE_PHOTOS).filter(key => item.salePhotos?.[key]).map(key => ({ item, key, photo: item.salePhotos[key] })));
+const countPhotos = items => countText(photosOf(items).length, 'Foto', 'Fotos');
+// z. B. „3 Fotos, 0,8 MB“, leer ohne Fotos
+export function salePhotoSize(items) {
+  const photos = photosOf(items);
+  const megabytes = photos.reduce((sum, { photo }) => sum + photo.size, 0) / 1e6;
+  return photos.length ? `${countPhotos(items)}, ${Math.max(0.1, megabytes).toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} MB` : '';
+}
+export const withoutSalePhotos = item => ({ ...item, salePhotos: null });
+
+const fileName = ({ item, key, photo }, i) => `${String(i + 1).padStart(2, '0')}-${`${item.name}-${SALE_PHOTOS[key]}`.replace(/[^\p{L}\p{N}]+/gu, '-')}.${photo.type === 'image/jpeg' ? 'jpg' : photo.type.split('/')[1]}`;
+export const saveButton = '<div id="sale-save"></div>';
+// Knopf für alle Fotos auf einmal, erscheint erst, wenn es welche gibt
+export function showSaveButton(items) {
+  const count = photosOf(items).length;
+  $('sale-save').innerHTML = count ? `<button type="button" class="pill secondary wide">${icon('save')}${count > 1 ? `Alle ${count} Fotos` : 'Foto'} sichern</button>
+    <p class="lead">${isAndroid ? 'Sie landen in „Downloads“. Von dort' : `Wähle im Menü „${count > 1 ? `${count} Bilder` : 'Bild'} sichern“. Aus der Fotos-App`} wählst du sie in Vinted aus.</p>` : '';
+  if (!count) return;
+  // Ohne Umwege direkt beim Tippen, sonst erlaubt das iPhone das Teilen nicht
+  $('sale-save').firstElementChild.onclick = () => handOver(
+    photosOf(items).map((entry, i) => new File([entry.photo], fileName(entry, i), { type: entry.photo.type })),
+    () => showToast(isAndroid ? 'Fotos liegen in „Downloads“' : 'Fotos weitergegeben'));
+}
+
+// ---------- Felder in der Anzeige ----------
+
 export const salePhotoFields = () => `<section id="sale-photos">
     <h3>Verkaufsfotos, freiwillig</h3>
     <div class="sale-photos" id="sale-grid"></div>
+    ${saveButton}
     <p class="lead">Nur hier beim Verkaufen zu sehen, nicht im Schrank.</p>
     <dialog class="sheet" id="sale-sheet" aria-labelledby="sale-title">
       <div class="grip"></div>
@@ -34,8 +65,9 @@ export const salePhotoFields = () => `<section id="sale-photos">
     </dialog>
   </section>`;
 
-// getPhotos liefert den aktuellen Stand, save speichert ihn und gibt true zurück, wenn es geklappt hat
-export function connectSalePhotos(getPhotos, save) {
+// getItem liefert den aktuellen Stand, save speichert ihn und gibt true zurück, wenn es geklappt hat
+export function connectSalePhotos(getItem, save) {
+  const getPhotos = () => getItem().salePhotos;
   const grid = $('sale-grid');
   const sheet = $('sale-sheet');
   let current = 'front';
@@ -43,6 +75,7 @@ export function connectSalePhotos(getPhotos, save) {
   function render() {
     grid.innerHTML = Object.entries(SALE_PHOTOS).map(([key, label]) => `<button type="button" data-key="${key}" aria-label="${label}: ${getPhotos()?.[key] ? 'Foto ansehen' : 'Foto hinzufügen'}">
       <span class="sale-tile">${shown(key, getPhotos())}${getPhotos()?.[key] ? '' : `<span class="sale-plus">${icon('plus')}</span>`}</span>${label}</button>`).join('');
+    showSaveButton([getItem()]);
   }
   async function change(key, photo) {
     const next = { ...getPhotos() };

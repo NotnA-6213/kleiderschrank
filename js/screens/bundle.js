@@ -2,7 +2,7 @@
 import { CATEGORIES, CONDITIONS, bundleOf, bundleParts, getBundle, getItems, newId, removeBundle, saveBundle, saveItems, today } from '../store.js';
 import { $, attempt, chip, countText, escapeHtml, euro, fill, icon, picture, showToast } from '../ui.js';
 import { asking, connectOffer, connectSold, copyAllButton, measureText, offerForm, soldButton, soldSheet, sum } from '../offer.js';
-import { salePhotoText } from '../sale-photos.js';
+import { salePhotoText, saveButton, showSaveButton } from '../sale-photos.js';
 import { back, go, refresh } from '../router.js';
 
 // Eigener Preis gilt nur, solange noch alle Teile dabei sind. Sonst die Summe der Einzelpreise,
@@ -125,6 +125,7 @@ export function bundleListing(root, id) {
         <span class="photo">${picture(item)}</span>
         <span><strong>${escapeHtml(item.name)}</strong><small>${asking(item) === null ? 'Preis offen' : `Einzeln ${euro(asking(item))}`}${salePhotoText(item) && ` · ${salePhotoText(item)}`}</small></span>${icon('next')}</a>`).join('')}</div>
       <p class="lead" style="margin-top: 8px">Maße und Verkaufsfotos kommen beim einzelnen Teil dazu.</p>
+      ${saveButton}
     </section>
     <button class="text-button" id="dissolve">Bundle auflösen</button>
   </div>
@@ -146,7 +147,8 @@ export function bundleListing(root, id) {
   });
   $('text').rows = Math.min(10, parts.length + 4);
 
-  connectSold(async (price, withCost) => {
+  showSaveButton(parts);
+  connectSold(() => parts, async (price, withCost) => {
     const shares = splitPrice(price, parts);
     const sale = newId();
     if (!await attempt(saveItems(parts.map((item, i) => ({ ...withCost(item), sold: { price: shares[i], date: today(), bundle: sale } }))))) return;

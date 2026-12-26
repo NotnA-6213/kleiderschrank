@@ -596,3 +596,7 @@ button.list-row { width: 100%; text-align: left; }
 .sale-view .sketch { height: 100%; padding: 14px; border-radius: 20px; }
 [data-look="street"] .sale-tile, [data-look="street"] .sale-plus { border-radius: 2px; }
 [data-look="pop"] .sale-tile { border-radius: 24px; }
+#sale-save { margin: 14px 0 10px; }
+#sale-save:empty { display: none; }
+#sale-save .lead { margin-top: 8px; }
+#sold-photos small { overflow-wrap: anywhere; }

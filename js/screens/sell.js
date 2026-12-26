@@ -2,7 +2,7 @@
 import { bundleOf, bundleParts, getBundles, getItem, getItems, getSold, getVinted, removeItems, saveItems, saveVinted, today, updateItem } from '../store.js';
 import { $, ago, attempt, countText, daysSince, escapeHtml, euro, icon, openSheet, parseEuro, picture, resultBadge, showToast, signedEuro } from '../ui.js';
 import { NO_NUMBER, asking, connectCosts, connectMeasures, connectOffer, connectSold, copyAllButton, costFields, measureFields, measureLines, offerForm, readCosts, soldButton, soldSheet, sum, vintedLinks } from '../offer.js';
-import { connectSalePhotos, salePhotoFields } from '../sale-photos.js';
+import { connectSalePhotos, salePhotoFields, salePhotoSize, withoutSalePhotos } from '../sale-photos.js';
 import { bundleAsking, bundleName, collage } from './bundle.js';
 import { back, go, refresh } from '../router.js';
 
@@ -102,7 +102,7 @@ export function listing(root, id) {
     replaceLines(before, measureLines(item));
   });
 
-  connectSalePhotos(() => item.salePhotos, async salePhotos => {
+  connectSalePhotos(() => item, async salePhotos => {
     const before = item.salePhotos;
     item = { ...item, salePhotos };
     const saved = await attempt(saveItems([item]));
@@ -111,7 +111,7 @@ export function listing(root, id) {
   });
 
   $('back').onclick = () => back('verkaufen');
-  connectSold(async (price, withCost) => {
+  connectSold(() => [item], async (price, withCost) => {
     const before = item;
     if (!await attempt(updateItem(withCost(item), { sold: { price, date: today() } }))) return;
     go('bilanz', { replace: true });
@@ -237,6 +237,7 @@ export function balance(root) {
       <div class="panel">
         ${missing.length ? '' : `<button class="row" id="s-price">${icon('edit')}<span>Kaufpreis ändern</span></button>`}
         <button class="row" id="s-return">${icon('hanger')}<span>Doch nicht verkauft<small>${several ? 'Alle Teile kommen' : 'Kommt'} zurück in den Schrank</small></span></button>
+        ${salePhotoSize(parts) ? `<button class="row" id="s-photos">${icon('image')}<span>Verkaufsfotos löschen<small>${salePhotoSize(parts)}</small></span></button>` : ''}
         <button class="row" id="s-delete">${icon('trash')}<span>Eintrag löschen</span></button>
       </div>`;
     const costs = $('s-costs');
@@ -267,6 +268,12 @@ export function balance(root) {
       if (!await attempt(saveItems(parts.map(item => ({ ...item, sold: null }))))) return;
       refresh();
       showToast(several ? 'Alle Teile liegen wieder im Schrank' : `${name} liegt wieder im Schrank`, 'Rückgängig', undo);
+    };
+    if ($('s-photos')) $('s-photos').onclick = async () => {
+      $('sheet').close();
+      if (!await attempt(saveItems(parts.map(withoutSalePhotos)))) return;
+      refresh();
+      showToast('Verkaufsfotos gelöscht', 'Rückgängig', undo);
     };
     $('s-delete').onclick = async () => {
       if (!await attempt(removeItems(parts.map(item => item.id)))) return;
