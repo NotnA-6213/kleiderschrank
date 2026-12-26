@@ -21,6 +21,10 @@
 .doll .hair { fill: var(--edge); stroke: none; }
 .doll .soft { fill: rgba(0, 0, 0, 0.1); stroke: none; }
 
-/* Dunkler zu den Seiten hin, dadurch wirkt der Stoff rund. Die Maske ist das Foto selbst. */
-.shade-on { position: absolute; background: linear-gradient(90deg, rgba(0,0,0,.42), rgba(0,0,0,.04) 34%, rgba(255,255,255,.2) 46%, rgba(0,0,0,.04) 62%, rgba(0,0,0,.42)); -webkit-mask-size: 100% 100%; mask-size: 100% 100%; pointer-events: none; }
-.shade-on.legs { background: linear-gradient(90deg, rgba(0,0,0,.34), rgba(255,255,255,.14) 26%, rgba(0,0,0,.3) 49%, rgba(0,0,0,.3) 51%, rgba(255,255,255,.14) 74%, rgba(0,0,0,.34)); }
+/* Schatten: der Verlauf kommt aus puppe.js, die Maske ist das Foto selbst */
+.shade-on { position: absolute; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; pointer-events: none; }
+
+.pick { position: relative; display: inline-flex; align-items: center; cursor: pointer; }
+.pick input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.pick:focus-within { outline: 2px solid var(--ink); outline-offset: 2px; }
+.own-note { color: var(--mute); margin-top: 8px; }

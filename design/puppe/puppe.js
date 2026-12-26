@@ -1,24 +1,28 @@
 // Entwurf: gezeichnete Puppe hinter dem Outfit-Bild. Anordnung und Beispielteile kommen aus der App, gespeichert wird nichts.
 // Adresse: ?puppe=none|mannequin|sketched&outfit=0..4&schatten=0|1&stil=plain|street|pop&modus=light|dark
 import { createExamples } from '../../js/examples.js';
-import { layout } from '../../js/outfit.js';
+import { isBottom, isTop, layout } from '../../js/outfit.js';
 import { measureShapes } from '../../js/shape.js';
 import { photoUrl } from '../../js/ui.js';
+import { preparePhoto } from '../../js/photo.js';
+import { measureBottom, measureTop } from './messen.js';
 
 const { items } = createExamples();
-const get = id => items.find(item => item.id === `example-${id}`);
+const own = {};   // eigene Ausschnitte, nur solange die Seite offen ist
+const get = id => own[id] || items.find(item => item.id === `example-${id}`);
 
-// Wo Hals, Ärmel und Beine der gezeichneten Beispiele liegen. box = Bildausschnitt: x, y, Breite, Höhe.
-// In der App müsste sie das aus dem Foto messen.
-const TEE = { box: [15, 56, 170, 153], neck: [100, 75], sleeves: [[31, 127], [169, 127]], bare: true };
-const HOODIE = { box: [17, 27, 166, 182], neck: [100, 73], sleeves: [[32, 186], [168, 186]], hood: true };
-const PANTS = { box: [49, 33, 102, 186], legs: [[69, 214], [131, 214]] };
-const MARKS = {
-  hoodie: HOODIE, zipper: HOODIE, basic: TEE, schwarz: TEE, trikot: TEE, ringel: TEE, cargo: PANTS, jeans: PANTS,
-  shorts: { box: [43, 69, 114, 108], legs: [[69, 170], [131, 170]] }, rock: { box: [47, 69, 106, 97], legs: [[84, 156], [116, 156]] },
-  sneaker: { box: [19, 91, 166, 84], width: 20, opening: 0.17 }, boots: { box: [35, 61, 147, 124], width: 17.5, opening: 0.25 },
-  cap: { box: [40, 75, 153, 88] }, jacke: { box: [17, 36, 166, 173] }
-};
+// Hals, Ärmel und Beine misst messen.js. Nur Schuhe und Cap sind für die Beispiele noch von Hand eingetragen:
+// ob ein Foto einen Schuh oder ein Paar zeigt, lässt sich am Umriss nicht sicher erkennen.
+const SHOES = { sneaker: { ratio: 166 / 84, width: 20, opening: 0.17 }, boots: { ratio: 147 / 124, width: 17.5, opening: 0.25 } };
+const CAP_RATIO = 153 / 88;
+const marks = new Map();   // Foto -> Messwerte
+async function measure(ids) {
+  for (const item of ids.map(get)) {
+    if (marks.has(item.photo)) continue;
+    if (isTop(item.category)) marks.set(item.photo, await measureTop(item.photo));
+    else if (isBottom(item.category)) marks.set(item.photo, await measureBottom(item.photo));
+  }
+}
 const OUTFITS = [
   ['Hoodie', ['hoodie', 'cargo', 'sneaker']], ['Kurze Hose', ['basic', 'shorts', 'sneaker', 'cap']], ['Rock', ['ringel', 'rock', 'boots']],
   ['Mit Jacke', ['trikot', 'jeans', 'sneaker', 'jacke']], ['Zwei Lagen', ['zipper', 'schwarz', 'jeans', 'boots']]
@@ -33,14 +37,11 @@ const idOf = item => item.id.replace('example-', '');
 
 // Das Bild füllt seinen Platz nicht immer ganz aus: hier liegt es wirklich
 function placeOf({ item, x, y, w, h, at }) {
-  const [, , bw, bh] = MARKS[idOf(item)].box, width = Math.min(w, h * bw / bh), height = width * bh / bw;
+  const { ratio } = marks.get(item.photo), width = Math.min(w, h * ratio), height = width / ratio;
   return { x: x + (w - width) / 2, y: at === 'top' ? y : at === 'bottom' ? y + h - height : y + (h - height) / 2, w: width, h: height };
 }
-// Punkt aus der Zeichnung eines Teils in Prozent der Fläche
-const point = (spot, [px, py]) => {
-  const { box } = MARKS[idOf(spot.item)], real = placeOf(spot);
-  return [real.x + (px - box[0]) / box[2] * real.w, real.y + (py - box[1]) / box[3] * real.h];
-};
+// Messpunkt eines Teils in Prozent der Fläche
+const point = (spot, [px, py]) => { const real = placeOf(spot); return [real.x + px * real.w, real.y + py * real.h]; };
 const n = value => value.toFixed(2);
 
 // Glied mit unterschiedlicher Dicke, oben und unten
@@ -62,9 +63,19 @@ function headOf(type, x, chin, neckline, hood) {
 }
 
 const piece = ({ item, x, y, w, h, at, hem, flip }) => `<span class="piece${at ? ` at-${at}` : ''}${hem ? ' hem' : ''}${flip ? ' flip' : ''}" style="left:${n(x)}%;top:${n(y)}%;width:${n(w)}%;height:${n(h)}%"><img src="${photoUrl(item.photo)}" alt="" class="cutout"></span>`;
+// Hell in der Mitte von Rumpf oder Bein, dunkel an den Seiten
 function shade(spot) {
-  const real = placeOf(spot), url = photoUrl(spot.item.photo);
-  return `<span class="shade-on${spot.key === 'pants' ? ' legs' : ''}" style="left:${n(real.x)}%;top:${n(real.y)}%;width:${n(real.w)}%;height:${n(real.h)}%;-webkit-mask-image:url(${url});mask-image:url(${url})"></span>`;
+  const real = placeOf(spot), url = photoUrl(spot.item.photo), mark = marks.get(spot.item.photo), pct = value => `${n(value * 100)}%`;
+  const dark = 'rgba(0,0,0,.36)', light = 'rgba(255,255,255,.17)', none = 'rgba(0,0,0,.03)';
+  let stops;
+  if (mark.trousers) {
+    const [a, b] = mark.legs.map(leg => leg[0]);
+    stops = `${dark}, ${light} ${pct(a)}, rgba(0,0,0,.26) ${pct((a + b) / 2)}, ${light} ${pct(b)}, ${dark}`;
+  } else {
+    const [a, b] = mark.torso || [0, 1], at = share => pct(a + (b - a) * share);
+    stops = `rgba(0,0,0,.14), rgba(0,0,0,.26) ${at(0)}, ${none} ${at(0.3)}, ${light} ${at(0.45)}, ${none} ${at(0.62)}, rgba(0,0,0,.26) ${at(1)}, rgba(0,0,0,.14)`;
+  }
+  return `<span class="shade-on" style="left:${n(real.x)}%;top:${n(real.y)}%;width:${n(real.w)}%;height:${n(real.h)}%;background:linear-gradient(90deg,${stops});-webkit-mask-image:url(${url});mask-image:url(${url})"></span>`;
 }
 
 function drawFigure(ids, type, shaded) {
@@ -75,37 +86,38 @@ function drawFigure(ids, type, shaded) {
   const spots = layout(ids.filter(id => id !== 'cap').map(get));
   const find = key => spots.find(spot => spot.key === key);
   const top = find('top'), pants = find('pants'), shoes = find('shoes');
-  const marks = MARKS[idOf(top.item)];
-  const [neckX, neckline] = point(top, marks.neck);
-  const chin = marks.hood ? neckline + 0.4 : neckline - 3.4;
-  const hands = marks.sleeves.map(sleeve => point(top, sleeve)), ankles = MARKS[idOf(pants.item)].legs.map(leg => point(pants, leg));
+  const mark = marks.get(top.item.photo), legs = marks.get(pants.item.photo);
+  const [neckX, neckline] = point(top, mark.neck);
+  const chin = mark.hood ? neckline + 0.4 : neckline - 3.4;
+  const ankles = legs.legs.map(leg => point(pants, leg));
+  const [waistX, waist] = point(pants, [legs.waist, 0.08]);
 
   // Schuhe: aus einem Schuh wird ein Paar, die Spitzen zeigen nach außen
-  const { box, width, opening } = MARKS[idOf(shoes.item)], height = width * box[3] / box[2];
+  const { ratio, width, opening } = SHOES[idOf(shoes.item)], height = width / ratio;
   const pair = ankles.map(([ax], i) => {
-    const out = i ? 1 : -1, foot = neckX + (ax - neckX) * 0.86;
+    const out = i ? 1 : -1, foot = waistX + (ax - waistX) * 0.86;
     return { ...shoes, key: 'shoes', flip: i === 0, foot, at: 'bottom', x: i ? foot - width * opening : foot - width * (1 - opening), y: 98.5 - height, w: width, h: height, out };
   });
 
-  const [waistX, waist] = point(pants, [100, MARKS[idOf(pants.item)].box[1] + 14]);
   const body = `<path d="M${n(neckX - 6)} ${n(neckline + 3)} H${n(neckX + 6)} L${n(waistX + 6.5)} ${n(waist)} H${n(waistX - 6.5)}Z"/>`
     + ankles.map(([ax, ay], i) => limb([ax, ay - 3], [pair[i].foot, 98.5 - height * 0.7], 3.2, 2.2, i ? 0.5 : -0.5)).join('')
-    + hands.map(([hx, hy], i) => {
-      const side = i ? 1 : -1;
-      if (!marks.bare) return hand(hx, hy, side);
-      const wrist = [hx + side * 0.6, hy + 17.5];
-      return limb([hx - side * 0.8, hy - 4], wrist, 2.5, 1.5, side * 1.6) + hand(...wrist, side);
+    + mark.sleeves.map((sleeve, i) => {
+      if (!sleeve) return '';   // Hand liegt in der Hüfte
+      const side = i ? 1 : -1, [hx, hy] = point(top, [sleeve.x, sleeve.y]);
+      if (!sleeve.short) return `<g transform="rotate(${n(sleeve.angle)} ${n(hx)} ${n(hy)})">${hand(hx, hy, side)}</g>`;
+      const wrist = [hx + side * 1.6, hy + 19.5];
+      return limb([hx, hy], wrist, 2.1, 1.5, side * 1.2) + hand(...wrist, side);
     }).join('');
   let hat = '';
   if (ids.includes('cap')) {
-    const w = 15.2, h = w * MARKS.cap.box[3] / MARKS.cap.box[2];
+    const w = 15.2, h = w / CAP_RATIO;
     hat = piece({ item: get('cap'), x: neckX - w * 0.38, y: chin - 15.4, w, h });
   }
   const order = [...spots.filter(spot => spot.key === 'jacket'), pants, ...pair, ...spots.filter(spot => ['under', 'top'].includes(spot.key))];
   return `<div class="figure" role="img" aria-label="${label}"><div class="worn">
     <svg class="doll ${type}" viewBox="0 0 100 100" aria-hidden="true">${body}</svg>
     ${order.map(spot => (spot.key === 'shoes' ? piece(spot) : draw(spot))).join('')}
-    <svg class="doll ${type}" viewBox="0 0 100 100" aria-hidden="true">${headOf(type, neckX, chin, neckline, marks.hood)}</svg>${hat}</div></div>`;
+    <svg class="doll ${type}" viewBox="0 0 100 100" aria-hidden="true">${headOf(type, neckX, chin, neckline, mark.hood)}</svg>${hat}</div></div>`;
 }
 
 // ---------- Bedienung ----------
@@ -127,9 +139,11 @@ function chips(id, key, names) {
     return button;
   }));
 }
-function render() {
+async function render() {
+  const ids = OUTFITS[state.outfit][1];
+  await measure(ids);
   Object.assign(document.documentElement.dataset, { look: state.look, theme: state.theme });
-  $('stage').innerHTML = drawFigure(OUTFITS[state.outfit][1], state.doll, state.shading === '1' && state.doll !== 'none');
+  $('stage').innerHTML = drawFigure(ids, state.doll, state.shading === '1' && state.doll !== 'none');
   $('shading').parentElement.hidden = state.doll === 'none';   // die App hat heute keinen Schatten
   $('note').textContent = NOTES[state.doll];
   chips('outfits', 'outfit', Object.fromEntries(OUTFITS.map(([name], i) => [i, name])));
@@ -139,5 +153,26 @@ function render() {
 }
 $('dolls').innerHTML = Object.entries(DOLLS).map(([value, label]) => `<label><input type="radio" name="doll" value="${value}"${value === state.doll ? ' checked' : ''}><span>${label}</span></label>`).join('');
 $('dolls').onchange = event => { state.doll = event.target.value; render(); };
+
+// Eigene Ausschnitte: die Seite zeigt sie nur an, sie werden weder gespeichert noch verschickt
+async function takeOwn(event) {
+  const input = event.target, file = input.files[0];
+  if (!file) return;
+  const top = input.id === 'own-top', like = OUTFITS[state.outfit][1].map(get).find(item => (top ? isTop : isBottom)(item.category));
+  try {
+    const photo = await preparePhoto(file);
+    const key = top ? 'owntop' : 'ownpants';
+    own[key] = { ...(like || get(top ? 'basic' : 'jeans')), id: `example-${key}`, name: top ? 'Eigenes Oberteil' : 'Eigene Hose', photo };
+    if (!top) delete own[key].length;
+    await measureShapes([own[key]]);
+    OUTFITS[5] = ['Eigenes', [own.owntop ? 'owntop' : 'basic', own.ownpants ? 'ownpants' : 'jeans', 'sneaker']];
+    state.outfit = '5';
+    $('own-note').textContent = photo.type === 'image/jpeg' ? 'Das Bild hat keinen durchsichtigen Hintergrund. Nimm einen Ausschnitt.' : 'Nur auf dieser Seite, nichts wird gespeichert.';
+    await render();
+  } catch (error) { console.error(error); $('own-note').textContent = 'Das Bild konnte nicht gelesen werden.'; }
+  input.value = '';
+}
+$('own-top').onchange = takeOwn;
+$('own-pants').onchange = takeOwn;
 await measureShapes(items);
 render();
