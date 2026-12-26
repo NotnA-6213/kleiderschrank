@@ -1,4 +1,5 @@
 // Misst bei Ausschnitten, wie breit Saum und Hosenbund sind und wo ihre Mitte liegt. Damit passen Oberteil und Hose im Outfit-Bild zusammen.
+// Bei Schuhen misst sie, welchen Teil des Bildes sie wirklich füllen.
 import { photoUrl } from './ui.js';
 import { isCutout } from './photo.js';
 import { isBottom, isTop } from './outfit.js';
@@ -7,7 +8,7 @@ const SIZE = 200;              // so klein reicht zum Messen und geht schnell
 const shapes = new WeakMap();  // Foto → Maße, null wenn es sich nicht messen lässt
 const median = list => [...list].sort((a, b) => a - b)[Math.floor(list.length / 2)];
 
-const measurable = item => isCutout(item.photo) && (isTop(item.category) || isBottom(item.category));
+const measurable = item => isCutout(item.photo) && (isTop(item.category) || isBottom(item.category) || item.category === 'Schuhe');
 export const shapeOf = item => (item.photo && shapes.get(item.photo)) || null;
 
 async function measure(item) {
@@ -23,6 +24,18 @@ async function measure(item) {
   context.drawImage(image, 0, 0, width, height);
   const { data } = context.getImageData(0, 0, width, height);
   const solid = (x, y) => data[(y * width + x) * 4 + 3] > 128;
+
+  if (item.category === 'Schuhe') {
+    // Einzelne Krümel am Rand zählen nicht, sonst wirken die Schuhe zu klein
+    const columns = Array(width).fill(0), lines = Array(height).fill(0);
+    for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) if (solid(x, y)) { columns[x]++; lines[y]++; }
+    const span = counts => {
+      const most = Math.max(...counts) * 0.15, used = counts.map((count, i) => (count > most ? i : -1)).filter(i => i >= 0);
+      return used.length ? [used[0], used.at(-1) + 1] : null;
+    };
+    const across = span(columns), down = span(lines);
+    return across && down ? { ratio: width / height, box: { x: across[0] / width, y: down[0] / height, w: (across[1] - across[0]) / width, h: (down[1] - down[0]) / height } } : null;
+  }
 
   // Längstes Stück Stoff ohne Lücke. So zählen Ärmel neben dem Saum nicht mit.
   const longest = y => {

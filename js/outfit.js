@@ -94,6 +94,19 @@ function bottomSize(item) {
   return { w: h * shape.ratio, h };
 }
 
+// Schuhe wirken immer gleich groß, ob ein Schuh von der Seite oder ein Paar von oben: gleiche Fläche statt fester Kasten.
+const SHOE_AREA = 480, SHOE_WIDTH = 34, SHOE_HEIGHT = 25, SHOE_BOTTOM = 98.5;
+function shoeSpot(item, body) {
+  if (item.photo && !isCutout(item.photo)) return { center: body, y: SHOE_BOTTOM - 28, w: 36, h: 28 };   // mit Hintergrund ist der Schuh nur ein Teil des Fotos
+  const shape = shapeOf(item);
+  if (!shape) return { center: body, y: SHOE_BOTTOM - 21, w: 32, h: 21 };
+  const { box } = shape;
+  const ratio = shape.ratio * box.w / box.h;   // Seitenverhältnis der Schuhe selbst
+  const seen = Math.min(SHOE_HEIGHT, SHOE_WIDTH / ratio, Math.sqrt(SHOE_AREA / ratio));   // sichtbare Höhe
+  const h = seen / box.h, w = h * shape.ratio;
+  return { center: body + w * (0.5 - box.x - box.w / 2), y: SHOE_BOTTOM - h * (box.y + box.h), w, h };
+}
+
 export function layout(parts) {
   const placed = place(parts);
   if (!placed) {
@@ -114,10 +127,9 @@ export function layout(parts) {
     pants: { center: body, y: 37, ...(placed.pants && bottomSize(placed.pants)), at: 'top' },   // der Bund steckt unter dem Oberteil
     under: { center: body, y: 9.5, w: wide, h: 36, at: 'bottom', hem: true },   // schaut unten heraus
     top: { center: body, y: long ? 2 : 6, w: wide, h: long ? 40 : 36, at: 'bottom' },
-    shoes: { center: body, y: 81, w: 29, h: 17.5, at: 'bottom' }
+    shoes: { ...(placed.shoes && shoeSpot(placed.shoes, body)), at: 'bottom' }
   };
   // Fotos mit Hintergrund brauchen mehr Platz, sonst ist das Teil darauf kaum zu erkennen
-  if (placed.shoes && isPlain('shoes')) Object.assign(spots.shoes, { y: 74.5, h: 24 });
   if (extras.length === 1 && isPlain(extras[0])) Object.assign(spots[extras[0]], { y: placed.jacket ? 49 : 14, w: 34, h: 32 });
   // Saum am Hosenbund ausrichten, das Shirt drunter am Saum darüber
   const [pants, top, under] = ['pants', 'top', 'under'].map(key => placed[key] && shapeOf(placed[key]));

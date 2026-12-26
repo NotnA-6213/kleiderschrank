@@ -49,6 +49,7 @@
 - [x] Startbildschirm: kurze gezeichnete Animation beim Öffnen, passend zum Stil
 - [x] Verkaufsfotos, Schritt 1: fünf Felder mit gezeichneten Tipps in der Anzeige, auch in der Sicherung
 - [x] Verkaufsfotos, Schritt 2: alle auf einmal sichern, auch beim Bundle, und nach dem Verkauf löschen
+- [x] Schuhe im Outfit-Bild immer etwa gleich groß, egal ob ein Schuh von der Seite oder ein Paar von oben fotografiert ist
 - [ ] Symbol auf dem Home-Bildschirm passend zum Stil: auf iPhone und Android testen, was beim Hinzufügen geht
 
 # Backlog der alten Oberfläche (durch die neue App ersetzt)
