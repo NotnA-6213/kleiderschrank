@@ -440,6 +440,25 @@ dialog.sheet::backdrop { background: rgba(0, 0, 0, 0.5); }
 .pick { min-height: 230px; padding: 20px; border-radius: 28px; background: var(--card2); display: flex; flex-direction: column; justify-content: center; gap: 10px; text-align: center; }
 .pick p { margin-bottom: 8px; color: var(--mute); }
 .pick label, .change { cursor: pointer; }
+.pose-button { display: grid; grid-template-columns: 64px 1fr auto; align-items: center; gap: 12px; margin-bottom: 4px; padding: 8px 14px 8px 8px; border-radius: 20px; background: var(--card); text-align: left; }
+.pose-button .sketch { height: 64px; border-radius: 14px; }
+.pose-button strong, .pose-button small { display: block; }
+.pose-button small { margin-top: 2px; font-size: 13px; color: var(--mute); }
+.sheet #pose-kinds { margin: 14px 0 10px; }
+.pose-big { height: min(34vh, 300px); margin-top: 12px; border-radius: 24px; }
+.sheet .pose-name { margin: 12px 0 0; font: 800 20px var(--display); color: var(--ink); }
+.sheet .pose-name + .muted { margin-top: 2px; }
+.pose-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+.pose-list button { display: flex; flex-direction: column; gap: 6px; min-width: 0; font-size: 13px; font-weight: 600; text-align: center; }
+.pose-list .sketch { aspect-ratio: 1; border-radius: 18px; }
+.pose-list [aria-pressed="true"] .sketch { outline: 3px solid var(--ink); outline-offset: -3px; }
+.pose-rule { display: grid; grid-template-columns: 84px 1fr; align-items: center; gap: 12px; margin-top: 18px; font-size: 14px; }
+.pose-rule .sketch { height: 84px; border-radius: 16px; }
+.pose-rule small { display: block; margin-top: 4px; font-size: 13px; color: var(--mute); }
+.sketch path.pose-guide { stroke: var(--acc); stroke-width: 4; stroke-dasharray: 2 11; }
+.sketch path.pose-no { stroke: var(--acc); stroke-width: 15; }
+.sheet .actions:has(#pose-take) { grid-template-columns: 1fr; z-index: 1; }
+span.sketch { display: block; }
 label:has(input[type="file"]:focus-visible) { outline: 3px solid var(--ink); outline-offset: 2px; }
 .form > .photo { aspect-ratio: 1 / 0.85; border-radius: 28px; }
 .form > .photo > svg { width: auto; height: 92%; }

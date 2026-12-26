@@ -16,6 +16,8 @@ Kleidung, Fotos, Outfits und Verkäufe bleiben auf dem Gerät (IndexedDB). Es gi
 ## Gut zu wissen
 Beim ersten Start liegen Beispiele im Schrank: 19 Teile, vier Outfits, ein Bundle und ein paar Verkäufe. Damit lassen sich fast alle Funktionen ausprobieren, nur fürs Einlesen, Ausschneiden und die Erinnerung an die Sicherung braucht man eigene Teile. Unter Einstellungen → „Alle Beispiele löschen“ verschwinden sie auf einmal, eigene Teile bleiben. Dort lassen sie sich auch wieder laden.
 
+Posen: Beim Einlesen zeigt „Wie hinlegen?“ gezeichnete Vorlagen für Oberteile, Hosen, Röcke und Schuhe, je nach Anlass für Alltag, Sport oder Business. „So lege ich es hin“ stellt auch die passende Kategorie ein. Schuhe müssen sich auf dem Foto berühren, sonst schneidet das Handy nur einen aus.
+
 Hintergrund entfernen (iPhone ab iOS 16): Teil mit der Kamera-App fotografieren, in der Fotos-App den Finger darauf halten und „Kopieren“ wählen, dann in der App beim Einlesen auf „Ausschnitt einfügen“ tippen. Mit „Foto aufnehmen“ in der App geht das nicht, weil das Foto nicht in der Fotos-App landet. Ein durchsichtiges Bild lässt sich auch über „Aus Fotos wählen“ nehmen.
 
 Anleitung: fünf Bilder beim ersten Start und unter Einstellungen → „So geht’s“, ausführliche Schritte hinter „Genauer erklärt“. Läuft die App schon über das Symbol, entfällt das Bild zum Hinzufügen. Kleine Zeichnungen zum Ausschneiden (beim Einlesen) und zur Sicherung (Einstellungen) erscheinen, bis es einmal geklappt hat.
@@ -48,6 +50,7 @@ Ohne Bibliotheken und ohne Build. `index.html` mit Live Server öffnen (per Dopp
 | `js/examples.js` | Beispielteile und -outfits für den ersten Start |
 | `js/photo.js` | Fotos verkleinern, Ausschnitte erkennen und einfügen |
 | `js/device.js` | erkennt iPhone oder Android, für passende Texte und Links |
+| `js/poses.js` | Posen-Vorlagen beim Einlesen: Zeichnungen, Knopf und Panel |
 | `js/sketches.js` | Zeichnungen für Anleitung und Hilfen: Begrüßung im Buntstift-Stil, sonst klare Sketchnotes |
 | `js/reminder.js` | Erinnerung an die Sicherung |
 | `js/outfit.js` | Regeln für Outfits: Lagen, Anordnung im Bild, Würfel |

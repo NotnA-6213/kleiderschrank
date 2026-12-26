@@ -6,6 +6,7 @@ import { isBottom, isTop, legLength } from '../outfit.js';
 import { isAndroid } from '../device.js';
 import { back, go } from '../router.js';
 import { sketch } from '../sketches.js';
+import { connectPoses, poseButton, poseSheet } from '../poses.js';
 import { resetFilters } from './closet.js';
 
 export function edit(root, id) {
@@ -24,17 +25,20 @@ export function edit(root, id) {
   <form class="form" id="form" novalidate>
     <div class="pick" id="pick">
       <p>Glatt hinlegen, bei Tageslicht von oben</p>
+      ${poseButton}
       <label class="pill primary">${icon('camera')}Foto aufnehmen
         <input class="visually-hidden" type="file" accept="image/*" capture="environment"></label>
       <label class="pill secondary">${icon('image')}Aus Fotos wählen
         <input class="visually-hidden" type="file" accept="image/*"></label>
     </div>
+    ${poseSheet}
     <div class="photo" id="preview" hidden>
       <span id="picture" style="display: contents"></span>
       <label class="change">${icon('image')}Ändern<input class="visually-hidden" type="file" accept="image/*"></label>
     </div>
     <section id="cut">
       <h3>Hintergrund entfernen</h3>
+      <p class="lead" id="shoe-hint">Beide Schuhe müssen sich berühren, sonst wird nur einer ausgeschnitten.</p>
       ${recall('cut-learned', false) ? '' : sketch('cut', 'strip')}
       <details class="more"><summary>Genauer erklärt</summary><ol>${(isAndroid
         ? ['Geht nicht auf jedem Handy: In der Galerie-App den Finger auf das Teil halten', '„Kopieren“ wählen', 'Zurück in die App und „Ausschnitt einfügen“ antippen. Gespeicherte Ausschnitte gehen auch über „Aus Fotos wählen“']
@@ -78,7 +82,10 @@ export function edit(root, id) {
     const cutout = isCutout(draft.photo) && !draft.example;
     $('cut').hidden = cutout;
   }
+  const renderPose = connectPoses(() => draft.category, category => { draft.category = category; renderChoices(); });
   function renderChoices() {
+    renderPose();
+    $('shoe-hint').hidden = draft.category !== 'Schuhe';
     const choices = (key, names, extra = () => '') => names.map(name =>
       chip(name, name === draft[key], () => { draft[key] = name; renderChoices(); }, extra(name)));
     fill($('categories'), choices('category', CATEGORIES));

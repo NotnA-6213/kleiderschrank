@@ -2,7 +2,7 @@
 
 ## Als Nächstes (in dieser Reihenfolge)
 
-1. [ ] „Posen für Klamotten“: witzige gezeichnete Vorlagen, wie man Teile zum Fotografieren hinlegt (z. B. ein Ärmel in die Hüfte, der andere winkt), passend zum Kleidungsstück und zum Thema (Alltag, Sport rennend, Business elegant). Teil 1: Vorlagen beim Einlesen zeigen (Entwurf steht in `design/posen/`), dabei auch den Hinweis, dass sich die Schuhe berühren müssen, sonst wird nur einer ausgeschnitten. Teil 2: gestrichelter Umriss im Kamerabild, braucht eine eigene Kamera in der App; vorher klären, wie der Hintergrund dann wegkommt (Ausschneiden geht bisher nur über die Fotos-App)
+1. [ ] Posen, Teil 2: gestrichelter Umriss der gewählten Pose im Kamerabild. Braucht eine eigene Kamera in der App; vorher klären, wie der Hintergrund dann wegkommt (Ausschneiden geht bisher nur über die Fotos-App), am besten zusammen mit „Fotos freistellen, Stufe 2“
 2. [ ] Prüfen: Kleidung wie getragen zeigen statt flach. Stufe 1: gezeichnete Puppe hinter dem Outfit mit etwas Schatten. Stufe 2: Vorder- und Rückseite umdrehen (braucht ein Foto von hinten). Stufe 3: echter 3D-Look oder 360-Grad-Drehung, vermutlich nur mit KI-Dienst; Datenschutz, Kosten und Lizenz klären
 3. [ ] Auf einem echten Android-Handy testen (Installieren, Kamera, Galerie, Sicherung erstellen und laden, Offline, Zurück-Geste, „Vinted öffnen“, Update)
 4. [ ] Fotos freistellen, Stufe 2 (nur falls Stufe 1 zu umständlich ist): automatisch in der App per KI-Modell, braucht eine Bibliothek und etwa 40 MB Download, vorher Lizenz und Speicher auf dem iPhone prüfen
@@ -50,6 +50,7 @@
 - [x] Verkaufsfotos, Schritt 1: fünf Felder mit gezeichneten Tipps in der Anzeige, auch in der Sicherung
 - [x] Verkaufsfotos, Schritt 2: alle auf einmal sichern, auch beim Bundle, und nach dem Verkauf löschen
 - [x] Schuhe im Outfit-Bild immer etwa gleich groß, egal ob ein Schuh von der Seite oder ein Paar von oben fotografiert ist
+- [x] Posen, Teil 1: gezeichnete Vorlagen beim Einlesen für Alltag, Sport und Business, mit Hinweis, dass sich Schuhe berühren müssen
 - [ ] Symbol auf dem Home-Bildschirm passend zum Stil: auf iPhone und Android testen, was beim Hinzufügen geht
 
 # Backlog der alten Oberfläche (durch die neue App ersetzt)
